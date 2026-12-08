@@ -787,8 +787,33 @@ function detectRegionAtPx(px, py) {
 // ============================================================================
 
 // ============================================================================
-// BARCAZAS TRANSPORTES PUELCHE EN MOVIMIENTO (3 NAVES ROJAS CON BLANCO · CANAL DE YAL)
+// BARCAZAS TRANSPORTES PUELCHE (AIS EN VIVO CON RESPALDO ANIMADO · CANAL DE YAL)
 // ============================================================================
+// Pega aquí la URL de tu Cloudflare Worker (ver carpeta /ais-worker/README.md)
+// También puedes probarlo sin editar código usando ?ais=https://tu-worker.workers.dev
+const AIS_LIVE_ENDPOINT = "";
+const AIS_POLL_MS = 35000;
+const AIS_MAX_AGE_MS = 20 * 60 * 1000;
+
+function getAisEndpoint() {
+  try {
+    const qp = new URLSearchParams(location.search).get('ais');
+    if (qp && /^https?:\/\//i.test(qp)) return qp;
+  } catch {}
+  return AIS_LIVE_ENDPOINT;
+}
+
+function latLonToPx(lat, lon) {
+  const n = Math.pow(2, 14);
+  const tx = ((lon + 180) / 360) * n;
+  const rad = (lat * Math.PI) / 180;
+  const ty = (1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * n;
+  return {
+    x: ((tx - 4835.191466666667) / (4847.115377777778 - 4835.191466666667)) * MAP_W,
+    y: ((ty - 10335.68614697745) / (10346.574107746686 - 10335.68614697745)) * MAP_H
+  };
+}
+
 const FERRY_ROUTE = {
   huicha:   { x: 315.9, y: 1902.2, lat: -42.649881, lon: -73.735010 },
   chulchuy: { x: 501.2, y: 1684.5, lat: -42.638232, lon: -73.721522 }
@@ -798,7 +823,152 @@ const PUELCHE_BOATS = [
   { id: 'puelche_2', name: 'Barcaza Don Beto',    fleet: 'Transportes Puelche', phase: 0.333, mat: 'VALP-3410', capacity: 'Transbordador doble rampa · Vehículos y pasajeros' },
   { id: 'puelche_3', name: 'Barcaza Federico',    fleet: 'Transportes Puelche', phase: 0.667, mat: 'PMO-7189', capacity: 'Transbordador doble rampa · Vehículos y pasajeros' }
 ];
-const FERRY_CYCLE_MS = 96000; // Navegación pausada y realista (~38s por cruce + embarque en rampa)
+const FERRY_CYCLE_MS = 96000; // Navegación pausada de respaldo cuando no hay señal AIS
+
+const aisLiveState = {
+  active: false,
+  provider: '',
+  updatedAt: 0,
+  vessels: new Map() // mmsi -> { mmsi, name, prevX, prevY, targetX, targetY, lat, lon, sog, cog, heading, seenMs, rxMs }
+};
+
+function formatTitleCase(str) {
+  if (!str) return 'Barcaza Puelche';
+  const clean = str.trim().replace(/\s+/g, ' ');
+  if (clean === clean.toUpperCase()) {
+    return clean.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  }
+  return clean;
+}
+
+async function pollLiveAis() {
+  const endpoint = getAisEndpoint();
+  if (!endpoint || document.hidden) return;
+  try {
+    const res = await fetch(endpoint, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = Array.isArray(data?.vessels) ? data.vessels : [];
+    const nowWall = Date.now();
+    const nowPerf = performance.now();
+    const seenMmsis = new Set();
+
+    for (const v of list) {
+      const lat = Number(v.lat), lon = Number(v.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+      const seenMs = v.seen ? Date.parse(v.seen) : nowWall;
+      if (Number.isFinite(seenMs) && (nowWall - seenMs) > AIS_MAX_AGE_MS) continue;
+      const mmsi = String(v.mmsi || `${lat.toFixed(4)}_${lon.toFixed(4)}`);
+      seenMmsis.add(mmsi);
+      const px = latLonToPx(lat, lon);
+      const prev = aisLiveState.vessels.get(mmsi);
+      const rawName = formatTitleCase(v.name || 'Barcaza Puelche');
+      const displayName = /^barcaza\b/i.test(rawName) ? rawName : `Barcaza ${rawName}`;
+      aisLiveState.vessels.set(mmsi, {
+        mmsi,
+        name: displayName,
+        prevX: prev ? prev.curX : px.x,
+        prevY: prev ? prev.curY : px.y,
+        curX: prev ? prev.curX : px.x,
+        curY: prev ? prev.curY : px.y,
+        targetX: px.x,
+        targetY: px.y,
+        lat,
+        lon,
+        sog: Number(v.sog || 0),
+        cog: Number(v.cog ?? v.heading ?? 45),
+        heading: Number(v.heading ?? v.cog ?? 45),
+        seenMs: Number.isFinite(seenMs) ? seenMs : nowWall,
+        rxMs: nowPerf
+      });
+    }
+
+    // Limpiar naves que dejaron de reportar
+    for (const [k, v] of aisLiveState.vessels.entries()) {
+      if (!seenMmsis.has(k) && (nowWall - v.seenMs) > AIS_MAX_AGE_MS) {
+        aisLiveState.vessels.delete(k);
+      }
+    }
+
+    aisLiveState.active = aisLiveState.vessels.size > 0;
+    aisLiveState.provider = data?.provider || 'AIS';
+    aisLiveState.updatedAt = nowWall;
+    if (aisLiveState.active && typeof scheduleDraw === 'function') scheduleDraw();
+  } catch (e) {
+    // Fallback silencioso a animación si el endpoint AIS no responde
+  }
+}
+
+if (getAisEndpoint()) {
+  setTimeout(pollLiveAis, 600);
+  setInterval(pollLiveAis, AIS_POLL_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLiveAis(); });
+}
+
+function getLiveAisBoatStates(nowMs) {
+  if (!aisLiveState.active || aisLiveState.vessels.size === 0) return null;
+  const out = [];
+  const nowWall = Date.now();
+  const h = FERRY_ROUTE.huicha, c = FERRY_ROUTE.chulchuy;
+  const pxPerKm = 190;
+
+  let idx = 0;
+  for (const v of aisLiveState.vessels.values()) {
+    const dtRx = Math.max(0, (nowMs - v.rxMs) / 1000);
+    // Suavizado 3.5 s hacia el último reporte + estimación suave por velocidad real (máx 25 s)
+    const ease = Math.min(1, dtRx / 3.5);
+    const smooth = ease * ease * (3 - 2 * ease);
+    const baseX = v.prevX + (v.targetX - v.prevX) * smooth;
+    const baseY = v.prevY + (v.targetY - v.prevY) * smooth;
+
+    const hdgDeg = Number.isFinite(v.cog) && v.sog >= 0.4 ? v.cog : (Number.isFinite(v.heading) ? v.heading : 45);
+    const angle = ((hdgDeg - 90) * Math.PI) / 180;
+    const drSec = v.sog >= 0.5 ? Math.min(25, Math.max(0, dtRx - 3.5)) : 0;
+    const drPx = v.sog * 0.00051444 * pxPerKm * drSec;
+    const x = baseX + Math.cos(angle) * drPx;
+    const y = baseY + Math.sin(angle) * drPx;
+    v.curX = x; v.curY = y;
+
+    const dHuicha = Math.hypot(x - h.x, y - h.y);
+    const dChulchuy = Math.hypot(x - c.x, y - c.y);
+    const ageSec = Math.max(0, Math.round((nowWall - v.seenMs) / 1000));
+    const docked = v.sog < 0.5;
+    let status = '';
+    if (docked) {
+      if (dHuicha < 56) status = 'Atracada en Rampa Huicha';
+      else if (dChulchuy < 56) status = 'Atracada en Rampa Chulchuy';
+      else status = 'En espera en Canal de Yal';
+    } else {
+      const toLemuy = (hdgDeg >= 330 || hdgDeg <= 135);
+      status = `${toLemuy ? 'Navegando hacia Chulchuy (Lemuy)' : 'Navegando hacia Huicha (Chiloé)'} · ${v.sog.toFixed(1)} kn`;
+    }
+
+    out.push({
+      x, y,
+      lat: v.lat,
+      lon: v.lon,
+      angle,
+      speed: docked ? 0 : Math.min(1.4, v.sog / 7.5),
+      docked,
+      dir: (hdgDeg >= 330 || hdgDeg <= 135) ? 1 : -1,
+      status,
+      isLive: true,
+      sog: v.sog,
+      cog: hdgDeg,
+      ageSec,
+      boat: {
+        id: `ais_${v.mmsi}`,
+        name: v.name,
+        fleet: 'Transportes Puelche',
+        mat: `MMSI ${v.mmsi}`,
+        capacity: 'Posición satelital/VHF AIS en tiempo real · Canal de Yal',
+        photoIdx: idx % 3
+      }
+    });
+    idx++;
+  }
+  return out.length ? out : null;
+}
 
 function getPuelcheBoatState(boat, nowMs) {
   const u = ((nowMs / FERRY_CYCLE_MS) + boat.phase) % 1;
@@ -837,21 +1007,26 @@ function getPuelcheBoatState(boat, nowMs) {
   const lat = h.lat + (c.lat - h.lat) * tt;
   const lon = h.lon + (c.lon - h.lon) * tt;
   const angle = dir === 1 ? baseAngle : baseAngle + Math.PI;
-  return { x, y, lat, lon, angle, speed, docked, dir, status, boat };
+  return { x, y, lat, lon, angle, speed, docked, dir, status, isLive: false, boat };
+}
+
+function getActiveFerryStates(nowMs) {
+  return getLiveAisBoatStates(nowMs) || PUELCHE_BOATS.map(b => getPuelcheBoatState(b, nowMs));
 }
 
 function drawPuelcheFerries(ctx, w2sFn, cw, ch, zoom, isNight, nowMs) {
   const pH = w2sFn(FERRY_ROUTE.huicha.x, FERRY_ROUTE.huicha.y);
   const pC = w2sFn(FERRY_ROUTE.chulchuy.x, FERRY_ROUTE.chulchuy.y);
-  const minX = Math.min(pH.x, pC.x) - 60, maxX = Math.max(pH.x, pC.x) + 60;
-  const minY = Math.min(pH.y, pC.y) - 60, maxY = Math.max(pH.y, pC.y) + 60;
+  const minX = Math.min(pH.x, pC.x) - 80, maxX = Math.max(pH.x, pC.x) + 80;
+  const minY = Math.min(pH.y, pC.y) - 80, maxY = Math.max(pH.y, pC.y) + 80;
   if (maxX < 0 || minX > cw || maxY < 0 || minY > ch) return false;
 
   const L = Math.max(19, Math.min(54, 25 * Math.pow(zoom, 0.55)));
   const B = L * 0.42;
+  const states = getActiveFerryStates(nowMs);
 
-  for (let i = 0; i < PUELCHE_BOATS.length; i++) {
-    const st = getPuelcheBoatState(PUELCHE_BOATS[i], nowMs);
+  for (let i = 0; i < states.length; i++) {
+    const st = states[i];
     const sp = w2sFn(st.x, st.y);
     if (sp.x < -50 || sp.x > cw + 50 || sp.y < -50 || sp.y > ch + 50) continue;
 
@@ -859,7 +1034,7 @@ function drawPuelcheFerries(ctx, w2sFn, cw, ch, zoom, isNight, nowMs) {
     ctx.translate(sp.x, sp.y);
     ctx.rotate(st.angle);
 
-    // 1. Gentle animated white wake behind stern
+    // 1. Estela blanca animada cuando navega
     if (st.speed > 0.08) {
       const wakeLen = L * (0.55 + 0.45 * st.speed);
       const pulse = 0.78 + 0.22 * Math.sin(nowMs * 0.004 + i * 2.1);
@@ -882,18 +1057,18 @@ function drawPuelcheFerries(ctx, w2sFn, cw, ch, zoom, isNight, nowMs) {
       ctx.restore();
     }
 
-    // 2. Soft water drop shadow
+    // 2. Sombra suave sobre el agua
     ctx.fillStyle = 'rgba(8, 30, 44, 0.34)';
     ctx.beginPath();
     ctx.roundRect(-L * 0.48 + 1.2, -B * 0.5 + 1.8, L * 0.96, B, B * 0.22);
     ctx.fill();
 
-    // 3. Fore & aft loading ramps
+    // 3. Rampas de embarque proa y popa
     ctx.fillStyle = '#475569';
     ctx.fillRect(-L * 0.54, -B * 0.32, L * 0.09, B * 0.64);
     ctx.fillRect( L * 0.45, -B * 0.32, L * 0.09, B * 0.64);
 
-    // 4. Red Transportes Puelche hull (#d62828)
+    // 4. Casco rojo Transportes Puelche (#d62828)
     ctx.fillStyle = '#d62828';
     ctx.strokeStyle = '#7f1d1d';
     ctx.lineWidth = Math.max(1, L * 0.045);
@@ -902,13 +1077,13 @@ function drawPuelcheFerries(ctx, w2sFn, cw, ch, zoom, isNight, nowMs) {
     ctx.fill();
     ctx.stroke();
 
-    // 5. White inner vehicle deck & white side trim (rojo con blanco)
+    // 5. Cubierta blanca de vehículos (rojo con blanco)
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(-L * 0.38, -B * 0.34, L * 0.76, B * 0.68);
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(-L * 0.36, -B * 0.22, L * 0.72, B * 0.44);
 
-    // 6. Tiny cars on deck when zoomed in
+    // 6. Vehículos en cubierta al hacer zoom
     if (L >= 28) {
       ctx.fillStyle = '#334155';
       ctx.fillRect(-L * 0.24, -B * 0.17, L * 0.15, B * 0.13);
@@ -918,7 +1093,7 @@ function drawPuelcheFerries(ctx, w2sFn, cw, ch, zoom, isNight, nowMs) {
       ctx.fillRect(-L * 0.10,  B * 0.04, L * 0.16, B * 0.13);
     }
 
-    // 7. White Transportes Puelche bridge cabin with red stripe
+    // 7. Puente blanco con franja roja
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#991b1b';
     ctx.lineWidth = Math.max(0.8, L * 0.03);
@@ -931,7 +1106,7 @@ function drawPuelcheFerries(ctx, w2sFn, cw, ch, zoom, isNight, nowMs) {
     ctx.fillStyle = '#0f172a';
     ctx.fillRect( L * 0.06, -B * 0.43, L * 0.07, B * 0.20);
 
-    // 8. Night nav lights
+    // 8. Luces de navegación nocturnas
     if (isNight) {
       ctx.fillStyle = '#fef08a';
       ctx.beginPath(); ctx.arc(L * 0.46, 0, Math.max(1.8, B * 0.14), 0, Math.PI * 2); ctx.fill();
@@ -950,9 +1125,17 @@ function drawPuelcheFerries(ctx, w2sFn, cw, ch, zoom, isNight, nowMs) {
       ctx.lineWidth = 2.8; ctx.lineJoin = 'round';
       ctx.strokeStyle = 'rgba(15, 23, 32, 0.88)';
       ctx.fillStyle = '#ffffff';
-      const shortNm = st.boat.name.replace('Barcaza ', '');
-      ctx.strokeText(shortNm, sp.x, sp.y + B * 0.85 + 3);
-      ctx.fillText(shortNm, sp.x, sp.y + B * 0.85 + 3);
+      const shortNm = st.boat.name.replace(/^Barcaza\s+/i, '');
+      const ly = sp.y + B * 0.85 + 3;
+      ctx.strokeText(shortNm, sp.x, ly);
+      ctx.fillText(shortNm, sp.x, ly);
+      if (st.isLive) {
+        const tw = ctx.measureText(shortNm).width;
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(sp.x - tw / 2 - 5.5, ly + 4.8, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
   }
@@ -961,8 +1144,9 @@ function drawPuelcheFerries(ctx, w2sFn, cw, ch, zoom, isNight, nowMs) {
 
 function findPuelcheBoatAt(sx, sy, w2sFn, nowMs) {
   const hitSq = 22 * 22;
-  for (let i = 0; i < PUELCHE_BOATS.length; i++) {
-    const st = getPuelcheBoatState(PUELCHE_BOATS[i], nowMs);
+  const states = getActiveFerryStates(nowMs);
+  for (let i = 0; i < states.length; i++) {
+    const st = states[i];
     const sp = w2sFn(st.x, st.y);
     if ((sx - sp.x) ** 2 + (sy - sp.y) ** 2 <= hitSq) return st;
   }
@@ -1577,13 +1761,14 @@ function openBoatDetail(st) {
   const iconBox = document.getElementById('detailIconBox');
   iconBox.style.background = '#d62828';
   iconBox.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/><path d="M4 17l-1-5h18l-1 5"/><path d="M7 12V7h10v5M12 7V4"/></svg>';
-  document.getElementById('detailCategory').textContent = 'Transportes Puelche · En movimiento';
+  document.getElementById('detailCategory').textContent = st.isLive ? `● AIS EN VIVO · hace ${st.ageSec}s` : 'Transportes Puelche · Canal de Yal';
   document.getElementById('detailTitle').textContent = st.boat.name;
-  const _bpIdx = Math.max(0, PUELCHE_BOATS.findIndex(b => b.id === st.boat.id)) % FERRY_BOAT_PHOTOS.length;
+  const _bpIdx = (typeof st.boat.photoIdx === 'number' ? st.boat.photoIdx : Math.max(0, PUELCHE_BOATS.findIndex(b => b.id === st.boat.id))) % FERRY_BOAT_PHOTOS.length;
   const _bp = FERRY_BOAT_PHOTOS[_bpIdx];
   setDetailPhoto({ url: PHOTO_POOL[_bp[0]], cap: _bp[1] }, st.boat.name);
   document.getElementById('detailLocation').textContent = 'Canal de Yal · Huicha ↔ Chulchuy';
-  document.getElementById('detailBadges').innerHTML = `<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(214,40,40,0.2);color:#fca5a5;">${st.status}</span><span class="px-2 py-0.5 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${st.boat.mat}</span>`;
+  const liveBadge = st.isLive ? `<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(34,197,94,0.18);color:#86efac;">● AIS en vivo · ${Math.round(st.cog)}°</span>` : '';
+  document.getElementById('detailBadges').innerHTML = `${liveBadge}<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(214,40,40,0.2);color:#fca5a5;">${st.status}</span><span class="px-2 py-0.5 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${st.boat.mat}</span>`;
   document.getElementById('detailDesc').textContent = `${st.boat.capacity}. Cruce continuo del Canal de Yal cada 15–30 min (~10 min de navegación) conectando Huicha (Chiloé) con Chulchuy (Isla de Lemuy).`;
   const metaBox = document.getElementById('detailMetaBox');
   metaBox.classList.remove('hidden');

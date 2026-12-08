@@ -1,0 +1,13 @@
+name = "isladelemuy-ais-ferries"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Proveedor AIS: "vesselfinder" | "datalastic" | "marinesia"
+AIS_PROVIDER = "vesselfinder"
+
+# Reemplaza con los MMSI de 9 dígitos de las barcazas del Canal de Yal (separados por coma)
+FERRY_MMSIS = ""
+
+# Segundos de caché compartida en Cloudflare Edge (1 consulta cada 45s para todos los usuarios)
+CACHE_TTL_SECONDS = "45"
