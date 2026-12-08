@@ -3,11 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Isla de Lemuy · Mapa Interactivo | isladelemuy.cl</title>
+  <title>Isla de Lemuy · Mapa Interactivo Oficial | isladelemuy.cl</title>
   <meta name="description" content="Mapa interactivo 4K vectorial de Isla de Lemuy (Puqueldón, Chiloé) estilo GTA VI: Ilustre Municipalidad, Bencinera SAMM, Supermercado JS, Iglesias UNESCO, restaurantes, cabañas, playas y transbordador." />
   <meta property="og:title" content="Isla de Lemuy · Mapa Interactivo | isladelemuy.cl" />
   <meta property="og:description" content="Explora Isla de Lemuy en Chiloé con mapa 4K vectorial estilo GTA VI y ubicaciones reales verificadas." />
   <meta property="og:url" content="https://isladelemuy.cl" />
+  <script>
+    (function(){
+      try {
+        if ((location.protocol === 'https:' || location.protocol === 'http:') &&
+            location.search.indexOf('desktop=1') === -1 &&
+            window.innerWidth <= 768 &&
+            ('ontouchstart' in window || navigator.maxTouchPoints > 0)) {
+          location.replace('./mobile.html');
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,7 +40,8 @@
       display: flex;
       width: 100%;
       height: 100vh;
-      min-height: 640px;
+      height: 100dvh;
+      min-height: 540px;
       overflow: hidden;
     }
     #mapStage {
@@ -88,6 +101,9 @@
       border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
       color: var(--foreground, #f8fafc);
       backdrop-filter: blur(10px);
+    }
+    @media (max-width: 768px), (pointer: coarse) {
+      .glass-pill, .detail-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     }
   </style>
 </head>
@@ -190,7 +206,8 @@
         <div id="customPinsList" class="space-y-1.5"></div>
 
         <div class="pt-3 border-t border-[var(--border)] space-y-2">
-          <p class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Datos locales</p>
+          <a href="./mobile.html" class="block w-full text-center py-1.5 px-3 text-xs font-semibold rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition">Abrir versión Móvil Ultra-Lite</a>
+          <p class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider pt-1">Datos locales</p>
           <button onclick="resetProgress()" class="w-full py-1.5 px-3 text-xs font-medium rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition">
             Reiniciar lugares visitados
           </button>
@@ -545,14 +562,50 @@ const ctx = canvas.getContext('2d');
 const fogCanvas = document.createElement('canvas');
 const hoverTooltip = document.getElementById('hoverTooltip');
 
-let dpr = window.devicePixelRatio || 1;
+const isMobileDevice = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+let dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
 let gpsDashOffset = 0;
 let terrainLoaded = false;
+let bakedReady = false;
 let filteredPois = [];
 const spriteCache = new Map();
+let drawQueued = false;
+
+// Pre-baked offscreen cache (makes mobile pan/pinch a single GPU blit = 60 FPS!)
+const BAKE_SCALE = isMobileDevice ? 0.5 : 1.0;
+const bakedCanvas = document.createElement('canvas');
+bakedCanvas.width = Math.round(MAP_W * BAKE_SCALE);
+bakedCanvas.height = Math.round(MAP_H * BAKE_SCALE);
+
+function bakeBaseLayer() {
+  const bctx = bakedCanvas.getContext('2d', { alpha: false });
+  bctx.save();
+  bctx.scale(BAKE_SCALE, BAKE_SCALE);
+  bctx.drawImage(terrainImg, 0, 0, MAP_W, MAP_H);
+  bctx.lineCap = 'round'; bctx.lineJoin = 'round';
+  bctx.fillStyle = 'rgba(176, 184, 178, 0.78)'; bctx.fill(PATH_URBAN);
+  bctx.fillStyle = '#48a1ba'; bctx.fill(PATH_LAKES);
+  bctx.strokeStyle = 'rgba(52, 128, 152, 0.85)'; bctx.lineWidth = 1.6; bctx.stroke(PATH_LAKES);
+  bctx.strokeStyle = '#353e38'; bctx.lineWidth = 6.2; bctx.stroke(PATH_PIERS);
+  bctx.strokeStyle = '#f0efe9'; bctx.lineWidth = 3.4; bctx.stroke(PATH_PIERS);
+  bctx.fillStyle = '#d2d7d2'; bctx.fill(PATH_BLDGS);
+  bctx.strokeStyle = '#657068'; bctx.lineWidth = 1.1; bctx.stroke(PATH_BLDGS);
+  bctx.strokeStyle = 'rgba(55,66,58,0.45)'; bctx.lineWidth = 2.8; bctx.stroke(PATH_ROADS[3]);
+  bctx.strokeStyle = '#dce0cb'; bctx.lineWidth = 1.6; bctx.stroke(PATH_ROADS[3]);
+  bctx.strokeStyle = '#323c36'; bctx.lineWidth = 4.6; bctx.stroke(PATH_ROADS[2]);
+  bctx.strokeStyle = '#e4e8dc'; bctx.lineWidth = 2.7; bctx.stroke(PATH_ROADS[2]);
+  bctx.strokeStyle = '#323c36'; bctx.lineWidth = 7.6; bctx.stroke(PATH_ROADS[1]);
+  bctx.strokeStyle = '#f4f6f0'; bctx.lineWidth = 4.6; bctx.stroke(PATH_ROADS[1]);
+  bctx.strokeStyle = '#262f29'; bctx.lineWidth = 11.4; bctx.stroke(PATH_ROADS[0]);
+  bctx.strokeStyle = '#ffffff'; bctx.lineWidth = 7.0; bctx.stroke(PATH_ROADS[0]);
+  bctx.beginPath(); bctx.moveTo(VEC.ferry[0], VEC.ferry[1]); bctx.lineTo(VEC.ferry[2], VEC.ferry[3]);
+  bctx.strokeStyle = 'rgba(235, 248, 255, 0.82)'; bctx.lineWidth = 3.6; bctx.setLineDash([14, 12]); bctx.stroke();
+  bctx.restore();
+  bakedReady = true;
+}
 
 const terrainImg = new Image();
-terrainImg.onload = () => { terrainLoaded = true; drawMap(); };
+terrainImg.onload = () => { terrainLoaded = true; bakeBaseLayer(); scheduleDraw(); };
 terrainImg.src = MAP_TERRAIN_URI;
 
 function buildCategorySprites() {
@@ -567,7 +620,7 @@ function buildCategorySprites() {
       <g transform="translate(17,15) scale(1.25)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${cat.svg}</g>
     </svg>`;
     const img = new Image();
-    img.onload = () => { spriteCache.set(cat.id, img); drawMap(); };
+    img.onload = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; c.getContext('2d').drawImage(img, 0, 0, 64, 64); spriteCache.set(cat.id, c); scheduleDraw(); };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
   });
 }
@@ -654,19 +707,28 @@ function drawMap() {
   ctx.fillStyle = isNight ? '#1a5063' : isVivid ? '#258cb0' : '#2f90af';
   ctx.fillRect(0, 0, cw, ch);
 
-  // 1. Terreno base 4K (relieve 3D DEM, curvas de nivel, vegetación y batimetría)
+  // 1. Mapa base ultrarrápido (en móvil o durante arrastre usa el caché GPU pre-horneado a 60 FPS!)
   const tl = worldToScreen(0, 0);
-  if (terrainLoaded) {
-    ctx.save();
-    if (isNight) ctx.filter = 'brightness(0.62) contrast(1.24) saturate(0.86)';
-    else if (isVivid) ctx.filter = 'contrast(1.10) saturate(1.18)';
+  const useFastBaked = bakedReady && (isMobileDevice ? (state.dragging || state.zoom < 1.35) : state.dragging);
+  if (useFastBaked) {
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bakedCanvas, tl.x, tl.y, MAP_W * state.zoom, MAP_H * state.zoom);
+    if (isNight) { ctx.fillStyle = 'rgba(7, 22, 36, 0.36)'; ctx.fillRect(0, 0, cw, ch); }
+  } else if (terrainLoaded) {
+    ctx.save();
+    if (!isMobileDevice) {
+      if (isNight) ctx.filter = 'brightness(0.62) contrast(1.24) saturate(0.86)';
+      else if (isVivid) ctx.filter = 'contrast(1.10) saturate(1.18)';
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = isMobileDevice ? 'medium' : 'high';
     ctx.drawImage(terrainImg, tl.x, tl.y, MAP_W * state.zoom, MAP_H * state.zoom);
     ctx.restore();
+    if (isMobileDevice && isNight) { ctx.fillStyle = 'rgba(7, 22, 36, 0.36)'; ctx.fillRect(0, 0, cw, ch); }
   }
 
-  // 2. CAPA VECTORIAL NÍTIDA EN ESPACIO MUNDO
+  // 2. CAPA VECTORIAL NÍTIDA EN ESPACIO MUNDO (solo cuando no estamos usando el caché rápido)
+  if (!useFastBaked) {
   ctx.save();
   ctx.translate(tl.x, tl.y);
   ctx.scale(state.zoom, state.zoom);
@@ -766,6 +828,7 @@ function drawMap() {
   ctx.restore();
 
   ctx.restore();
+  }
 
   // 3. Escudos de rutas reales (W-635, W-639, etc.)
   if (state.zoom >= 0.55) {
@@ -1214,6 +1277,7 @@ function flyTo(wx, wy, zoom) {
   state.targetCamY = Math.max(0, Math.min(MAP_H, wy));
   state.targetZoom = Math.max(0.16, Math.min(10.0, zoom));
   state.animating = true;
+  scheduleDraw();
 }
 
 function selectPoi(id, centerOnMap = false) {
@@ -1322,7 +1386,7 @@ function routeToSelected() {
     const fitZoom = Math.min(cw / (dist * 1.6 + 320), ch / (dist * 1.6 + 320), 1.6);
     flyTo(mx, my, Math.max(0.24, fitZoom));
   }
-  drawMap();
+  scheduleDraw();
 }
 
 function updateGpsBanner() {
@@ -1465,7 +1529,7 @@ function resetView() {
 // 9. INTERACCIÓN (RATÓN, TÁCTIL, TECLADO)
 // ============================================================================
 function resizeCanvas() {
-  dpr = window.devicePixelRatio || 1;
+  dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
   const rect = canvas.parentElement.getBoundingClientRect();
   canvas.width = Math.max(1, Math.floor(rect.width * dpr));
   canvas.height = Math.max(1, Math.floor(rect.height * dpr));
@@ -1518,12 +1582,13 @@ window.addEventListener('mousemove', (e) => {
   state.camX = Math.max(-350, Math.min(MAP_W + 350, state.camX - dx / state.zoom));
   state.camY = Math.max(-350, Math.min(MAP_H + 350, state.camY - dy / state.zoom));
   state.targetCamX = state.camX; state.targetCamY = state.camY;
-  drawMap();
+  scheduleDraw();
 });
 
 window.addEventListener('mouseup', (e) => {
   if (!state.dragging) return;
   state.dragging = false;
+  scheduleDraw();
   if (!state.addPinMode) canvas.className = state.hoveredPoiId ? 'cursor-pointer-map' : 'cursor-grab';
   if (!state.dragMoved) {
     const rect = canvas.getBoundingClientRect();
@@ -1581,7 +1646,7 @@ canvas.addEventListener('touchmove', (e) => {
     state.lastPointerX = e.touches[0].clientX; state.lastPointerY = e.touches[0].clientY;
     state.camX -= dx / state.zoom; state.camY -= dy / state.zoom;
     state.targetCamX = state.camX; state.targetCamY = state.camY;
-    drawMap();
+    scheduleDraw();
   } else if (e.touches.length === 2 && lastTouchDist) {
     const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
     const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
@@ -1604,6 +1669,7 @@ canvas.addEventListener('touchend', (e) => {
       }
     }
     state.dragging = false; lastTouchDist = null;
+    scheduleDraw();
   }
 });
 
@@ -1625,25 +1691,33 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('themechange', drawMap);
 window.addEventListener('resize', resizeCanvas);
 
+function scheduleDraw() {
+  if (drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(tick);
+}
+
 function tick() {
-  let needDraw = false;
+  drawQueued = false;
+  let keepGoing = false;
   if (state.animating) {
-    const ease = 0.15;
+    const ease = 0.17;
     state.camX += (state.targetCamX - state.camX) * ease;
     state.camY += (state.targetCamY - state.camY) * ease;
     state.zoom += (state.targetZoom - state.zoom) * ease;
-    needDraw = true;
+    keepGoing = true;
     if (Math.abs(state.targetCamX - state.camX) < 0.5 && Math.abs(state.targetCamY - state.camY) < 0.5 && Math.abs(state.targetZoom - state.zoom) < 0.002) {
       state.camX = state.targetCamX; state.camY = state.targetCamY; state.zoom = state.targetZoom;
       state.animating = false;
+      keepGoing = false;
     }
   }
   if (state.gpsOriginId && state.gpsDestId) {
     gpsDashOffset = (gpsDashOffset + 0.7) % 20;
-    needDraw = true;
+    keepGoing = true;
   }
-  if (needDraw) drawMap();
-  requestAnimationFrame(tick);
+  drawMap();
+  if (keepGoing) scheduleDraw();
 }
 
 function init() {
@@ -1662,7 +1736,7 @@ function init() {
     ro.observe(stage);
   }
   refreshFilters();
-  requestAnimationFrame(tick);
+  scheduleDraw();
 }
 
 init();
