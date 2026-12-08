@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1520" />
+  <meta name="theme-color" content="#191816" />
   <title>Isla de Lemuy · Mapa Móvil | isladelemuy.cl</title>
   <meta name="description" content="Versión móvil ultrarrápida del mapa interactivo de Isla de Lemuy (Puqueldón, Chiloé): Municipalidad, Bencinera SAMM, Supermercado JS, Iglesias UNESCO, restaurantes y transbordador." />
   <style>
@@ -11,7 +11,7 @@
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
       overflow: hidden; user-select: none; -webkit-user-select: none;
-      background: #2f90af; color: #f8fafc;
+      background: #2f90af; color: #ece9e1;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     #stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: #2f90af; }
@@ -24,8 +24,8 @@
     }
     .pill {
       pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      background: rgba(13, 21, 32, 0.92); color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px;
+      background: rgba(25, 24, 22, 0.94); color: #ece9e1;
+      border: 1px solid rgba(245, 240, 232, 0.11); border-radius: 14px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
       font-size: 13px; font-weight: 600; cursor: pointer;
     }
@@ -33,17 +33,17 @@
     .search-wrap {
       pointer-events: auto; flex: 1; min-width: 0; position: relative;
       display: flex; align-items: center;
-      background: rgba(13, 21, 32, 0.92); border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(25, 24, 22, 0.94); border: 1px solid rgba(245, 240, 232, 0.11);
       border-radius: 14px; height: 42px; padding: 0 10px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
     .search-wrap input {
       flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
-      color: #f8fafc; font-size: 14px; padding: 0 6px;
+      color: #ece9e1; font-size: 14px; padding: 0 6px;
     }
-    .search-wrap input::placeholder { color: #94a3b8; }
+    .search-wrap input::placeholder { color: #9a948a; }
     .clear-btn {
-      display: none; background: rgba(255,255,255,0.12); border: 0; color: #f8fafc;
+      display: none; background: rgba(255,255,255,0.12); border: 0; color: #ece9e1;
       width: 24px; height: 24px; border-radius: 99px; font-size: 14px; cursor: pointer;
     }
     .clear-btn.show { display: inline-flex; align-items: center; justify-content: center; }
@@ -52,20 +52,20 @@
     #searchResults {
       display: none; position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 48px);
       left: 10px; right: 10px; max-height: 48dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      z-index: 35; background: rgba(13, 21, 32, 0.97);
-      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px;
+      z-index: 35; background: rgba(25, 24, 22, 0.98);
+      border: 1px solid rgba(245, 240, 232, 0.11); border-radius: 16px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5); padding: 6px;
     }
     #searchResults.show { display: block; }
     .sr-item {
       width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px;
-      background: transparent; border: 0; border-radius: 11px; color: #f8fafc;
+      background: transparent; border: 0; border-radius: 11px; color: #ece9e1;
       text-align: left; cursor: pointer;
     }
     .sr-item:active { background: rgba(255,255,255,0.1); }
     .sr-dot { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .sr-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sr-sub { font-size: 11.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sr-sub { font-size: 11.5px; color: #9a948a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Right zoom + locate stack */
     .fab-stack {
@@ -86,13 +86,13 @@
     .qchip {
       flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
       height: 38px; padding: 0 13px; border-radius: 99px;
-      background: rgba(13, 21, 32, 0.92); color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(25, 24, 22, 0.94); color: #d8d3c8;
+      border: 1px solid rgba(245, 240, 232, 0.11);
       font-size: 12.5px; font-weight: 600; white-space: nowrap;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); cursor: pointer;
     }
     .qchip.active {
-      background: #0ea5e9; color: #ffffff; border-color: #38bdf8;
+      background: rgba(217, 119, 87, 0.22); color: #f7c5b2; border-color: rgba(217, 119, 87, 0.65);
     }
     .qchip-dot { width: 9px; height: 9px; border-radius: 99px; flex-shrink: 0; }
 
@@ -100,7 +100,7 @@
     #gpsBanner {
       display: none; position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 50px);
       left: 10px; right: 10px; z-index: 22;
-      background: rgba(13, 21, 32, 0.94); border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(25, 24, 22, 0.95); border: 1px solid rgba(245, 158, 11, 0.55);
       border-radius: 12px; padding: 8px 12px; font-size: 12px;
       align-items: center; justify-content: space-between; gap: 8px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -114,14 +114,14 @@
     /* Bottom sheet detail card */
     #sheet {
       position: absolute; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom));
-      z-index: 30; background: rgba(13, 21, 32, 0.97);
-      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px;
+      z-index: 30; background: rgba(25, 24, 22, 0.98);
+      border: 1px solid rgba(245, 240, 232, 0.11); border-radius: 20px;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6); overflow: hidden;
       transform: translateY(120%); opacity: 0; pointer-events: none;
       transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
     }
     #sheet.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
-    .sheet-bar { height: 4px; width: 100%; background: #0ea5e9; }
+    .sheet-bar { height: 3px; width: 100%; background: #d97757; }
     .sheet-body { padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
     .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .sheet-id { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
@@ -129,15 +129,15 @@
       width: 40px; height: 40px; border-radius: 12px;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .sheet-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; }
+    .sheet-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #9a948a; }
     .sheet-title { font-size: 15px; font-weight: 700; line-height: 1.25; margin: 2px 0 0; }
-    .sheet-loc { font-size: 12px; color: #94a3b8; margin: 2px 0 0; }
+    .sheet-loc { font-size: 12px; color: #9a948a; margin: 2px 0 0; }
     .sheet-close {
       width: 32px; height: 32px; border-radius: 10px; border: 0;
       background: rgba(255,255,255,0.08); color: #cbd5e1; font-size: 18px;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;
     }
-    .sheet-desc { font-size: 12.5px; line-height: 1.45; color: #e2e8f0; margin: 0; }
+    .sheet-desc { font-size: 12.5px; line-height: 1.45; color: #d8d3c8; margin: 0; }
     .sheet-meta {
       display: none; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #cbd5e1; gap: 3px; flex-direction: column;
@@ -149,8 +149,8 @@
       height: 40px; border-radius: 12px; font-size: 13px; font-weight: 700;
       text-decoration: none; border: 1px solid rgba(255,255,255,0.14); cursor: pointer;
     }
-    .btn-primary { background: #0ea5e9; color: #ffffff; border-color: transparent; }
-    .btn-secondary { background: rgba(255,255,255,0.09); color: #f8fafc; }
+    .btn-primary { background: #d97757; color: #161412; border-color: transparent; }
+    .btn-secondary { background: rgba(255,255,255,0.09); color: #ece9e1; }
     .btn-gmap {
       grid-column: 1 / -1; background: rgba(16, 185, 129, 0.16);
       border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;
@@ -163,7 +163,7 @@
     #drawerBackdrop.open { display: block; }
     #drawer {
       position: fixed; left: 0; top: 0; bottom: 0; width: min(310px, 84vw); z-index: 45;
-      background: #0d1520; border-right: 1px solid rgba(255,255,255,0.14);
+      background: #191816; border-right: 1px solid rgba(255,255,255,0.14);
       transform: translateX(-105%); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
       display: flex; flex-direction: column; padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
@@ -174,18 +174,18 @@
       display: flex; align-items: center; justify-content: space-between;
     }
     .drawer-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
-    .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 8px; }
+    .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #9a948a; margin-bottom: 8px; }
     .sector-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .schip {
       padding: 7px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
-      background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+      background: rgba(255,255,255,0.06); color: #d8d3c8; border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
     }
-    .schip.active { background: #0ea5e9; color: #fff; border-color: transparent; }
+    .schip.active { background: rgba(217, 119, 87, 0.18); color: #f7c5b2; border-color: rgba(217, 119, 87, 0.55); }
     .cat-row {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 8px 10px; border-radius: 11px; margin-bottom: 5px;
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
-      color: #f8fafc; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left;
+      color: #ece9e1; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left;
     }
     .cat-row.off { opacity: 0.45; }
     .cat-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -193,7 +193,7 @@
     .cat-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .desktop-link {
       display: block; text-align: center; padding: 10px; border-radius: 10px;
-      background: rgba(255,255,255,0.06); color: #94a3b8; font-size: 12px; text-decoration: none;
+      background: rgba(255,255,255,0.06); color: #9a948a; font-size: 12px; text-decoration: none;
     }
   </style>
 </head>
@@ -266,9 +266,14 @@
     <div id="drawerBackdrop" onclick="openDrawer(false)"></div>
     <aside id="drawer">
       <div class="drawer-head">
-        <div>
-          <div style="font-size:15px;font-weight:800;">Isla de Lemuy</div>
-          <div style="font-size:12px;color:#94a3b8;">isladelemuy.cl · <span id="mobCount">0</span> lugares</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(217,119,87,0.14);border:1px solid rgba(217,119,87,0.34);color:#d97757;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:600;color:#ece9e1;letter-spacing:-0.01em;">Isla de Lemuy</div>
+            <div style="font-size:11px;color:#9a948a;font-family:ui-monospace,monospace;">isladelemuy.cl · <span id="mobCount">0</span> lugares</div>
+          </div>
         </div>
         <button class="sheet-close" onclick="openDrawer(false)" aria-label="Cerrar">×</button>
       </div>
@@ -281,7 +286,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="sec-title" style="margin:0;">Categorías</span>
             <span style="display:flex;gap:8px;">
-              <button onclick="setAllCats(true)" style="background:none;border:0;color:#38bdf8;font-size:12px;font-weight:600;cursor:pointer;">Todas</button>
+              <button onclick="setAllCats(true)" style="background:none;border:0;color:#d97757;font-size:12px;font-weight:600;cursor:pointer;">Todas</button>
               <button onclick="setAllCats(false)" style="background:none;border:0;color:#94a3b8;font-size:12px;font-weight:600;cursor:pointer;">Limpiar</button>
             </span>
           </div>
@@ -745,14 +750,14 @@ function routeSelected() {
 function clearGps() { state.gpsDestId = null; document.getElementById('gpsBanner').classList.remove('show'); scheduleDraw(); }
 function toggleNight() {
   state.night = !state.night;
-  document.getElementById('nightBtn').style.background = state.night ? '#0ea5e9' : 'rgba(13,21,32,0.92)';
+  document.getElementById('nightBtn').style.background = state.night ? '#d97757' : 'rgba(25,24,22,0.94)';
   scheduleDraw();
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 function renderQuickBar() {
-  const chips = [{ id: 'all', label: 'Todos', color: '#38bdf8' }].concat(
+  const chips = [{ id: 'all', label: 'Todos', color: '#d97757' }].concat(
     CATEGORIES.filter(c => POIS.some(p => p.cat === c.id) && c.core).map(c => ({ id: c.id, label: c.short, color: c.color }))
   );
   document.getElementById('quickBar').innerHTML = chips.map(ch => `
@@ -785,10 +790,10 @@ function renderDrawer() {
     const on = state.activeCats.has(c.id);
     return `<button class="cat-row ${on ? '' : 'off'}" onclick="toggleCat('${c.id}')">
       <span class="cat-left">
-        <span class="cat-badge" style="background:${c.color};"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">${c.svg}</svg></span>
+        <span class="cat-badge" style="background:${c.color}24;color:${c.color};border:1px solid ${c.color}55;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${c.svg}</svg></span>
         <span class="cat-name">${c.name}</span>
       </span>
-      <span style="color:#94a3b8;font-family:monospace;">${cnt}</span>
+      <span style="display:flex;align-items:center;gap:8px;"><span style="color:#706b63;font-family:ui-monospace,monospace;font-size:11px;">${cnt}</span><span style="width:7px;height:7px;border-radius:99px;background:${on ? c.color : 'rgba(245,240,232,0.16)'};"></span></span>
     </button>`;
   }).join('');
 }
