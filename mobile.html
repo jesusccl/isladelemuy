@@ -195,6 +195,22 @@
       display: block; text-align: center; padding: 10px; border-radius: 10px;
       background: rgba(255,255,255,0.06); color: #9a948a; font-size: 12px; text-decoration: none;
     }
+
+    #sheet { max-height: 84vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .sheet-photo-wrap { position: relative; height: 138px; margin: 0; overflow: hidden; background: #141311; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .sheet-photo-wrap.hidden { display: none; }
+    .sheet-photo-wrap.loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #1b1a17 25%, #262520 50%, #1b1a17 75%); background-size: 200% 100%; animation: mShimmer 1.3s infinite linear; }
+    @keyframes mShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .sheet-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.25s ease; }
+    .sheet-photo-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(25,24,22,0.88) 0%, rgba(25,24,22,0.12) 55%, transparent 100%); pointer-events: none; }
+    .sheet-photo-cap { position: absolute; left: 12px; right: 36px; bottom: 7px; font-size: 10px; color: rgba(236,233,225,0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,0.75); }
+    .sheet-photo-zoom { position: absolute; right: 10px; bottom: 7px; width: 22px; height: 22px; border-radius: 6px; background: rgba(25,24,22,0.72); border: 1px solid rgba(245,240,232,0.18); color: #ece9e1; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    #mobLightbox { position: fixed; inset: 0; z-index: 95; background: rgba(12,11,10,0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; gap: 10px; }
+    #mobLightbox.open { display: flex; }
+    #mobLightbox img { max-width: 94vw; max-height: 74vh; border-radius: 12px; border: 1px solid rgba(245,240,232,0.15); object-fit: contain; background: #141311; }
+    #mobLightbox .lb-close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(245,240,232,0.18); background: rgba(25,24,22,0.85); color: #ece9e1; font-size: 20px; cursor: pointer; }
+    #mobLightbox .lb-title { font-size: 14px; font-weight: 600; color: #ece9e1; text-align: center; }
+    #mobLightbox .lb-cap { font-size: 11px; color: #9c968b; text-align: center; }
   </style>
 </head>
 <body>
@@ -240,6 +256,12 @@
     <!-- Ficha inferior (Bottom Sheet) -->
     <div id="sheet">
       <div id="sheetBar" class="sheet-bar"></div>
+      <div class="sheet-photo-wrap hidden" id="sheetPhotoWrap" onclick="openMobLightbox()">
+        <img id="sheetPhotoImg" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" />
+        <div class="sheet-photo-scrim"></div>
+        <div class="sheet-photo-cap" id="sheetPhotoCap"></div>
+        <div class="sheet-photo-zoom"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
       <div class="sheet-body">
         <div class="sheet-head">
           <div class="sheet-id">
@@ -882,6 +904,97 @@ function selectPoi(id, fly = false) {
 }
 
 
+
+// ============================================================================
+// FOTOGRAFÍAS REALES DE ISLA DE LEMUY Y CHILOÉ (WIKIMEDIA COMMONS · LAZY LOAD)
+// ============================================================================
+const PHOTO_POOL = {"plaza_puqueldon":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Plaza_de_armas_de_Puqueld%C3%B3n_A74082720240106.jpg/960px-Plaza_de_armas_de_Puqueld%C3%B3n_A74082720240106.jpg","iglesia_puqueldon2":"https://upload.wikimedia.org/wikipedia/commons/7/77/Iglesia_Puqueld%C3%B3n.jpg","puqueldon_pan":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Puqueld%C3%B3n_en_Lemuy_01.JPG/960px-Puqueld%C3%B3n_en_Lemuy_01.JPG","puqueldon_2":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Puqueld%C3%B3n2.jpg/960px-Puqueld%C3%B3n2.jpg","puqueldon_3":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Puqueld%C3%B3n3.jpg/960px-Puqueld%C3%B3n3.jpg","puqueldon_cl1":"https://upload.wikimedia.org/wikipedia/commons/8/89/CL_Puqueldon_1002_%281%29_%2817021740917%29.jpg","puqueldon_cl2":"https://upload.wikimedia.org/wikipedia/commons/6/62/CL_Puqueldon_1002_%282%29_%2817229164895%29.jpg","puqueldon_cl3":"https://upload.wikimedia.org/wikipedia/commons/d/d2/CL_Puqueldon_1002_%283%29_%2817203218576%29.jpg","puqueldon_cl4":"https://upload.wikimedia.org/wikipedia/commons/2/28/CL_Puqueldon_1002_%284%29_%2817203218326%29.jpg","puqueldon_cl5":"https://upload.wikimedia.org/wikipedia/commons/8/84/CL_Puqueldon_1002_%285%29_%2817203217886%29.jpg","carabineros_busto":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Busto_Hern%C3%A1n_Merino_Correa_A74082420240106.jpg/960px-Busto_Hern%C3%A1n_Merino_Correa_A74082420240106.jpg","ferry_1":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Transbordador_de_Huicha_a_Chulchuy_01.JPG/960px-Transbordador_de_Huicha_a_Chulchuy_01.JPG","huicha_mar1":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Huicha_desde_el_mar_01.JPG/960px-Huicha_desde_el_mar_01.JPG","ichuac_igl":"https://upload.wikimedia.org/wikipedia/commons/4/48/Iglesia_de_Ichuac.jpg","ichuac_cl1":"https://upload.wikimedia.org/wikipedia/commons/5/5f/CL_Ichuac_1002_%281%29_%2817202999416%29.jpg","ichuac_cl15":"https://upload.wikimedia.org/wikipedia/commons/1/13/CL_Ichuac_1002_%2815%29_%2817202996756%29.jpg","aldachildo_igl":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Aldachildo1.jpg/960px-Aldachildo1.jpg","sur_lemuy":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Sur_de_Lemuy.JPG/960px-Sur_de_Lemuy.JPG","curanto":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Curanto_al_hoyo.jpg/960px-Curanto_al_hoyo.jpg","destape_curanto":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Destape_de_curanto.JPG/960px-Destape_de_curanto.JPG","costumbrista":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Artesan%C3%ADa_con_madera%2C_festival_costumbrista_en_Chilo%C3%A9.jpg/960px-Artesan%C3%ADa_con_madera%2C_festival_costumbrista_en_Chilo%C3%A9.jpg","cementerio":"https://upload.wikimedia.org/wikipedia/commons/4/40/Chiloe_cementerio.jpg","camping":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Zona_de_camping.jpg/960px-Zona_de_camping.jpg","iglesia_puqueldon":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Iglesia_de_Puqueld%C3%B3n%2C_Isla_Lemuy%2C_Chilo%C3%A9_A74081820240106.jpg/960px-Iglesia_de_Puqueld%C3%B3n%2C_Isla_Lemuy%2C_Chilo%C3%A9_A74081820240106.jpg","puqueldon_1":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Puqueld%C3%B3n1.jpg/960px-Puqueld%C3%B3n1.jpg","ferry_2":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Transbordador_de_Huicha_a_Chulchuy_02.JPG/960px-Transbordador_de_Huicha_a_Chulchuy_02.JPG","huicha_mar2":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Huicha_desde_el_mar_02.JPG/960px-Huicha_desde_el_mar_02.JPG","chulchuy":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Chulchuy.jpg/960px-Chulchuy.jpg","aldachildo_2":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Aldachildo2.jpg/960px-Aldachildo2.jpg","aldachildo_bus":"https://upload.wikimedia.org/wikipedia/commons/8/85/AldachildoBus.jpg","detif_igl":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Iglesia_de_detif_%2835620261294%29.jpg/960px-Iglesia_de_detif_%2835620261294%29.jpg","detif_view":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Detif.jpg/960px-Detif.jpg","camino_detif":"https://upload.wikimedia.org/wikipedia/commons/8/86/Camino_Puqueld%C3%B3n_-_Detif.jpg","puchilco_igl":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Iglesia_de_puchilco.jpg/960px-Iglesia_de_puchilco.jpg","liucura_igl":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Iglesia_liucura.jpg/960px-Iglesia_liucura.jpg","lincay_igl":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Iglesia_de_lincay.jpg/960px-Iglesia_de_lincay.jpg","san_agustin_igl":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Iglesia_san_agust%C3%ADn_puqueld%C3%B3n.jpg/960px-Iglesia_san_agust%C3%ADn_puqueld%C3%B3n.jpg","muelle_brujos":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Mirador_Muelle_de_los_Brujos%2C_cerro_Yelqui%2C_isla_Lemuy_A740799-Pano20240106.jpg/960px-Mirador_Muelle_de_los_Brujos%2C_cerro_Yelqui%2C_isla_Lemuy_A740799-Pano20240106.jpg","columpio_brujos":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Columpio_de_Luzbel_A74079820240106.jpg/960px-Columpio_de_Luzbel_A74079820240106.jpg","cabana_lemuy":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Casa_vacacional%2C_isla_Lemuy_A74078820240106.jpg/960px-Casa_vacacional%2C_isla_Lemuy_A74078820240106.jpg","paisaje_lemuy":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Paisaje%2C_isla_Lemuy_A74077520240106.jpg/960px-Paisaje%2C_isla_Lemuy_A74077520240106.jpg","costa_lemuy1":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Costa_de_Lemuy_01.JPG/960px-Costa_de_Lemuy_01.JPG","costa_lemuy2":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Costa_de_Lemuy_02.JPG/960px-Costa_de_Lemuy_02.JPG","costa_lemuy3":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Costa_de_Lemuy_03.JPG/960px-Costa_de_Lemuy_03.JPG","canal_quehui":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Canal_quehui_%2836435372145%29.jpg/960px-Canal_quehui_%2836435372145%29.jpg","playa_chiloe":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Playa_de_Cucao_-_sur.jpg/960px-Playa_de_Cucao_-_sur.jpg","palafito_rest":"https://upload.wikimedia.org/wikipedia/commons/5/53/Palafito_restaurante_en_Castro.jpg"};
+const EXACT_POI_PHOTO = {"c_muni1":["plaza_puqueldon","Centro Cívico de Puqueldón · Wikimedia Commons"],"c_pub1":["puqueldon_2","Puqueldón, Isla de Lemuy · Wikimedia Commons"],"c_pub2":["puqueldon_cl5","Entorno Plaza de Puqueldón · Wikimedia Commons"],"c_plz1":["plaza_puqueldon","Plaza de Armas de Puqueldón · Wikimedia Commons"],"c_cos1":["puqueldon_pan","Bahía y Costanera de Puqueldón · Wikimedia Commons"],"c_fer4":["costa_lemuy1","Borde Costero de Puqueldón · Wikimedia Commons"],"c_sal1":["puqueldon_cl4","Centro de Puqueldón · Wikimedia Commons"],"c_sal2":["carabineros_busto","Monumento Tte. Merino, Puqueldón · Wikimedia Commons"],"c_sal3":["puqueldon_1","Calle principal de Puqueldón · Wikimedia Commons"],"c_atm1":["plaza_puqueldon","Plaza de Armas de Puqueldón · Wikimedia Commons"],"c_benc1":["paisaje_lemuy","Ruta W-65, sector Hueñoco · Isla de Lemuy"],"c_neg1":["puqueldon_1","Comercio local · Isla de Lemuy"],"c_fer1":["puqueldon_3","Rampa Transbordador Chulchuy · Wikimedia Commons"],"c_fer_huicha":["huicha_mar2","Rampa Transbordador Huicha · Wikimedia Commons"],"c_fer3":["canal_quehui","Costa Este y Puchilco · Wikimedia Commons"],"c_igl1":["ichuac_igl","Iglesia de Ichuac (UNESCO) · Wikimedia Commons"],"c_igl2":["aldachildo_igl","Iglesia de Aldachildo (UNESCO) · Wikimedia Commons"],"c_igl3":["detif_igl","Iglesia de Detif (UNESCO) · Wikimedia Commons"],"c_igl4":["iglesia_puqueldon","Iglesia San Pedro Nolasco · Wikimedia Commons"],"osm_n5294752921":["liucura_igl","Capilla de Liucura · Wikimedia Commons"],"osm_n5294752922":["san_agustin_igl","Iglesia San Agustín · Wikimedia Commons"],"osm_n13526163660":["lincay_igl","Iglesia de Lincay · Wikimedia Commons"],"osm_n12717046162":["ichuac_cl15","Interior Iglesia de Ichuac (UNESCO) · Wikimedia Commons"],"c_par8":["muelle_brujos","Mirador Muelle de los Brujos, Yelqui · Wikimedia Commons"],"c_par2":["costumbrista","Tradición y artesanía chilota · Wikimedia Commons"],"c_par4":["puchilco_igl","Sector Puchilco, Isla de Lemuy · Wikimedia Commons"],"c_par6":["detif_view","Península de Detif y bahía · Wikimedia Commons"],"c_par7":["sur_lemuy","Extremo sur de Isla de Lemuy · Wikimedia Commons"],"c_zoi8":["costa_lemuy3","Costa norte, Aldachildo · Wikimedia Commons"],"c_zoi9":["columpio_brujos","Cerro Yelqui, Isla de Lemuy · Wikimedia Commons"],"c_zoi10":["canal_quehui","Mar Interior de Chiloé · Wikimedia Commons"],"osm_w1355909261":["sur_lemuy","Costa sur de Liucura · Wikimedia Commons"],"osm_n5330009021":["playa_chiloe","Playa chilota de referencia · Wikimedia Commons"],"muni_14":["paisaje_lemuy","Sector Yelqui · Isla de Lemuy"],"muni_16":["puqueldon_cl1","Bosque y praderas de Isla de Lemuy · Wikimedia Commons"],"muni_4":["canal_quehui","Sector Marico · Isla de Lemuy"],"muni_11":["puqueldon_cl2","Camino Lincay · Isla de Lemuy"],"muni_22":["costumbrista","Puchilco · Cultura y tradición chilota"],"muni_25":["paisaje_lemuy","Sector Hueñoco · Isla de Lemuy"],"osm_n7038634188":["camino_detif","Ruta interior San Agustín · Isla de Lemuy"],"c_cem1":["cementerio","Cementerio patrimonial chilote · Wikimedia Commons"],"c_cem2":["aldachildo_2","Sector Aldachildo · Wikimedia Commons"],"c_cem3":["liucura_igl","Sector Liucura · Wikimedia Commons"],"c_cem4":["puchilco_igl","Sector Puchilco · Wikimedia Commons"],"muni_0":["palafito_rest","Gastronomía costera de Chiloé · Wikimedia Commons"],"muni_1":["palafito_rest","Comedor sobre la bahía · Referencia Chiloé"],"muni_13":["curanto","Cocina tradicional chilota · Wikimedia Commons"],"muni_19":["destape_curanto","Gastronomía chilota · Aldachildo"],"muni_20":["puqueldon_1","Centro de Puqueldón · Isla de Lemuy"],"muni_27":["curanto","Gastronomía local · San Agustín / Puchilco"],"osm_n5546306723":["puqueldon_1","Centro de Puqueldón · Isla de Lemuy"],"osm_n7038634187":["destape_curanto","Fogón costero · Sector Detif"],"muni_3":["cabana_lemuy","Hospedaje en Isla de Lemuy · Wikimedia Commons"],"osm_n11477753669":["cabana_lemuy","Alojamiento en Isla de Lemuy · Wikimedia Commons"],"osm_n7189013354":["aldachildo_bus","Transporte rural en Isla de Lemuy · Wikimedia Commons"],"muni_23":["camping","Camping en el sur de Chile · Wikimedia Commons"],"muni_24":["chulchuy","Sector Chulchuy · Isla de Lemuy"],"osm_n4029279031":["canal_quehui","Costa este de Apahuén · Isla de Lemuy"],"osm_n5329840022":["lincay_igl","Sector Lincay · Isla de Lemuy"],"osm_n7159164285":["detif_view","Península de Detif · Isla de Lemuy"],"osm_n7160629685":["camping","Zona de camping · Sector Detif"]};
+const REGION_PHOTO_FALLBACK = {
+  'Puqueldón':         ['puqueldon_pan',   'Puqueldón, Isla de Lemuy · Wikimedia Commons'],
+  'Hueñoco / Pindal':  ['paisaje_lemuy',   'Paisaje de Isla de Lemuy · Wikimedia Commons'],
+  'Huicha (Chiloé)':   ['huicha_mar2',     'Sector Huicha, Canal de Yal · Wikimedia Commons'],
+  'Chulchuy':          ['chulchuy',        'Sector Chulchuy, Isla de Lemuy · Wikimedia Commons'],
+  'Ichuac':            ['ichuac_cl1',      'Sector Ichuac, Isla de Lemuy · Wikimedia Commons'],
+  'Aldachildo':        ['aldachildo_2',    'Sector Aldachildo, Isla de Lemuy · Wikimedia Commons'],
+  'Detif':             ['detif_view',      'Península de Detif, Isla de Lemuy · Wikimedia Commons'],
+  'Liucura':           ['sur_lemuy',       'Costa sur de Liucura · Wikimedia Commons'],
+  'Lincay':            ['lincay_igl',      'Sector Lincay, Isla de Lemuy · Wikimedia Commons'],
+  'Puchilco / Marico': ['puchilco_igl',    'Sector Puchilco, Isla de Lemuy · Wikimedia Commons'],
+  'San Agustín':       ['san_agustin_igl', 'Sector San Agustín, Isla de Lemuy · Wikimedia Commons']
+};
+const CAT_PHOTO_FALLBACK = {
+  'ferry_muelles':     ['costa_lemuy2',    'Borde costero de Isla de Lemuy · Wikimedia Commons'],
+  'iglesias':          ['puqueldon_cl3',   'Arquitectura patrimonial de Lemuy · Wikimedia Commons'],
+  'restaurantes':      ['curanto',         'Gastronomía chilota · Wikimedia Commons'],
+  'cabanas':           ['cabana_lemuy',    'Alojamiento en Isla de Lemuy · Wikimedia Commons'],
+  'campings':          ['camping',         'Naturaleza y camping · Wikimedia Commons'],
+  'educacion':         ['puqueldon_2',     'Arquitectura rural de Isla de Lemuy · Wikimedia Commons'],
+  'salud_emergencias': ['puqueldon_cl4',   'Comuna de Puqueldón · Wikimedia Commons'],
+  'deporte':           ['puqueldon_cl5',   'Comuna de Puqueldón · Wikimedia Commons'],
+  'negocios':          ['puqueldon_1',     'Comercio local · Isla de Lemuy'],
+  'parques_miradores': ['paisaje_lemuy',   'Paisaje de Isla de Lemuy · Wikimedia Commons'],
+  'cultura':           ['costumbrista',    'Cultura chilota · Wikimedia Commons']
+};
+const FERRY_BOAT_PHOTOS = [
+  ['ferry_2', 'Barcaza Transportes Puelche · Canal de Yal (Wikimedia Commons)'],
+  ['ferry_1', 'Cruce Huicha ↔ Chulchuy · Canal de Yal (Wikimedia Commons)'],
+  ['puqueldon_3', 'Embarque en Rampa Chulchuy · Canal de Yal (Wikimedia Commons)']
+];
+
+function getPoiPhoto(poi) {
+  if (!poi) return null;
+  const ex = EXACT_POI_PHOTO[poi.id];
+  if (ex && PHOTO_POOL[ex[0]]) return { url: PHOTO_POOL[ex[0]], cap: ex[1] };
+  if (poi.cat === 'ferry_muelles') {
+    const r = REGION_PHOTO_FALLBACK[poi.region];
+    if (r && PHOTO_POOL[r[0]]) return { url: PHOTO_POOL[r[0]], cap: r[1] };
+    return { url: PHOTO_POOL.costa_lemuy2, cap: 'Borde costero de Isla de Lemuy · Wikimedia Commons' };
+  }
+  const reg = REGION_PHOTO_FALLBACK[poi.region];
+  if (reg && PHOTO_POOL[reg[0]] && (poi.cat === 'educacion' || poi.cat === 'salud_emergencias' || poi.cat === 'deporte' || poi.cat === 'negocios')) {
+    return { url: PHOTO_POOL[reg[0]], cap: reg[1] };
+  }
+  const cat = CAT_PHOTO_FALLBACK[poi.cat];
+  if (cat && PHOTO_POOL[cat[0]]) return { url: PHOTO_POOL[cat[0]], cap: cat[1] };
+  if (reg && PHOTO_POOL[reg[0]]) return { url: PHOTO_POOL[reg[0]], cap: reg[1] };
+  return { url: PHOTO_POOL.paisaje_lemuy, cap: 'Isla de Lemuy · Wikimedia Commons' };
+}
+
+let currentMobPhoto = null;
+function setSheetPhoto(photo, title) {
+  const wrap = document.getElementById('sheetPhotoWrap');
+  const img = document.getElementById('sheetPhotoImg');
+  const cap = document.getElementById('sheetPhotoCap');
+  if (!wrap || !img) return;
+  if (!photo || !photo.url) { wrap.classList.add('hidden'); currentMobPhoto = null; return; }
+  currentMobPhoto = { url: photo.url, cap: photo.cap || '', title: title || '' };
+  cap.textContent = photo.cap || '';
+  wrap.classList.remove('hidden');
+  wrap.classList.add('loading');
+  img.style.opacity = '0';
+  img.alt = title || 'Isla de Lemuy';
+  img.onload = () => { wrap.classList.remove('loading'); img.style.opacity = '1'; };
+  img.onerror = () => { wrap.classList.remove('loading'); wrap.classList.add('hidden'); };
+  if (img.src === photo.url && img.complete && img.naturalWidth > 0) {
+    wrap.classList.remove('loading');
+    img.style.opacity = '1';
+  } else {
+    img.src = photo.url;
+  }
+}
+function openMobLightbox() {
+  if (!currentMobPhoto) return;
+  document.getElementById('mobLbImg').src = currentMobPhoto.url;
+  document.getElementById('mobLbTitle').textContent = currentMobPhoto.title;
+  document.getElementById('mobLbCap').textContent = currentMobPhoto.cap;
+  document.getElementById('mobLightbox').classList.add('open');
+}
+function closeMobLightbox() {
+  document.getElementById('mobLightbox').classList.remove('open');
+}
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobLightbox(); });
+
 function openBoatSheet(st) {
   state.selectedId = null;
   document.getElementById('sheetBar').style.background = '#d62828';
@@ -890,6 +1003,9 @@ function openBoatSheet(st) {
   ic.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/><path d="M4 17l-1-5h18l-1 5"/><path d="M7 12V7h10v5M12 7V4"/></svg>';
   document.getElementById('sheetCat').textContent = 'Transportes Puelche · En vivo';
   document.getElementById('sheetTitle').textContent = st.boat.name;
+  const _bpIdx = Math.max(0, PUELCHE_BOATS.findIndex(b => b.id === st.boat.id)) % FERRY_BOAT_PHOTOS.length;
+  const _bp = FERRY_BOAT_PHOTOS[_bpIdx];
+  setSheetPhoto({ url: PHOTO_POOL[_bp[0]], cap: _bp[1] }, st.boat.name);
   document.getElementById('sheetLoc').textContent = st.status;
   document.getElementById('sheetDesc').textContent = `${st.boat.capacity} (${st.boat.mat}). Cruce continuo Canal de Yal entre Rampa Huicha (Chiloé) y Rampa Chulchuy (Isla de Lemuy).`;
   const meta = document.getElementById('sheetMeta');
@@ -913,6 +1029,7 @@ function openSheet(p) {
   ic.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${cat.svg}</svg>`;
   document.getElementById('sheetCat').textContent = cat.name;
   document.getElementById('sheetTitle').textContent = p.name;
+  setSheetPhoto(getPoiPhoto(p), p.name);
   document.getElementById('sheetLoc').textContent = `${p.region} · ${p.subType}`;
   document.getElementById('sheetDesc').textContent = p.desc || `Ubicación verificada en ${p.region}, Isla de Lemuy.`;
   const meta = document.getElementById('sheetMeta');
@@ -1192,5 +1309,12 @@ if (window.ResizeObserver) {
 scheduleDraw();
 setInterval(() => { if (!document.hidden && canalVisible && !state.interacting && !state.animating) scheduleDraw(); }, 46);
 </script>
+
+  <div id="mobLightbox" onclick="if (event.target === this) closeMobLightbox()">
+    <button class="lb-close" onclick="closeMobLightbox()" aria-label="Cerrar">×</button>
+    <img id="mobLbImg" referrerpolicy="no-referrer" alt="" />
+    <div class="lb-title" id="mobLbTitle"></div>
+    <div class="lb-cap" id="mobLbCap"></div>
+  </div>
 </body>
 </html>
