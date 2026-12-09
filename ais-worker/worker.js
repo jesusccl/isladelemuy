@@ -20,11 +20,20 @@ const CANAL_DE_YAL_BBOX = {
   maxLon: -73.690,
 };
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+// Solo estos sitios pueden consultar el Worker desde el navegador (evita que otra web gaste tus créditos AIS).
+// Se puede cambiar con la variable ALLOWED_ORIGINS (separada por comas).
+const DEFAULT_ALLOWED_ORIGINS = "https://isladelemuy.cl,https://www.isladelemuy.cl";
+
+function corsHeaders(request, env) {
+  const allowed = (env.ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS).split(",").map((s) => s.trim()).filter(Boolean);
+  const origin = request.headers.get("Origin") || "";
+  return {
+    "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    Vary: "Origin",
+  };
+}
 
 function jsonResponse(data, status = 200, maxAge = 30) {
   return new Response(JSON.stringify(data), {
@@ -32,9 +41,14 @@ function jsonResponse(data, status = 200, maxAge = 30) {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": `public, max-age=${maxAge}`,
-      ...CORS_HEADERS,
     },
   });
+}
+
+function withCors(response, request, env) {
+  const res = new Response(response.body, response);
+  for (const [k, v] of Object.entries(corsHeaders(request, env))) res.headers.set(k, v);
+  return res;
 }
 
 function inCanalDeYal(lat, lon) {
@@ -153,21 +167,23 @@ async function fetchMarinesia(apiKey, mmsis) {
 export default {
   async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
+      return new Response(null, { status: 204, headers: corsHeaders(request, env) });
     }
 
     const url = new URL(request.url);
     if (url.pathname === "/health") {
-      return jsonResponse({ ok: true, provider: env.AIS_PROVIDER || "vesselfinder" }, 200, 5);
+      return withCors(jsonResponse({ ok: true, provider: env.AIS_PROVIDER || "vesselfinder" }, 200, 5), request, env);
     }
 
     const ttl = Math.max(15, Math.min(300, Number(env.CACHE_TTL_SECONDS || 45)));
     const cache = caches.default;
     const cacheKey = new Request(`https://ais-cache.isladelemuy.cl/ferries`, { method: "GET" });
 
-    // Servir desde caché compartida en el edge (1 consulta AIS cada `ttl` s para todos los usuarios)
+    // Servir desde caché compartida en el edge (1 consulta AIS cada `ttl` s para todos los usuarios).
+    // OJO: la Cache API de Cloudflare no funciona en *.workers.dev; usa un dominio propio
+    // (ej. ais.isladelemuy.cl) para que la caché sea efectiva. Ver README.
     const cached = await cache.match(cacheKey);
-    if (cached) return cached;
+    if (cached) return withCors(cached, request, env);
 
     const provider = (env.AIS_PROVIDER || "vesselfinder").toLowerCase();
     const apiKey = env.AIS_API_KEY || "";
@@ -177,7 +193,7 @@ export default {
       .filter((s) => /^\d{9}$/.test(s));
 
     if (!apiKey) {
-      return jsonResponse(
+      return withCors(jsonResponse(
         {
           live: false,
           provider,
@@ -186,7 +202,7 @@ export default {
         },
         200,
         10
-      );
+      ), request, env);
     }
 
     try {
@@ -212,9 +228,10 @@ export default {
       );
 
       ctx.waitUntil(cache.put(cacheKey, response.clone()));
-      return response;
+      return withCors(response, request, env);
     } catch (err) {
-      return jsonResponse(
+      // También se guarda el error unos segundos: si la API AIS cae, no se la consulta en cada visita
+      const response = jsonResponse(
         {
           live: false,
           provider,
@@ -223,8 +240,10 @@ export default {
           vessels: [],
         },
         200,
-        15
+        30
       );
+      ctx.waitUntil(cache.put(cacheKey, response.clone()));
+      return withCors(response, request, env);
     }
   },
 };

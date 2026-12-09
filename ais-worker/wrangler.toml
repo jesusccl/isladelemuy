@@ -11,3 +11,11 @@ FERRY_MMSIS = ""
 
 # Segundos de caché compartida en Cloudflare Edge (1 consulta cada 45s para todos los usuarios)
 CACHE_TTL_SECONDS = "45"
+
+# Sitios que pueden consultar el Worker desde el navegador (separados por coma).
+# Agrega "http://localhost:8000" si quieres probar en tu computador.
+ALLOWED_ORIGINS = "https://isladelemuy.cl,https://www.isladelemuy.cl"
+
+# IMPORTANTE: la caché compartida solo funciona con un dominio propio (no en *.workers.dev).
+# Descomenta esto después de que isladelemuy.cl esté en Cloudflare:
+# routes = [{ pattern = "ais.isladelemuy.cl", custom_domain = true }]
