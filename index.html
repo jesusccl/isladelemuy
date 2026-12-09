@@ -70,12 +70,72 @@
       touch-action: none;
     }
 
-    /* Claude Code sidebar surface & refined typography */
+    /* Panel lateral · guía de viaje de Chiloé (papel cálido, tinta, azul del canal) */
     #sidebar {
-      background: #191816;
-      color: #ece9e1;
-      border-right: 1px solid rgba(245, 240, 232, 0.08);
+      --sb-paper: #f7f2e9;
+      --sb-paper-2: #efe8db;
+      --sb-card: #fffdf8;
+      --sb-ink: #26221d;
+      --sb-ink-2: #5f564b;
+      --sb-ink-3: #8b8174;
+      --sb-line: #e2d9c8;
+      --sb-sea: #1f6b7a;
+      --sb-sea-soft: rgba(31, 107, 122, 0.10);
+      --sb-wood: #a8432c;
+      background: var(--sb-paper);
+      color: var(--sb-ink);
+      border-right: 1px solid var(--sb-line);
+      font-feature-settings: "kern" 1;
     }
+    .sb-serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif; }
+    .sb-hero { position: relative; height: 128px; overflow: hidden; background: #31443e; }
+    .sb-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .sb-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,24,22,0.05) 0%, rgba(20,24,22,0.28) 45%, rgba(20,24,22,0.78) 100%); }
+    .sb-hero-text { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 1; color: #fffaf0; }
+    .sb-hero-credit { position: absolute; top: 7px; right: 8px; z-index: 1; font-size: 9.5px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,0.38); color: rgba(255,250,240,0.9); text-decoration: none; }
+    .sb-hero-credit:hover { color: #fff; text-decoration: underline; }
+    .sb-logo { width: 34px; height: 34px; border-radius: 10px; background: #fffaf0; color: var(--sb-wood); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.25); flex-shrink: 0; }
+    .sb-search { background: var(--sb-card); border: 1px solid var(--sb-line); color: var(--sb-ink); border-radius: 12px; transition: border-color 140ms ease, box-shadow 140ms ease; }
+    .sb-search::placeholder { color: var(--sb-ink-3); }
+    .sb-search:focus { outline: none; border-color: var(--sb-sea); box-shadow: 0 0 0 3px var(--sb-sea-soft); }
+    .sb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; background: var(--sb-paper-2); border-radius: 12px; }
+    .sb-tab { padding: 7px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: var(--sb-ink-2); transition: background-color 140ms ease, color 140ms ease; }
+    .sb-tab:hover { color: var(--sb-ink); }
+    .sb-tab.is-active { background: var(--sb-card); color: var(--sb-ink); box-shadow: 0 1px 3px rgba(60, 45, 25, 0.12); }
+    .sb-tab-count { font-weight: 500; color: var(--sb-ink-3); margin-left: 2px; }
+    .sb-h { font-size: 13.5px; font-weight: 700; color: var(--sb-ink); }
+    .sb-link { font-size: 12px; font-weight: 600; color: var(--sb-sea); }
+    .sb-link:hover { text-decoration: underline; }
+    .sb-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--sb-card); border: 1px solid var(--sb-line); color: var(--sb-ink-2); transition: all 130ms ease; }
+    .sb-pill:hover { border-color: #cfc3ae; color: var(--sb-ink); }
+    .sb-pill.is-active { background: var(--sb-sea); border-color: var(--sb-sea); color: #fff; }
+    .sb-group { background: var(--sb-card); border: 1px solid var(--sb-line); border-radius: 14px; overflow: hidden; }
+    .sb-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
+    .sb-group-title { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--sb-ink); }
+    .sb-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #efe7d9; text-align: left; transition: background-color 120ms ease, opacity 120ms ease; }
+    .sb-row:hover { background: #faf6ee; }
+    .sb-row.is-off .sb-dot, .sb-row.is-off .sb-row-name { opacity: 0.45; }
+    .sb-dot { width: 24px; height: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.65); }
+    .sb-row-name { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--sb-ink); }
+    .sb-count { font-size: 12px; color: var(--sb-ink-3); font-variant-numeric: tabular-nums; }
+    .sb-switch { position: relative; width: 30px; height: 18px; border-radius: 999px; background: #d8cfbf; flex-shrink: 0; transition: background-color 140ms ease; }
+    .sb-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform 160ms ease; }
+    .sb-switch.is-on { background: var(--sb-sea); }
+    .sb-switch.is-on::after { transform: translateX(12px); }
+    .sb-place { width: 100%; display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 12px; text-align: left; transition: background-color 120ms ease; }
+    .sb-place:hover { background: var(--sb-card); }
+    .sb-place.is-selected { background: var(--sb-card); box-shadow: inset 0 0 0 1.5px var(--sb-sea); }
+    .sb-place-name { font-size: 13px; font-weight: 600; color: var(--sb-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-place-sub { font-size: 11.5px; color: var(--sb-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-note { background: var(--sb-card); border: 1px solid var(--sb-line); border-radius: 14px; }
+    .sb-btn { display: block; width: 100%; padding: 9px 12px; border-radius: 11px; font-size: 13px; font-weight: 600; text-align: center; background: var(--sb-sea); color: #fff; transition: filter 130ms ease; }
+    .sb-btn:hover { filter: brightness(1.08); }
+    .sb-btn-ghost { display: block; width: 100%; padding: 8px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 500; text-align: center; color: var(--sb-ink-2); border: 1px solid var(--sb-line); background: transparent; }
+    .sb-btn-ghost:hover { background: var(--sb-card); color: var(--sb-ink); }
+    .sb-footer { border-top: 1px solid var(--sb-line); background: var(--sb-paper); }
+    .sb-progress { height: 6px; border-radius: 999px; background: var(--sb-paper-2); overflow: hidden; }
+    .sb-progress > div { height: 100%; border-radius: 999px; background: var(--sb-wood); transition: width 300ms ease; }
+    #sidebar .thin-scroll::-webkit-scrollbar-thumb { background: rgba(60, 45, 25, 0.18); }
     .cc-divider { border-color: rgba(245, 240, 232, 0.08); }
     .cc-surface {
       background: #21201d;
@@ -231,106 +291,109 @@
 
     <div id="mobileBackdrop" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden" onclick="toggleSidebar(false)"></div>
 
-    <!-- PANEL LATERAL IZQUIERDO · ESTILO CLAUDE CODE -->
-    <aside id="sidebar" class="sidebar-panel fixed md:relative inset-y-0 left-0 z-40 w-[308px] sm:w-[324px] max-w-[90vw] h-full flex flex-col shadow-2xl md:shadow-none -translate-x-full md:translate-x-0 shrink-0">
+    <!-- PANEL LATERAL · GUÍA DE LA ISLA -->
+    <aside id="sidebar" class="sidebar-panel fixed md:relative inset-y-0 left-0 z-40 w-[312px] sm:w-[330px] max-w-[90vw] h-full flex flex-col shadow-2xl md:shadow-none -translate-x-full md:translate-x-0 shrink-0">
 
-      <!-- Cabecera minimalista -->
-      <div class="px-4 pt-4 pb-3.5 border-b cc-divider shrink-0">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <!-- Símbolo geométrico cálido estilo Claude -->
-            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(217, 119, 87, 0.14); border: 1px solid rgba(217, 119, 87, 0.32); color: #d97757;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>
-            </div>
-            <div class="min-w-0">
-              <h1 class="text-[14px] font-semibold tracking-tight text-[#ece9e1] truncate leading-tight">Isla de Lemuy</h1>
-              <p class="text-[11px] cc-mono cc-muted truncate mt-0.5">isladelemuy.cl · <span id="totalDbCount">0</span> lugares</p>
-            </div>
+      <!-- Portada con foto real de la isla -->
+      <div class="sb-hero shrink-0">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Paisaje%2C_isla_Lemuy_A74077520240106.jpg/960px-Paisaje%2C_isla_Lemuy_A74077520240106.jpg" alt="Paisaje de Isla de Lemuy" referrerpolicy="no-referrer" onerror="this.remove()" />
+        <a class="sb-hero-credit" href="https://commons.wikimedia.org/wiki/File:Paisaje,_isla_Lemuy_A74077520240106.jpg" target="_blank" rel="noopener">Foto: Rjcastillo · CC BY-SA 4.0</a>
+        <button onclick="toggleSidebar(false)" class="md:hidden absolute top-2 left-2 z-[2] p-1.5 rounded-lg bg-black/35 text-white" aria-label="Cerrar panel">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="sb-hero-text flex items-end gap-3">
+          <div class="sb-logo" aria-hidden="true">
+            <!-- Iglesia chilota -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v3"/><path d="M10.5 3.5h3"/><path d="M9 9l3-4 3 4"/><path d="M9 9v3"/><path d="M15 9v3"/><path d="M3 21V13l9-3 9 3v8"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg>
           </div>
-          <button onclick="toggleSidebar(false)" class="md:hidden p-1.5 rounded-lg hover:bg-white/5 cc-muted" aria-label="Cerrar panel">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <!-- Buscador estilo command input -->
-        <div class="mt-3.5 relative">
-          <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 cc-faint pointer-events-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="searchInput" type="text" placeholder="Buscar lugares, rutas, servicios..." autocomplete="off"
-            class="cc-input w-full pl-8 pr-8 py-1.5 text-[12.5px] rounded-lg" />
-          <span id="searchShortcutHint" class="cc-mono text-[10px] cc-faint pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded border border-white/10">/</span>
-          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 cc-muted hover:text-[#ece9e1]" aria-label="Limpiar búsqueda">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <!-- Progreso sutil -->
-        <div class="mt-3 flex items-center gap-2.5">
-          <div class="flex-1 h-[3px] rounded-full overflow-hidden" style="background: rgba(245,240,232,0.08);">
-            <div id="progressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #d97757;"></div>
+          <div class="min-w-0">
+            <h1 class="sb-serif text-[25px] leading-none font-semibold tracking-[-0.01em]">Isla de Lemuy</h1>
+            <p class="text-[12px] mt-1 opacity-90">Puqueldón · Archipiélago de Chiloé</p>
           </div>
-          <span id="progressLabel" class="cc-mono text-[10.5px] cc-muted tabular-nums shrink-0">0 / 0</span>
         </div>
       </div>
 
-      <!-- Pestañas limpias con indicador fino -->
-      <div class="grid grid-cols-3 border-b cc-divider text-[12px] font-medium shrink-0 px-2">
-        <button id="tabBtn-categories" onclick="switchSidebarTab('categories')" class="py-2.5 border-b-[1.5px] border-[#d97757] text-[#ece9e1] transition-colors">Capas</button>
-        <button id="tabBtn-list" onclick="switchSidebarTab('list')" class="py-2.5 border-b-[1.5px] border-transparent cc-muted hover:text-[#ece9e1] transition-colors">Lista <span id="listCountBadge" class="cc-mono text-[10.5px] opacity-75"></span></button>
-        <button id="tabBtn-custom" onclick="switchSidebarTab('custom')" class="py-2.5 border-b-[1.5px] border-transparent cc-muted hover:text-[#ece9e1] transition-colors">Pines <span id="customCountBadge" class="cc-mono text-[10.5px] opacity-75"></span></button>
+      <div class="px-4 pt-3.5 pb-3 shrink-0 space-y-3">
+        <!-- Buscador -->
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--sb-ink-3);" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="searchInput" type="text" placeholder="Buscar iglesia, cabaña, almacén…" autocomplete="off"
+            class="sb-search w-full pl-9 pr-9 py-2.5 text-[13px]" />
+          <span id="searchShortcutHint" class="hidden"></span>
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md" style="color: var(--sb-ink-3);" aria-label="Limpiar búsqueda">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Pestañas -->
+        <div class="sb-tabs">
+          <button id="tabBtn-categories" onclick="switchSidebarTab('categories')" class="sb-tab is-active">Explorar</button>
+          <button id="tabBtn-list" onclick="switchSidebarTab('list')" class="sb-tab">Lugares<span id="listCountBadge" class="sb-tab-count"></span></button>
+          <button id="tabBtn-custom" onclick="switchSidebarTab('custom')" class="sb-tab">Mis pines<span id="customCountBadge" class="sb-tab-count"></span></button>
+        </div>
       </div>
 
-      <!-- PESTAÑA 1: SECTORES Y CATEGORÍAS -->
-      <div id="tabPanel-categories" class="flex-1 overflow-y-auto thin-scroll px-3.5 py-3 space-y-4">
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10.5px] font-semibold cc-faint uppercase tracking-[0.08em]">Sectores</span>
-            <button onclick="selectRegion('all', true)" class="text-[11px] cc-accent hover:underline">Ver isla</button>
+      <!-- PESTAÑA 1: EXPLORAR (SECTORES Y CATEGORÍAS) -->
+      <div id="tabPanel-categories" class="flex-1 overflow-y-auto thin-scroll px-4 pb-4 space-y-5">
+        <section>
+          <div class="flex items-baseline justify-between mb-2.5">
+            <h2 class="sb-h">Sectores de la isla</h2>
+            <button onclick="selectRegion('all', true)" class="sb-link">Ver toda la isla</button>
           </div>
           <div id="regionChips" class="flex flex-wrap gap-1.5"></div>
-        </div>
+        </section>
 
-        <div class="flex items-center justify-between gap-2 pt-2.5 border-t cc-divider">
-          <div class="flex items-center gap-1 text-[11px]">
-            <button onclick="applyPreset('core')" class="px-2 py-1 rounded-md cc-chip text-[11px]">Destacados</button>
-            <button onclick="setAllCategories(true)" class="px-2 py-1 rounded-md cc-chip text-[11px]">Todos</button>
-            <button onclick="setAllCategories(false)" class="px-2 py-1 rounded-md cc-chip text-[11px]">Ninguno</button>
+        <section>
+          <div class="flex items-baseline justify-between mb-2.5">
+            <h2 class="sb-h">Qué mostrar en el mapa</h2>
+            <div class="flex items-center gap-3">
+              <button onclick="setAllCategories(true)" class="sb-link">Todo</button>
+              <button onclick="setAllCategories(false)" class="sb-link">Nada</button>
+            </div>
           </div>
-          <label class="flex items-center gap-1.5 text-[11px] cc-muted cursor-pointer hover:text-[#ece9e1]">
-            <input id="hideVisitedToggle" type="checkbox" onchange="refreshFilters()" class="rounded" style="accent-color:#d97757;" />
-            <span>Pendientes</span>
-          </label>
-        </div>
-
-        <div id="categoryGroups" class="space-y-3.5 pb-2"></div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <button onclick="applyPreset('core')" class="sb-pill">Solo lo esencial</button>
+            <label class="flex items-center gap-2 text-[12.5px] cursor-pointer select-none" style="color: var(--sb-ink-2);">
+              <input id="hideVisitedToggle" type="checkbox" onchange="refreshFilters()" class="w-4 h-4 rounded" style="accent-color: var(--sb-sea);" />
+              <span>Ocultar visitados</span>
+            </label>
+          </div>
+          <div id="categoryGroups" class="space-y-3"></div>
+        </section>
       </div>
 
-      <!-- PESTAÑA 2: LISTA -->
-      <div id="tabPanel-list" class="hidden flex-1 overflow-y-auto thin-scroll px-3 py-2.5 space-y-1">
-        <div id="poiListContainer" class="space-y-1"></div>
+      <!-- PESTAÑA 2: LUGARES -->
+      <div id="tabPanel-list" class="hidden flex-1 overflow-y-auto thin-scroll px-2.5 pb-3">
+        <div id="poiListContainer" class="space-y-0.5"></div>
       </div>
 
       <!-- PESTAÑA 3: MIS PINES -->
-      <div id="tabPanel-custom" class="hidden flex-1 overflow-y-auto thin-scroll px-3.5 py-3.5 space-y-3.5">
-        <div class="p-3 rounded-xl cc-surface space-y-2.5">
-          <div class="text-[12.5px] font-semibold text-[#ece9e1]">Marcadores propios</div>
-          <p class="text-[11.5px] cc-muted leading-relaxed">
-            Usa <span class="cc-mono text-[#ece9e1]">+ Pin</span> o haz clic derecho en el mapa para guardar cabañas, datos o ubicaciones personales.
+      <div id="tabPanel-custom" class="hidden flex-1 overflow-y-auto thin-scroll px-4 pb-4 space-y-4">
+        <div class="sb-note p-4 space-y-3">
+          <h2 class="sb-serif text-[18px] font-semibold leading-tight">Guarda tus propios lugares</h2>
+          <p class="text-[12.5px] leading-relaxed" style="color: var(--sb-ink-2);">
+            Marca la cabaña donde te alojas, un buen mirador o ese almacén que te recomendaron. Se guardan solo en este navegador.
           </p>
-          <button onclick="toggleAddPinMode()" class="w-full py-1.5 px-3 text-[12px] rounded-lg cc-btn-accent">
-            + Colocar pin en el mapa
-          </button>
+          <button onclick="toggleAddPinMode()" class="sb-btn">Agregar un pin en el mapa</button>
+          <p class="text-[11.5px]" style="color: var(--sb-ink-3);">También puedes hacer clic derecho sobre el mapa.</p>
         </div>
 
-        <div id="customPinsList" class="space-y-1"></div>
+        <div id="customPinsList" class="space-y-1.5"></div>
 
-        <div class="pt-3 border-t cc-divider space-y-2">
-          <a href="./mobile.html" class="block w-full text-center py-1.5 px-3 text-[11.5px] font-medium rounded-lg cc-chip">
-            Abrir versión móvil ligera
-          </a>
-          <button onclick="resetProgress()" class="w-full py-1.5 px-3 text-[11.5px] rounded-lg cc-chip">
-            Reiniciar lugares visitados
-          </button>
+        <div class="space-y-2 pt-1">
+          <a href="./mobile.html" class="sb-btn-ghost">Abrir versión para celular</a>
+          <button onclick="resetProgress()" class="sb-btn-ghost">Borrar lugares visitados</button>
         </div>
+      </div>
+
+      <!-- Pie: recorrido personal -->
+      <div class="sb-footer px-4 py-3 shrink-0">
+        <div class="flex items-baseline justify-between mb-1.5">
+          <span class="text-[12.5px] font-semibold">Tu recorrido</span>
+          <span id="progressLabel" class="text-[12px]" style="color: var(--sb-ink-2);">0 de 0 visitados</span>
+        </div>
+        <div class="sb-progress"><div id="progressBar" style="width: 0%;"></div></div>
+        <p class="text-[11px] mt-1.5" style="color: var(--sb-ink-3);"><span id="totalDbCount">0</span> lugares en el mapa · isladelemuy.cl</p>
       </div>
     </aside>
 
@@ -653,7 +716,7 @@ const PATH_ROADS = VEC.roads.map(buildLinePath);
 const CATEGORY_GROUPS = [
   {
     id: 'gobierno_servicios',
-    title: 'Municipalidad, Salud y Emergencias',
+    title: 'Servicios y emergencias',
     items: [
       { id: 'municipalidad', name: 'Municipalidad y Servicios Públicos', color: '#2563eb', core: true, svg: '<path d="M3 21h18M4 10h16M5 6l7-3 7 3M6 10v8M10 10v8M14 10v8M18 10v8"/>' },
       { id: 'salud_emergencias', name: 'CESFAM, Postas, Carabineros y Bomberos', color: '#e11d48', core: true, svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/>' },
@@ -662,7 +725,7 @@ const CATEGORY_GROUPS = [
   },
   {
     id: 'combustible_comercio',
-    title: 'Bencinera, Comercio y Bancos',
+    title: 'Comercio, comida y bencina',
     items: [
       { id: 'bencineras', name: 'Bencinera / Combustible', color: '#ea580c', core: true, svg: '<path d="M3 22V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M14 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/><rect x="6" y="7" width="5" height="4" rx="0.5"/><path d="M2 22h13"/>' },
       { id: 'negocios', name: 'Supermercados y Almacenes', color: '#f97316', core: true, svg: '<path d="M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6"/>' },
@@ -672,7 +735,7 @@ const CATEGORY_GROUPS = [
   },
   {
     id: 'alojamiento',
-    title: 'Casas, Cabañas y Camping',
+    title: 'Dónde alojar',
     items: [
       { id: 'cabanas', name: 'Cabañas, Hostales y Lodges', color: '#16a34a', core: true, svg: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/>' },
       { id: 'campings', name: 'Campings y Agroturismo', color: '#15803d', core: true, svg: '<path d="M3 20L12 4l9 16H3z"/><path d="M12 13v7"/>' }
@@ -680,7 +743,7 @@ const CATEGORY_GROUPS = [
   },
   {
     id: 'turismo_patrimonio',
-    title: 'Iglesias UNESCO, Miradores y Cultura',
+    title: 'Iglesias, miradores y cultura',
     items: [
       { id: 'iglesias', name: 'Iglesias Patrimonio UNESCO y Capillas', color: '#0f766e', core: true, svg: '<path d="M12 2v5M9.5 4.5h5M5 21V11l7-4 7 4v10M9 21v-5h6v5"/>' },
       { id: 'parques_miradores', name: 'Parques, Miradores y Playas', color: '#0891b2', core: true, svg: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>' },
@@ -689,7 +752,7 @@ const CATEGORY_GROUPS = [
   },
   {
     id: 'transporte_deporte',
-    title: 'Transbordador, Muelles y Deporte',
+    title: 'Barcaza, muelles y deporte',
     items: [
       { id: 'ferry_muelles', name: 'Transbordador, Rampas y Muelles', color: '#0369a1', core: true, svg: '<path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/><path d="M4 17l-1-5h18l-1 5"/><path d="M7 12V7h10v5M12 7V4"/>' },
       { id: 'buses_taxis', name: 'Paraderos y Transporte', color: '#db2777', core: true, svg: '<rect x="4" y="4" width="16" height="14" rx="2"/><path d="M4 12h16M7 18v2M17 18v2"/>' },
@@ -710,7 +773,7 @@ const MAP_LABELS = [{"text":"PUQUELDÓN","sub":"CAPITAL COMUNAL","x":1174.8,"y":
 // ============================================================================
 // 3. DATOS REALES VERIFICADOS DE ISLA DE LEMUY
 // ============================================================================
-const RAW_POIS = [["c_muni1","municipalidad","Ilustre Municipalidad de Puqueldón",1136.5,958.0,-42.599331,-73.675285,"Puqueldón","Municipalidad · Edificio Consistorial","Sede de la Ilustre Municipalidad de Puqueldón (gobierno comunal de Isla de Lemuy). Atención al público de lunes a viernes de 08:30 a 14:00 hrs. Web: munipuqueldon.cl.","(65) 267 7200","José Miguel Carrera / Los Carrera s/n, Puqueldón",""],["c_pub1","municipalidad","Registro Civil e Identificación Puqueldón",1156.9,957.5,-42.599304,-73.673805,"Puqueldón","Servicio Público","Oficina del Servicio de Registro Civil e Identificación de Puqueldón.","","José Miguel Carrera s/n, Puqueldón",""],["c_pub2","municipalidad","Biblioteca Municipal de Puqueldón",1123.9,965.4,-42.599726,-73.676207,"Puqueldón","Biblioteca Pública","Biblioteca pública comunal frente a la Plaza de Armas de Puqueldón.","","Galvarino Riveros s/n, Puqueldón",""],["c_benc1","bencineras","Estación de Servicio SAMM Hueñoco",823.1,1173.6,-42.61088,-73.6981,"Hueñoco / Pindal","Bencinera · Única en la isla","Única estación de servicio de combustible en toda la Isla de Lemuy (Comercializadora de Combustibles SAMM Ltda., Hueñoco Lote 2, Ruta W-65). Gasolina 93/95/97 y Diésel.","","Hueñoco Lote 2, Ruta W-65, Puqueldón",""],["c_neg1","negocios","Supermercado JS",827.2,1180.4,-42.61124,-73.6978,"Hueñoco / Pindal","Supermercado","Supermercado local en el sector Hueñoco (Lote 2, junto a Estación de Servicio SAMM). Horario: Lun–Sáb 09:00–21:00, Dom 08:00–20:00.","","Hueñoco, Lote 2, Puqueldón",""],["c_fer1","ferry_muelles","Rampa Transbordador Chulchuy (Isla Lemuy)",501.2,1684.5,-42.638232,-73.721522,"Chulchuy","Transbordador · Acceso a la Isla","Puerta de entrada a Isla de Lemuy. Salidas continuas cada 15-20 min cruzando el Canal de Yal hacia Chiloé. Cruce peatonal gratuito; vehículos ~$3.000-$4.000 en efectivo.","","Sector Chulchuy, Ruta W-65",""],["c_fer_huicha","ferry_muelles","Rampa Transbordador Huicha (Transportes Puelche)",315.9,1902.2,-42.649881,-73.73501,"Huicha (Chiloé)","Transbordador · Canal de Yal","Embarcadero en el sector de Huicha / Pucatué (Isla Grande de Chiloé, Ruta W-853 a 4 km de Chonchi). Cruce continuo en 3 barcazas de Transportes Puelche hacia Chulchuy, Isla de Lemuy (~10 min de navegación).","600 401 9000","Sector Huicha, Ruta W-853, Chonchi","https://transportespuelche.cl/chulchuy-huicha/"],["c_fer3","ferry_muelles","Rampa de Puchilco",2611.0,1343.4,-42.619967,-73.567975,"Puchilco / Marico","Rampa Marítima","Rampa marítima en la costa sur de Puchilco para embarcaciones locales y recorridos por el mar interior.","","Sector Puchilco, Isla Lemuy",""],["c_fer4","ferry_muelles","Muelle Costanera Puqueldón",1076.7,950.4,-42.598926,-73.679637,"Puqueldón","Muelle / Embarcadero","Muelle en la costanera de Puqueldón para botes artesanales y fotografía de la bahía.","","Costanera, Puqueldón",""],["c_igl1","iglesias","Iglesia Natividad de María de Ichuac (UNESCO)",524.3,1268.6,-42.615966,-73.719842,"Ichuac","Patrimonio de la Humanidad UNESCO","Construida en 1880 con maderas de ciprés, coigüe y alerce. Famosa por su reloj pintado en la fachada marcando las 3:00 PM. Fiesta patronal: 2 de febrero.","","Ruta W-635, Ichuac, Isla Lemuy",""],["c_igl2","iglesias","Iglesia Jesús Nazareno de Aldachildo (UNESCO)",2007.8,667.8,-42.583787,-73.61188,"Aldachildo","Patrimonio de la Humanidad UNESCO","Templo chilote de fines del siglo XIX frente al mar en Aldachildo. Destaca por su bóveda interior pintada con estrellas y flores. Fiesta: 30 de agosto.","","Costanera Aldachildo, Isla Lemuy",""],["c_igl3","iglesias","Iglesia Santiago Apóstol de Detif (UNESCO)",2767.0,2560.4,-42.685097,-73.556622,"Detif","Patrimonio de la Humanidad UNESCO","Ubicada en la península de Detif, construida en el siglo XIX con barcos votivos colgando de su techo interior.","","Sector Detif, Isla Lemuy",""],["c_igl4","iglesias","Iglesia San Pedro Nolasco de Puqueldón",1125.1,949.9,-42.598895,-73.676121,"Puqueldón","Iglesia Parroquial","Templo parroquial católico de la capital comunal frente a la Plaza de Armas de Puqueldón.","","Blanco Encalada s/n, Plaza de Puqueldón",""],["c_sal1","salud_emergencias","CESFAM Puqueldón",1118.7,946.9,-42.598735,-73.676581,"Puqueldón","Centro de Salud Familiar · 24/7","Principal centro de salud y urgencias de Isla de Lemuy, ubicado frente a la Plaza de Puqueldón.","","Blanco Encalada s/n, Puqueldón",""],["c_sal2","salud_emergencias","Retén de Carabineros Puqueldón",1129.0,973.8,-42.600177,-73.675833,"Puqueldón","Carabineros · Emergencias 133","Destacamento de Carabineros de Chile en el centro urbano de Puqueldón. Atención 24 horas.","133","Teniente Merino s/n, Puqueldón",""],["c_sal3","salud_emergencias","Cuerpo de Bomberos de Puqueldón",1109.7,966.1,-42.599765,-73.677236,"Puqueldón","Bomberos · Emergencias 132","Fundado el 5 de junio de 1966. Cuartel central del Cuerpo de Bomberos de Puqueldón.","(65) 267 7231","Manuel Rodríguez s/n, Puqueldón",""],["c_atm1","bancos_atm","Cajero Automático Banco Estado (Plaza de Puqueldón)",1116.7,959.3,-42.599399,-73.676727,"Puqueldón","Cajero ATM · 24/7","Cajero automático Banco Estado junto a la Plaza de Armas de Puqueldón. Recuerda llevar efectivo para el transbordador y ferias locales.","","Plaza de Armas, Puqueldón",""],["c_plz1","parques_miradores","Plaza de Armas de Puqueldón",1123.0,956.7,-42.599262,-73.676267,"Puqueldón","Plaza Principal","Corazón cívico de Isla de Lemuy, rodeado por la Ilustre Municipalidad, Iglesia San Pedro Nolasco, CESFAM, Biblioteca Municipal y cajero Banco Estado.","","Centro de Puqueldón",""],["c_cos1","parques_miradores","Costanera de Puqueldón",1085.5,985.1,-42.60078,-73.679,"Puqueldón","Borde Costero","Paseo marítimo junto a la bahía de Puqueldón, con restaurantes locales, muelle artesanal y vistas al Canal Lemuy.","","Costanera, Puqueldón",""],["c_par2","parques_miradores","Parque Municipal Hueñoco (Jardín de Papas Nativas)",1055.3,1184.3,-42.61145,-73.6812,"Hueñoco / Pindal","Parque Costumbrista","Recinto oficial de las Fiestas Costumbristas de Isla Lemuy ('En Isla Lemuy está la papa'), con 19 módulos gastronómicos y el jardín de papas nativas más grande de Chiloé.","","Camino Parque Hueñoco, Puqueldón",""],["c_par4","parques_miradores","Lagunas de Puchilco",2288.9,1268.6,-42.615966,-73.591417,"Puchilco / Marico","Curiosidad Natural","Llamativas lagunas de agua dulce situadas en altura sobre el nivel del mar que mantienen agua todo el año sin ríos afluentes.","","Camino a Puchilco, Isla Lemuy",""],["c_par6","parques_miradores","Punta Lima (Punta Bruja)",2496.9,2959.3,-42.70643,-73.57628,"Detif","Cabo y Mirador","Extremo suroeste de la península de Detif, famoso por sus vistas al mar interior y las antiguas leyendas chilotas de navegantes.","","Punta Lima, Detif",""],["c_par7","parques_miradores","Punta Detif",2779.1,2930.0,-42.704862,-73.555741,"Detif","Cabo y Mirador","Mirador natural en el extremo sur de la península de Detif frente al mar interior.","","Punta Detif, Isla Lemuy",""],["c_zoi8","parques_miradores","Punta Chalihue",2213.6,407.4,-42.569833,-73.596897,"Aldachildo","Cabo · Extremo Norte","Extremo norte de Isla de Lemuy con vistas panorámicas al Canal Lemuy.","","Sector Chalihue, Aldachildo",""],["c_zoi9","parques_miradores","Punta Yelqui",1104.4,893.4,-42.59587,-73.677621,"Puqueldón","Cabo y Mirador","Punta costera junto a la bahía de Puqueldón frente al Canal Lemuy.","","Punta Yelqui, Puqueldón",""],["c_zoi10","parques_miradores","Punta Apabón",3239.7,2337.2,-42.673159,-73.522224,"Detif","Cabo · Extremo Este","Extremo oriental de la península de Detif con vista abierta a la Cordillera de los Andes.","","Sector Apahuén, Detif",""],["c_par8","cultura","Muelle de los Brujos",658.1,1029.3,-42.603148,-73.710104,"Ichuac","Mirador Mitológico","Parador turístico en el cerro Yelqui dedicado a la mitología chilota, con pasarela de madera, columpios y vistas a la bahía y cordillera.","+56 9 4531 2331","Sector Yelqui, Puqueldón",""],["c_cem1","cultura","Cementerio de Puqueldón",1148.8,929.2,-42.597786,-73.674392,"Puqueldón","Cementerio Patrimonial","Tradicional cementerio chilote sobre la bahía de Puqueldón.","","Sector Alto de Puqueldón",""],["c_cem2","cultura","Cementerio de Aldachildo",2026.9,618.3,-42.581136,-73.610484,"Aldachildo","Cementerio Patrimonial","Tradicional cementerio costero de Aldachildo.","","Aldachildo, Isla Lemuy",""],["c_cem3","cultura","Cementerio de Liucura",2051.1,1930.9,-42.651415,-73.608729,"Liucura","Cementerio Patrimonial","Tradicional cementerio de la localidad de Liucura.","","Sector Liucura, Isla Lemuy",""],["c_cem4","cultura","Cementerio de Puchilco",2561.0,1119.0,-42.607954,-73.571617,"Puchilco / Marico","Cementerio Patrimonial","Tradicional cementerio de la localidad de Puchilco.","","Sector Puchilco, Isla Lemuy",""],["muni_0","restaurantes","Fuego y Mar",1094.8,1004.2,-42.601807,-73.678323,"Puqueldón","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","","Pasaje Costanera, Puqueldón","https://www.google.com/maps/place/Fuego+y+Mar/@-42.6016515,-73.678641,121m/data=!3m1!1e3!4m14!1m7!3m6!1s0x96221d000cd74c79:0xe1944315ce21e3e3!2sFuego+y+Mar!8m2!3d-42.6018073!4d-73.6783226!16s/g/11ytf17l7k!3m5!1s0x96221d000cd74c79:0xe1944315ce21e3e3!8m2!3d-42.6018073!4d-73.6783226!16s/g/11ytf17l7k?entry=ttu&g_ep=EgoyMDI2MDEyMS4wIKXMDSoASAFQAw=="],["muni_1","restaurantes","Comedor Flotante Guarida del Trauco",1082.3,960.3,-42.599456,-73.67923,"Puqueldón","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56983193540","Costanera Puqueldón","https://www.google.com/maps/place/Hostal+Guarida+del+Trauco/@-42.5994558,-73.6818044,800m/data=!3m1!1e3!4m9!3m8!1s0x96221d424bbe721f:0xfe1239ba590cbf57!5m2!4m1!1i2!8m2!3d-42.5994558!4d-73.6792295!16s/g/1pp2t_7zb?entry=ttu&g_ep=EgoyMDI2MDEwNy4wIKXMDSoASAFQAw=="],["muni_3","cabanas","Hospedaje Hueñoco",1026.2,1034.7,-42.603437,-73.683312,"Puqueldón","Hospedaje / Cabañas","Local registrado en Turismo Municipalidad de Puqueldón.","56982676881","","https://www.google.com/maps/place/\"Don+Vicente\"/@-42.6037445,-73.6843489,400m/data=!3m1!1e3!4m15!1m8!3m7!1s0x9621f8305dad63bb:0x90e428eb0f245798!2sPuqueldon,+Puqueldón,+Los+Lagos!3b1!8m2!3d-42.5994861!4d-73.6759637!16s/m/0478ytv!3m5!1s0x96221d628173bb7d:0xfa48b119f89c1f79!8m2!3d-42.6034375!4d-73.6833125!16s/g/11v5tq9j6l?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw=="],["muni_4","cultura","Los Tres Horizontes",2368.5,1638.2,-42.635754,-73.585625,"Puchilco / Marico","Turismo y Cultura","Local registrado en Turismo Municipalidad de Puqueldón.","56956612645","Isla Lemuy, sector Marico","https://www.google.com/maps?q=-42.635754,-73.585625&entry=gps&g_ep=CAESBzI0LjQ5LjYYACDXggMqhwEsOTQyNDI2MTYsOTQyMjMyOTksOTQyMTY0MTMsOTQyMTI0OTYsOTQyMTI2NjYsOTQyMDczOTQsOTQyMDc1MDYsOTQyMDg1MDYsOTQyMTc1MjMsOTQyMTg2NTMsOTQyMjgyMDQsOTQyMjk4MzksNDcwODcxMTgsNDcwODQzOTMsOTQyMTMyMDBCAkNM&shorturl=1"],["muni_11","cultura","NATUCHIANTAÑO",1258.1,1331.1,-42.619312,-73.666438,"Hueñoco / Pindal","Turismo y Cultura","Local registrado en Turismo Municipalidad de Puqueldón.","56995594868","Camino Lincay S/N","https://www.google.com/maps/place/98JM+7C,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6193085,-73.6690124,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0x8fa98640174d13bf!8m2!3d-42.6193125!4d-73.6664375?entry=ttu"],["muni_13","restaurantes","Fogón La Viga",409.6,1564.6,-42.631813,-73.728188,"Chulchuy","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56997687013","Chulchuy","https://www.google.com/maps/place/979C+7P,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6318085,-73.7307624,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0x591569749fac9c0!8m2!3d-42.6318125!4d-73.7281875?entry=ttu"],["muni_14","parques_miradores","PARQUE AVENTURA EL CALEUCHE",808.1,1170.1,-42.610687,-73.699187,"Hueñoco / Pindal","Parque / Reserva","Local registrado en Turismo Municipalidad de Puqueldón.","56983724772","Sector Yelqui","https://www.google.com/maps/place/98Q2+P8,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6106835,-73.7017624,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xd2bbf9a24fb3eb8d!8m2!3d-42.6106875!4d-73.6991875?entry=ttu"],["muni_16","parques_miradores","Reserva PINDAL",1517.8,1311.5,-42.61826,-73.647538,"San Agustín","Parque / Reserva","Local registrado en Turismo Municipalidad de Puqueldón.","56940302710","Pindal Rural s/n","https://www.google.com/maps/place/Reserva+Natural+Pindal/@-42.6182556,-73.6501129,17z/data=!3m1!4b1!4m6!3m5!1s0x9621f8049dd0207b:0x6ca117d3a24ae8b3!8m2!3d-42.6182596!4d-73.647538!16s/g/11f15bcply?entry=ttu"],["muni_19","restaurantes","El Cahuel",2005.2,661.3,-42.583438,-73.612062,"Aldachildo","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56989032181","Aldachildo, costanera","https://www.google.com/maps/place/C98Q+J5,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.5834335,-73.6146374,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xc6f9212ebffd6b3!8m2!3d-42.5834375!4d-73.6120625?entry=ttu"],["muni_20","restaurantes","Foodtruck Nublar",1144.5,976.5,-42.600323,-73.674707,"Puqueldón","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56950892746","Teniente Merino s/n","https://www.google.com/maps/place/Puqueldon+reten/@-42.6003193,-73.6772818,17z/data=!3m1!4b1!4m6!3m5!1s0x96221deb51653d67:0x693a7d4e924f05d!8m2!3d-42.6003233!4d-73.6747069!16s/g/11h3zjkhfm?entry=ttu"],["muni_22","cultura","ChilCoop",2266.3,1223.7,-42.613563,-73.593063,"Puchilco / Marico","Turismo y Cultura","Local registrado en Turismo Municipalidad de Puqueldón.","56978869407","Puchilco s/n","https://www.google.com/maps/place/9CP4+HQ,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6135585,-73.5956374,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0x59e1ad66d45e5dd5!8m2!3d-42.6135625!4d-73.5930625?entry=ttu"],["muni_23","campings","Camping Silva",2584.1,2515.4,-42.682688,-73.569937,"Detif","Camping / Agroturismo","Local registrado en Turismo Municipalidad de Puqueldón.","56997093298","Camino Detif 100M antes del desvío Punta Lima","https://www.google.com/maps/place/8C8J+W2,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6826835,-73.5725124,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xa4ab6082591a9f13!8m2!3d-42.6826875!4d-73.5699375?entry=ttu"],["muni_24","campings","Agroturismo el Tambito",675.9,1672.0,-42.637563,-73.708812,"Chulchuy","Camping / Agroturismo","Local registrado en Turismo Municipalidad de Puqueldón.","56984214811","Chulchuy","https://www.google.com/maps/place/976R+XF,+Chulchuy,+Puqueldón,+Los+Lagos/@-42.6375585,-73.7113874,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f610611461a7:0x2cfedd4d9b52d72a!8m2!3d-42.6375625!4d-73.7088125?entry=ttu"],["muni_25","cultura","Centro de Eventos CLOVER & ADRIM",851.0,1123.4,-42.608187,-73.696062,"Hueñoco / Pindal","Turismo y Cultura","Local registrado en Turismo Municipalidad de Puqueldón.","56981739666","Puqueldón s/n","https://www.google.com/maps/place/98R3+PH,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6081835,-73.6986374,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xf5394d7c641efb7a!8m2!3d-42.6081875!4d-73.6960625?entry=ttu"],["muni_27","restaurantes","Food Truck El Maximo",2496.5,1109.4,-42.607438,-73.576313,"Puchilco / Marico","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56956244347","San Agustín rural s/n","https://www.google.com/maps/place/9CVF+2F,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6074335,-73.5788874,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xaabc62a237c6dd32!8m2!3d-42.6074375!4d-73.5763125?entry=ttu"],["osm_n3659617583","educacion","Jardín Infantil Gabriela Mistral",1122.4,962.3,-42.599563,-73.676314,"Puqueldón","Educación","","","",""],["osm_n4029279031","campings","Eco camping Apahuén",3249.9,2430.1,-42.678126,-73.521479,"Detif","Camping","","","",""],["osm_n5294736822","educacion","Escuela Rural Detif",2763.1,2556.2,-42.684872,-73.556911,"Detif","Educación","","","",""],["osm_n5294752921","iglesias","Capilla de Liucura",2061.9,1920.4,-42.650855,-73.607936,"Liucura","Iglesia / Capilla","","","",""],["osm_n5294752922","iglesias","Iglesia San Agustín",1831.6,1338.9,-42.619729,-73.624699,"San Agustín","Iglesia / Capilla","","","",""],["osm_n5294752923","educacion","Escuela las Campañas Aldachildo",1997.4,746.9,-42.588023,-73.612636,"Aldachildo","Educación","","","",""],["osm_n5329840022","campings","Camping La Granjita",1013.8,1865.4,-42.647911,-73.684217,"Lincay","Camping","","","",""],["osm_n5330009021","cultura","Playa Guiñae",2943.8,2868.4,-42.70157,-73.543759,"Detif","Atractivo Cultural","","","",""],["osm_n5546300483","negocios","Almacén Liucura",2065.7,1916.8,-42.650665,-73.607665,"Liucura","Comercio (convenience)","","","",""],["osm_n5546306723","restaurantes","Lemuyess",1134.7,959.2,-42.599396,-73.675417,"Puqueldón","Restaurante / Café","","","",""],["osm_n5546325821","negocios","Almacén Puqueldón",1132.9,959.5,-42.599411,-73.675552,"Puqueldón","Comercio (gift)","","","",""],["osm_n5601429523","educacion","Escuela Puqueldón",1179.9,1013.2,-42.602287,-73.672133,"Puqueldón","Educación","","","",""],["osm_n7038634187","restaurantes","Fogón Playa Hueñay",2904.8,2879.2,-42.702143,-73.546597,"Detif","Restaurante / Café","","","",""],["osm_n7038634188","cultura","Animita Manuel Mansilla",2089.0,1215.3,-42.61311,-73.605967,"San Agustín","Atractivo Cultural","","","",""],["osm_n7159164285","campings","Camping y Turismo Aventura Silva",2536.0,2576.8,-42.685973,-73.573435,"Detif","Camping","","","",""],["osm_n7160629685","campings","Wild Camp",2986.5,2853.0,-42.700744,-73.540652,"Detif","Camping","","","",""],["osm_n7189013354","buses_taxis","Chulchuy Alto",607.5,1575.2,-42.632381,-73.713787,"Chulchuy","Paradero de Bus","","","",""],["osm_n10947365207","educacion","Escuela Rural San Juan De Lincay",1223.9,1717.4,-42.63999,-73.668926,"Lincay","Educación","","","",""],["osm_n10947375134","educacion","Escuela Rural Santa Rosa",2070.2,1904.5,-42.650003,-73.607332,"Liucura","Educación","","","",""],["osm_n10947379601","educacion","Escuela Rural Ichuac",547.2,1269.4,-42.616008,-73.718176,"Ichuac","Educación","","","",""],["osm_n11336222167","educacion","Colegio Raíces de Lemuy",1387.5,1011.7,-42.60221,-73.657021,"Puqueldón","Educación","","","",""],["osm_n11396629022","educacion","Escuela Rural Las Lagunas",2511.8,1104.5,-42.60718,-73.575194,"Puchilco / Marico","Educación","","","",""],["osm_n11477753669","cabanas","Lodge la guarida del trauco",1251.5,1273.1,-42.616204,-73.666917,"Hueñoco / Pindal","Alojamiento","","","",""],["osm_n11508960425","salud_emergencias","Posta de Salud Rural Aldachildo",2027.1,632.0,-42.58187,-73.610471,"Aldachildo","Salud / Emergencia","","","",""],["osm_n11509010877","salud_emergencias","Posta de Salud Rural Ichuac",549.2,1271.8,-42.616134,-73.71803,"Ichuac","Salud / Emergencia","","","",""],["osm_n11509010878","salud_emergencias","Posta de Salud Rural Detif",2774.8,2557.3,-42.684933,-73.556055,"Detif","Salud / Emergencia","","","",""],["osm_n11509013418","salud_emergencias","Posta de Salud Rural Liucura",2062.4,1917.9,-42.650723,-73.607902,"Liucura","Salud / Emergencia","","","",""],["osm_n12717046162","municipalidad","Iglesia Patrimonial",529.1,1274.7,-42.616289,-73.719493,"Ichuac","Información Turística","","","",""],["osm_n13526163660","iglesias","Iglesia de Lincay",1223.9,1708.0,-42.639489,-73.668925,"Lincay","Iglesia / Capilla","","","",""],["osm_w137776218","ferry_muelles","Muelle Detif #1",2473.2,2484.8,-42.681054,-73.578008,"Detif","Muelle / Embarcadero","","","",""],["osm_w137776519","ferry_muelles","Muelle Liucura #2",2071.4,1949.3,-42.652402,-73.607248,"Liucura","Muelle / Embarcadero","","","",""],["osm_w137911876","ferry_muelles","Muelle Aldachildo #4",2319.6,549.8,-42.577466,-73.589186,"Aldachildo","Muelle / Embarcadero","","","",""],["osm_w139662534","ferry_muelles","Muelle Aldachildo #5",1993.2,671.2,-42.583967,-73.612943,"Aldachildo","Muelle / Embarcadero","","","",""],["osm_w140059012","ferry_muelles","Muelle Aldachildo #7",2012.9,629.5,-42.581732,-73.611505,"Aldachildo","Muelle / Embarcadero","","","",""],["osm_w376834270","deporte","Cancha / Gimnasio Puqueldón",1174.9,930.5,-42.597858,-73.672492,"Puqueldón","Deporte / Cancha","","","",""],["osm_w560778745","ferry_muelles","Muelle Liucura #8",2430.1,2207.7,-42.666228,-73.581141,"Liucura","Muelle / Embarcadero","","","",""],["osm_w560778751","ferry_muelles","Muelle Ichuac #9",486.5,1254.9,-42.61523,-73.722595,"Ichuac","Muelle / Embarcadero","","","",""],["osm_w673619440","deporte","Cancha / Gimnasio San Agustín",1841.3,1349.7,-42.620309,-73.623997,"San Agustín","Deporte / Cancha","","","",""],["osm_w673651709","ferry_muelles","Muelle Lincay #10",1036.6,1853.9,-42.647298,-73.682561,"Lincay","Muelle / Embarcadero","","","",""],["osm_w1175999708","educacion","Escuela Rural San Agustín",1834.8,1330.0,-42.619255,-73.624464,"San Agustín","Educación","","","",""],["osm_w1265911779","deporte","Cancha / Gimnasio Puqueldón",1007.7,1025.1,-42.602926,-73.684659,"Puqueldón","Deporte / Cancha","","","",""],["osm_w1355909261","parques_miradores","Mirador Liucura",2413.6,2210.2,-42.666364,-73.582341,"Liucura","Mirador / Naturaleza","","","",""],["osm_w1373504412","ferry_muelles","Muelle Ichuac #11",524.2,1298.9,-42.617586,-73.719847,"Ichuac","Muelle / Embarcadero","","","",""]];
+const RAW_POIS = [["c_muni1","municipalidad","Ilustre Municipalidad de Puqueldón",1136.5,958.0,-42.599331,-73.675285,"Puqueldón","Municipalidad · Edificio Consistorial","Sede de la Ilustre Municipalidad de Puqueldón (gobierno comunal de Isla de Lemuy). Atención al público de lunes a viernes de 08:30 a 14:00 hrs. Web: munipuqueldon.cl.","(65) 267 7200","José Miguel Carrera / Los Carrera s/n, Puqueldón",""],["c_pub1","municipalidad","Registro Civil e Identificación Puqueldón",1128.3,948.4,-42.598817,-73.675884,"Puqueldón","Servicio Público","Oficina del Servicio de Registro Civil e Identificación de Puqueldón, frente a la Iglesia San Pedro Nolasco.","","Frente a la Iglesia de Puqueldón",""],["c_pub2","municipalidad","Biblioteca Municipal de Puqueldón",1123.9,965.4,-42.599726,-73.676207,"Puqueldón","Biblioteca Pública","Biblioteca pública comunal frente a la Plaza de Armas de Puqueldón.","","Galvarino Riveros s/n, Puqueldón",""],["c_benc1","bencineras","Estación de Servicio SAMM Hueñoco",823.1,1173.6,-42.61088,-73.6981,"Hueñoco / Pindal","Bencinera · Única en la isla","Única estación de servicio de combustible en toda la Isla de Lemuy (Comercializadora de Combustibles SAMM Ltda., Hueñoco Lote 2, Ruta W-65). Gasolina 93/95/97 y Diésel.","","Hueñoco Lote 2, Ruta W-65, Puqueldón",""],["c_neg1","negocios","Supermercado JS",827.2,1180.4,-42.61124,-73.6978,"Hueñoco / Pindal","Supermercado","Supermercado local en el sector Hueñoco (Lote 2, junto a Estación de Servicio SAMM). Horario: Lun–Sáb 09:00–21:00, Dom 08:00–20:00.","","Hueñoco, Lote 2, Puqueldón",""],["c_fer1","ferry_muelles","Rampa Transbordador Chulchuy (Isla Lemuy)",501.2,1684.5,-42.638232,-73.721522,"Chulchuy","Transbordador · Acceso a la Isla","Puerta de entrada a Isla de Lemuy. Salidas continuas cada 15-20 min cruzando el Canal de Yal hacia Chiloé. Cruce peatonal gratuito; vehículos ~$3.000-$4.000 en efectivo.","","Sector Chulchuy, Ruta W-65",""],["c_fer_huicha","ferry_muelles","Rampa Transbordador Huicha (Transportes Puelche)",315.9,1902.2,-42.649881,-73.73501,"Huicha (Chiloé)","Transbordador · Canal de Yal","Embarcadero en el sector de Huicha / Pucatué (Isla Grande de Chiloé, Ruta W-853 a 4 km de Chonchi). Cruce continuo en 3 barcazas de Transportes Puelche hacia Chulchuy, Isla de Lemuy (~10 min de navegación).","600 401 9000","Sector Huicha, Ruta W-853, Chonchi","https://transportespuelche.cl/chulchuy-huicha/"],["c_fer3","ferry_muelles","Rampa de Puchilco",2611.0,1343.4,-42.619967,-73.567975,"Puchilco / Marico","Rampa Marítima","Rampa marítima en la costa sur de Puchilco para embarcaciones locales y recorridos por el mar interior.","","Sector Puchilco, Isla Lemuy",""],["c_fer4","ferry_muelles","Muelle Costanera Puqueldón",1076.7,950.4,-42.598926,-73.679637,"Puqueldón","Muelle / Embarcadero","Muelle en la costanera de Puqueldón para botes artesanales y fotografía de la bahía.","","Costanera, Puqueldón",""],["c_igl1","iglesias","Iglesia Natividad de María de Ichuac (UNESCO)",524.3,1268.6,-42.615966,-73.719842,"Ichuac","Patrimonio de la Humanidad UNESCO","Construida en 1880 con maderas de ciprés, coigüe y alerce. Famosa por su reloj pintado en la fachada marcando las 3:00 PM. Fiesta patronal: 2 de febrero.","","Ruta W-635, Ichuac, Isla Lemuy",""],["c_igl2","iglesias","Iglesia Jesús Nazareno de Aldachildo (UNESCO)",2007.8,667.8,-42.583787,-73.61188,"Aldachildo","Patrimonio de la Humanidad UNESCO","Templo chilote de fines del siglo XIX frente al mar en Aldachildo. Destaca por su bóveda interior pintada con estrellas y flores. Fiesta: 30 de agosto.","","Costanera Aldachildo, Isla Lemuy",""],["c_igl3","iglesias","Iglesia Santiago Apóstol de Detif (UNESCO)",2767.0,2560.4,-42.685097,-73.556622,"Detif","Patrimonio de la Humanidad UNESCO","Ubicada en la península de Detif, construida en el siglo XIX con barcos votivos colgando de su techo interior.","","Sector Detif, Isla Lemuy",""],["c_igl4","iglesias","Iglesia San Pedro Nolasco de Puqueldón",1125.1,949.9,-42.598895,-73.676121,"Puqueldón","Iglesia Parroquial","Templo parroquial católico de la capital comunal frente a la Plaza de Armas de Puqueldón.","","Blanco Encalada s/n, Plaza de Puqueldón",""],["c_sal1","salud_emergencias","CESFAM Puqueldón",1118.7,946.9,-42.598735,-73.676581,"Puqueldón","Centro de Salud Familiar · 24/7","Principal centro de salud y urgencias de Isla de Lemuy, ubicado frente a la Plaza de Puqueldón.","","Blanco Encalada s/n, Puqueldón",""],["c_sal2","salud_emergencias","Retén de Carabineros Puqueldón",1129.0,973.8,-42.600177,-73.675833,"Puqueldón","Carabineros · Emergencias 133","Destacamento de Carabineros de Chile en el centro urbano de Puqueldón. Atención 24 horas.","133","Teniente Merino s/n, Puqueldón",""],["c_sal3","salud_emergencias","Cuerpo de Bomberos de Puqueldón",1109.7,966.1,-42.599765,-73.677236,"Puqueldón","Bomberos · Emergencias 132","Fundado el 5 de junio de 1966. Cuartel central del Cuerpo de Bomberos de Puqueldón.","(65) 267 7231","Manuel Rodríguez s/n, Puqueldón",""],["c_atm1","bancos_atm","Cajero Automático Banco Estado (Plaza de Puqueldón)",1116.7,959.3,-42.599399,-73.676727,"Puqueldón","Cajero ATM · 24/7","Cajero automático Banco Estado junto a la Plaza de Armas de Puqueldón. Recuerda llevar efectivo para el transbordador y ferias locales.","","Plaza de Armas, Puqueldón",""],["c_plz1","parques_miradores","Plaza de Armas de Puqueldón",1123.0,956.7,-42.599262,-73.676267,"Puqueldón","Plaza Principal","Corazón cívico de Isla de Lemuy, rodeado por la Ilustre Municipalidad, Iglesia San Pedro Nolasco, CESFAM, Biblioteca Municipal y cajero Banco Estado.","","Centro de Puqueldón",""],["c_cos1","parques_miradores","Costanera de Puqueldón",1085.5,985.1,-42.60078,-73.679,"Puqueldón","Borde Costero","Paseo marítimo junto a la bahía de Puqueldón, con restaurantes locales, muelle artesanal y vistas al Canal Lemuy.","","Costanera, Puqueldón",""],["c_par2","parques_miradores","Parque Municipal Hueñoco (Jardín de Papas Nativas)",1055.3,1184.3,-42.61145,-73.6812,"Hueñoco / Pindal","Parque Costumbrista","Recinto oficial de las Fiestas Costumbristas de Isla Lemuy ('En Isla Lemuy está la papa'), con 19 módulos gastronómicos y el jardín de papas nativas más grande de Chiloé.","","Camino Parque Hueñoco, Puqueldón",""],["c_par4","parques_miradores","Lagunas de Puchilco",2288.9,1268.6,-42.615966,-73.591417,"Puchilco / Marico","Curiosidad Natural","Llamativas lagunas de agua dulce situadas en altura sobre el nivel del mar que mantienen agua todo el año sin ríos afluentes.","","Camino a Puchilco, Isla Lemuy",""],["c_par6","parques_miradores","Punta Lima (Punta Bruja)",2496.9,2959.3,-42.70643,-73.57628,"Detif","Cabo y Mirador","Extremo suroeste de la península de Detif, famoso por sus vistas al mar interior y las antiguas leyendas chilotas de navegantes.","","Punta Lima, Detif",""],["c_par7","parques_miradores","Punta Detif",2779.1,2930.0,-42.704862,-73.555741,"Detif","Cabo y Mirador","Mirador natural en el extremo sur de la península de Detif frente al mar interior.","","Punta Detif, Isla Lemuy",""],["c_zoi8","parques_miradores","Punta Chalihue",2213.6,407.4,-42.569833,-73.596897,"Aldachildo","Cabo · Extremo Norte","Extremo norte de Isla de Lemuy con vistas panorámicas al Canal Lemuy.","","Sector Chalihue, Aldachildo",""],["c_zoi9","parques_miradores","Punta Yelqui",1104.4,893.4,-42.59587,-73.677621,"Puqueldón","Cabo y Mirador","Punta costera junto a la bahía de Puqueldón frente al Canal Lemuy.","","Punta Yelqui, Puqueldón",""],["c_zoi10","parques_miradores","Punta Apabón",3239.7,2337.2,-42.673159,-73.522224,"Detif","Cabo · Extremo Este","Extremo oriental de la península de Detif con vista abierta a la Cordillera de los Andes.","","Sector Apahuén, Detif",""],["c_par8","cultura","Muelle de los Brujos",658.1,1029.3,-42.603148,-73.710104,"Ichuac","Mirador Mitológico","Parador turístico en el cerro Yelqui dedicado a la mitología chilota, con pasarela de madera, columpios y vistas a la bahía y cordillera.","+56 9 4531 2331","Sector Yelqui, Puqueldón",""],["c_cem1","cultura","Cementerio de Puqueldón",1148.8,929.2,-42.597786,-73.674392,"Puqueldón","Cementerio Patrimonial","Tradicional cementerio chilote sobre la bahía de Puqueldón.","","Sector Alto de Puqueldón",""],["c_cem2","cultura","Cementerio de Aldachildo",2026.9,618.3,-42.581136,-73.610484,"Aldachildo","Cementerio Patrimonial","Tradicional cementerio costero de Aldachildo.","","Aldachildo, Isla Lemuy",""],["c_cem3","cultura","Cementerio de Liucura",2051.1,1930.9,-42.651415,-73.608729,"Liucura","Cementerio Patrimonial","Tradicional cementerio de la localidad de Liucura.","","Sector Liucura, Isla Lemuy",""],["c_cem4","cultura","Cementerio de Puchilco",2561.0,1119.0,-42.607954,-73.571617,"Puchilco / Marico","Cementerio Patrimonial","Tradicional cementerio de la localidad de Puchilco.","","Sector Puchilco, Isla Lemuy",""],["muni_0","restaurantes","Fuego y Mar",1094.8,1004.2,-42.601807,-73.678323,"Puqueldón","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","","Pasaje Costanera, Puqueldón","https://www.google.com/maps/place/Fuego+y+Mar/@-42.6016515,-73.678641,121m/data=!3m1!1e3!4m14!1m7!3m6!1s0x96221d000cd74c79:0xe1944315ce21e3e3!2sFuego+y+Mar!8m2!3d-42.6018073!4d-73.6783226!16s/g/11ytf17l7k!3m5!1s0x96221d000cd74c79:0xe1944315ce21e3e3!8m2!3d-42.6018073!4d-73.6783226!16s/g/11ytf17l7k?entry=ttu&g_ep=EgoyMDI2MDEyMS4wIKXMDSoASAFQAw=="],["muni_1","restaurantes","Comedor Flotante Guarida del Trauco",1082.3,960.3,-42.599456,-73.67923,"Puqueldón","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56983193540","Costanera Puqueldón","https://www.google.com/maps/place/Hostal+Guarida+del+Trauco/@-42.5994558,-73.6818044,800m/data=!3m1!1e3!4m9!3m8!1s0x96221d424bbe721f:0xfe1239ba590cbf57!5m2!4m1!1i2!8m2!3d-42.5994558!4d-73.6792295!16s/g/1pp2t_7zb?entry=ttu&g_ep=EgoyMDI2MDEwNy4wIKXMDSoASAFQAw=="],["muni_3","cabanas","Hospedaje Hueñoco",1026.2,1034.7,-42.603437,-73.683312,"Puqueldón","Hospedaje / Cabañas","Local registrado en Turismo Municipalidad de Puqueldón.","56982676881","","https://www.google.com/maps/place/\"Don+Vicente\"/@-42.6037445,-73.6843489,400m/data=!3m1!1e3!4m15!1m8!3m7!1s0x9621f8305dad63bb:0x90e428eb0f245798!2sPuqueldon,+Puqueldón,+Los+Lagos!3b1!8m2!3d-42.5994861!4d-73.6759637!16s/m/0478ytv!3m5!1s0x96221d628173bb7d:0xfa48b119f89c1f79!8m2!3d-42.6034375!4d-73.6833125!16s/g/11v5tq9j6l?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw=="],["muni_4","cultura","Los Tres Horizontes",2368.5,1638.2,-42.635754,-73.585625,"Puchilco / Marico","Turismo y Cultura","Local registrado en Turismo Municipalidad de Puqueldón.","56956612645","Isla Lemuy, sector Marico","https://www.google.com/maps?q=-42.635754,-73.585625&entry=gps&g_ep=CAESBzI0LjQ5LjYYACDXggMqhwEsOTQyNDI2MTYsOTQyMjMyOTksOTQyMTY0MTMsOTQyMTI0OTYsOTQyMTI2NjYsOTQyMDczOTQsOTQyMDc1MDYsOTQyMDg1MDYsOTQyMTc1MjMsOTQyMTg2NTMsOTQyMjgyMDQsOTQyMjk4MzksNDcwODcxMTgsNDcwODQzOTMsOTQyMTMyMDBCAkNM&shorturl=1"],["muni_11","cultura","NATUCHIANTAÑO",1258.1,1331.1,-42.619312,-73.666438,"Hueñoco / Pindal","Turismo y Cultura","Local registrado en Turismo Municipalidad de Puqueldón.","56995594868","Camino Lincay S/N","https://www.google.com/maps/place/98JM+7C,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6193085,-73.6690124,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0x8fa98640174d13bf!8m2!3d-42.6193125!4d-73.6664375?entry=ttu"],["muni_13","restaurantes","Fogón La Viga",409.6,1564.6,-42.631813,-73.728188,"Chulchuy","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56997687013","Chulchuy","https://www.google.com/maps/place/979C+7P,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6318085,-73.7307624,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0x591569749fac9c0!8m2!3d-42.6318125!4d-73.7281875?entry=ttu"],["muni_14","parques_miradores","PARQUE AVENTURA EL CALEUCHE",808.1,1170.1,-42.610687,-73.699187,"Hueñoco / Pindal","Parque / Reserva","Local registrado en Turismo Municipalidad de Puqueldón.","56983724772","Sector Yelqui","https://www.google.com/maps/place/98Q2+P8,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6106835,-73.7017624,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xd2bbf9a24fb3eb8d!8m2!3d-42.6106875!4d-73.6991875?entry=ttu"],["muni_16","parques_miradores","Reserva PINDAL",1517.8,1311.5,-42.61826,-73.647538,"San Agustín","Parque / Reserva","Local registrado en Turismo Municipalidad de Puqueldón.","56940302710","Pindal Rural s/n","https://www.google.com/maps/place/Reserva+Natural+Pindal/@-42.6182556,-73.6501129,17z/data=!3m1!4b1!4m6!3m5!1s0x9621f8049dd0207b:0x6ca117d3a24ae8b3!8m2!3d-42.6182596!4d-73.647538!16s/g/11f15bcply?entry=ttu"],["muni_19","restaurantes","El Cahuel",2005.2,661.3,-42.583438,-73.612062,"Aldachildo","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56989032181","Aldachildo, costanera","https://www.google.com/maps/place/C98Q+J5,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.5834335,-73.6146374,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xc6f9212ebffd6b3!8m2!3d-42.5834375!4d-73.6120625?entry=ttu"],["muni_20","restaurantes","Foodtruck Nublar",1144.5,976.5,-42.600323,-73.674707,"Puqueldón","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56950892746","Teniente Merino s/n","https://www.google.com/maps/place/Puqueldon+reten/@-42.6003193,-73.6772818,17z/data=!3m1!4b1!4m6!3m5!1s0x96221deb51653d67:0x693a7d4e924f05d!8m2!3d-42.6003233!4d-73.6747069!16s/g/11h3zjkhfm?entry=ttu"],["muni_22","cultura","ChilCoop",2266.3,1223.7,-42.613563,-73.593063,"Puchilco / Marico","Turismo y Cultura","Local registrado en Turismo Municipalidad de Puqueldón.","56978869407","Puchilco s/n","https://www.google.com/maps/place/9CP4+HQ,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6135585,-73.5956374,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0x59e1ad66d45e5dd5!8m2!3d-42.6135625!4d-73.5930625?entry=ttu"],["muni_23","campings","Camping Silva",2584.1,2515.4,-42.682688,-73.569937,"Detif","Camping / Agroturismo","Local registrado en Turismo Municipalidad de Puqueldón.","56997093298","Camino Detif 100M antes del desvío Punta Lima","https://www.google.com/maps/place/8C8J+W2,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6826835,-73.5725124,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xa4ab6082591a9f13!8m2!3d-42.6826875!4d-73.5699375?entry=ttu"],["muni_24","campings","Agroturismo el Tambito",675.9,1672.0,-42.637563,-73.708812,"Chulchuy","Camping / Agroturismo","Local registrado en Turismo Municipalidad de Puqueldón.","56984214811","Chulchuy","https://www.google.com/maps/place/976R+XF,+Chulchuy,+Puqueldón,+Los+Lagos/@-42.6375585,-73.7113874,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f610611461a7:0x2cfedd4d9b52d72a!8m2!3d-42.6375625!4d-73.7088125?entry=ttu"],["muni_25","cultura","Centro de Eventos CLOVER & ADRIM",851.0,1123.4,-42.608187,-73.696062,"Hueñoco / Pindal","Turismo y Cultura","Local registrado en Turismo Municipalidad de Puqueldón.","56981739666","Puqueldón s/n","https://www.google.com/maps/place/98R3+PH,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6081835,-73.6986374,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xf5394d7c641efb7a!8m2!3d-42.6081875!4d-73.6960625?entry=ttu"],["muni_27","restaurantes","Food Truck El Maximo",2496.5,1109.4,-42.607438,-73.576313,"Puchilco / Marico","Gastronomía Local","Local registrado en Turismo Municipalidad de Puqueldón.","56956244347","San Agustín rural s/n","https://www.google.com/maps/place/9CVF+2F,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6074335,-73.5788874,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xaabc62a237c6dd32!8m2!3d-42.6074375!4d-73.5763125?entry=ttu"],["osm_n3659617583","educacion","Jardín Infantil Gabriela Mistral",1122.4,962.3,-42.599563,-73.676314,"Puqueldón","Educación","","","",""],["osm_n4029279031","campings","Eco camping Apahuén",3249.9,2430.1,-42.678126,-73.521479,"Detif","Camping","","","",""],["osm_n5294736822","educacion","Escuela Rural Detif",2763.1,2556.2,-42.684872,-73.556911,"Detif","Educación","","","",""],["osm_n5294752921","iglesias","Capilla de Liucura",2061.9,1920.4,-42.650855,-73.607936,"Liucura","Iglesia / Capilla","","","",""],["osm_n5294752922","iglesias","Iglesia San Agustín",1831.6,1338.9,-42.619729,-73.624699,"San Agustín","Iglesia / Capilla","","","",""],["osm_n5294752923","educacion","Escuela las Campañas Aldachildo",1997.4,746.9,-42.588023,-73.612636,"Aldachildo","Educación","","","",""],["osm_n5329840022","campings","Camping La Granjita",1013.8,1865.4,-42.647911,-73.684217,"Lincay","Camping","","","",""],["osm_n5330009021","cultura","Playa Guiñae",2943.8,2868.4,-42.70157,-73.543759,"Detif","Atractivo Cultural","","","",""],["osm_n5546300483","negocios","Almacén Liucura",2065.7,1916.8,-42.650665,-73.607665,"Liucura","Comercio (convenience)","","","",""],["osm_n5546306723","restaurantes","Lemuyess",1134.7,959.2,-42.599396,-73.675417,"Puqueldón","Restaurante / Café","","","",""],["osm_n5546325821","negocios","Almacén Puqueldón",1132.9,959.5,-42.599411,-73.675552,"Puqueldón","Comercio (gift)","","","",""],["osm_n5601429523","educacion","Escuela Puqueldón",1179.9,1013.2,-42.602287,-73.672133,"Puqueldón","Educación","","","",""],["osm_n7038634187","restaurantes","Fogón Playa Hueñay",2904.8,2879.2,-42.702143,-73.546597,"Detif","Restaurante / Café","","","",""],["osm_n7038634188","cultura","Animita Manuel Mansilla",2089.0,1215.3,-42.61311,-73.605967,"San Agustín","Atractivo Cultural","","","",""],["osm_n7159164285","campings","Camping y Turismo Aventura Silva",2536.0,2576.8,-42.685973,-73.573435,"Detif","Camping","","","",""],["osm_n7160629685","campings","Wild Camp",2986.5,2853.0,-42.700744,-73.540652,"Detif","Camping","","","",""],["osm_n7189013354","buses_taxis","Chulchuy Alto",607.5,1575.2,-42.632381,-73.713787,"Chulchuy","Paradero de Bus","","","",""],["osm_n10947365207","educacion","Escuela Rural San Juan De Lincay",1223.9,1717.4,-42.63999,-73.668926,"Lincay","Educación","","","",""],["osm_n10947375134","educacion","Escuela Rural Santa Rosa",2070.2,1904.5,-42.650003,-73.607332,"Liucura","Educación","","","",""],["osm_n10947379601","educacion","Escuela Rural Ichuac",547.2,1269.4,-42.616008,-73.718176,"Ichuac","Educación","","","",""],["osm_n11336222167","educacion","Colegio Raíces de Lemuy",1387.5,1011.7,-42.60221,-73.657021,"Puqueldón","Educación","","","",""],["osm_n11396629022","educacion","Escuela Rural Las Lagunas",2511.8,1104.5,-42.60718,-73.575194,"Puchilco / Marico","Educación","","","",""],["osm_n11477753669","cabanas","Lodge la guarida del trauco",1251.5,1273.1,-42.616204,-73.666917,"Hueñoco / Pindal","Alojamiento","","","",""],["osm_n11508960425","salud_emergencias","Posta de Salud Rural Aldachildo",2027.1,632.0,-42.58187,-73.610471,"Aldachildo","Salud / Emergencia","","","",""],["osm_n11509010877","salud_emergencias","Posta de Salud Rural Ichuac",549.2,1271.8,-42.616134,-73.71803,"Ichuac","Salud / Emergencia","","","",""],["osm_n11509010878","salud_emergencias","Posta de Salud Rural Detif",2774.8,2557.3,-42.684933,-73.556055,"Detif","Salud / Emergencia","","","",""],["osm_n11509013418","salud_emergencias","Posta de Salud Rural Liucura",2062.4,1917.9,-42.650723,-73.607902,"Liucura","Salud / Emergencia","","","",""],["osm_n12717046162","municipalidad","Iglesia Patrimonial",529.1,1274.7,-42.616289,-73.719493,"Ichuac","Información Turística","","","",""],["osm_n13526163660","iglesias","Iglesia de Lincay",1223.9,1708.0,-42.639489,-73.668925,"Lincay","Iglesia / Capilla","","","",""],["osm_w137776218","ferry_muelles","Muelle Detif #1",2473.2,2484.8,-42.681054,-73.578008,"Detif","Muelle / Embarcadero","","","",""],["osm_w137776519","ferry_muelles","Muelle Liucura #2",2071.4,1949.3,-42.652402,-73.607248,"Liucura","Muelle / Embarcadero","","","",""],["osm_w137911876","ferry_muelles","Muelle Aldachildo #4",2319.6,549.8,-42.577466,-73.589186,"Aldachildo","Muelle / Embarcadero","","","",""],["osm_w139662534","ferry_muelles","Muelle Aldachildo #5",1993.2,671.2,-42.583967,-73.612943,"Aldachildo","Muelle / Embarcadero","","","",""],["osm_w140059012","ferry_muelles","Muelle Aldachildo #7",2012.9,629.5,-42.581732,-73.611505,"Aldachildo","Muelle / Embarcadero","","","",""],["osm_w376834270","deporte","Cancha / Gimnasio Puqueldón",1174.9,930.5,-42.597858,-73.672492,"Puqueldón","Deporte / Cancha","","","",""],["osm_w560778745","ferry_muelles","Muelle Liucura #8",2430.1,2207.7,-42.666228,-73.581141,"Liucura","Muelle / Embarcadero","","","",""],["osm_w560778751","ferry_muelles","Muelle Ichuac #9",486.5,1254.9,-42.61523,-73.722595,"Ichuac","Muelle / Embarcadero","","","",""],["osm_w673619440","deporte","Cancha / Gimnasio San Agustín",1841.3,1349.7,-42.620309,-73.623997,"San Agustín","Deporte / Cancha","","","",""],["osm_w673651709","ferry_muelles","Muelle Lincay #10",1036.6,1853.9,-42.647298,-73.682561,"Lincay","Muelle / Embarcadero","","","",""],["osm_w1175999708","educacion","Escuela Rural San Agustín",1834.8,1330.0,-42.619255,-73.624464,"San Agustín","Educación","","","",""],["osm_w1265911779","deporte","Cancha / Gimnasio Puqueldón",1007.7,1025.1,-42.602926,-73.684659,"Puqueldón","Deporte / Cancha","","","",""],["osm_w1355909261","parques_miradores","Mirador Liucura",2413.6,2210.2,-42.666364,-73.582341,"Liucura","Mirador / Naturaleza","","","",""],["osm_w1373504412","ferry_muelles","Muelle Ichuac #11",524.2,1298.9,-42.617586,-73.719847,"Ichuac","Muelle / Embarcadero","","","",""]];
 const DEFAULT_POIS = RAW_POIS.map(r => ({
   id: r[0], cat: r[1], name: r[2], x: r[3], y: r[4],
   lat: r[5], lon: r[6], region: r[7], subType: r[8],
@@ -777,6 +840,65 @@ let filteredPois = [];
 const spriteCache = new Map();
 let drawQueued = false;
 
+// Niebla suave y redondeada sobre Chiloé continental (Huicha): el relieve y los caminos
+// se desvanecen hacia el mar en vez de cortarse de golpe. No toca la Isla de Lemuy.
+// Coordenadas en el sistema de index.html; `k` escala (mobile.html usa 0.5).
+const MAINLAND_FOG = {
+  cx: 420, cy: 1980, r0: 280, r1: 820,
+  // Zona continental (al sur/oeste del Canal de Yal); sus bordes se difuminan
+  zone: [-200, 1560, 120, 1700, 316, 1870, 600, 2110, 900, 2160, 1250, 2120, 1600, 2150, 1700, 3500, -200, 3500]
+};
+const _fogMaskCache = new Map();
+function getMainlandFogMask(color, k, coastPath) {
+  const key = color + '|' + k;
+  if (_fogMaskCache.has(key)) return _fogMaskCache.get(key);
+  const F = MAINLAND_FOG, R = 0.25; // resolución reducida: es un degradado suave
+  const W = MAP_W, H = MAP_H;
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(W * R); cv.height = Math.ceil(H * R);
+  const c = cv.getContext('2d');
+  c.scale(R, R);
+  // 1. Degradado radial del color del mar, centrado en Huicha
+  const g = c.createRadialGradient(F.cx * k, F.cy * k, F.r0 * k, F.cx * k, F.cy * k, F.r1 * k);
+  g.addColorStop(0, color + '00');
+  g.addColorStop(0.3, color + '59');
+  g.addColorStop(0.65, color + 'd0');
+  g.addColorStop(1, color + 'ff');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+  // 2. Solo dentro de la zona continental, con borde muy difuminado
+  c.globalCompositeOperation = 'destination-in';
+  c.filter = `blur(${Math.round(120 * k * R)}px)`;
+  c.beginPath();
+  for (let i = 0; i < F.zone.length; i += 2) c.lineTo(F.zone[i] * k, F.zone[i + 1] * k);
+  c.closePath();
+  c.fillStyle = '#000';
+  c.fill();
+  // 3. Borde izquierdo de la imagen: el continente llega hasta x=0, se desvanece igual
+  c.globalCompositeOperation = 'source-over';
+  c.filter = 'none';
+  const edge = c.createLinearGradient(0, 0, 260 * k, 0);
+  edge.addColorStop(0, color + 'ff');
+  edge.addColorStop(0.45, color + '8c');
+  edge.addColorStop(1, color + '00');
+  c.fillStyle = edge;
+  c.fillRect(0, 0, 260 * k, H);
+  // 4. Nunca sobre la Isla de Lemuy
+  c.globalCompositeOperation = 'destination-out';
+  if (coastPath) {
+    c.save(); c.scale(k, k); c.fill(coastPath); c.restore();
+  }
+  _fogMaskCache.set(key, cv);
+  return cv;
+}
+function drawMainlandFog(c, color, k = 1, coastPath = PATH_COAST) {
+  const mask = getMainlandFogMask(color, k, coastPath);
+  c.save();
+  c.imageSmoothingEnabled = true;
+  c.drawImage(mask, 0, 0, MAP_W, MAP_H);
+  c.restore();
+}
+
 // Pre-baked offscreen cache (makes mobile pan/pinch a single GPU blit = 60 FPS!)
 const BAKE_SCALE = isMobileDevice ? 0.5 : 1.0;
 const bakedCanvas = document.createElement('canvas');
@@ -804,6 +926,7 @@ function bakeBaseLayer() {
   bctx.strokeStyle = '#f4f6f0'; bctx.lineWidth = 4.6; bctx.stroke(PATH_ROADS[1]);
   bctx.strokeStyle = '#262f29'; bctx.lineWidth = 11.4; bctx.stroke(PATH_ROADS[0]);
   bctx.strokeStyle = '#ffffff'; bctx.lineWidth = 7.0; bctx.stroke(PATH_ROADS[0]);
+  drawMainlandFog(bctx, '#2f90af');
   bctx.beginPath(); bctx.moveTo(VEC.ferry[0], VEC.ferry[1]); bctx.lineTo(VEC.ferry[2], VEC.ferry[3]);
   bctx.strokeStyle = 'rgba(235, 248, 255, 0.82)'; bctx.lineWidth = 3.6; bctx.setLineDash([14, 12]); bctx.stroke();
   bctx.restore();
@@ -1236,27 +1359,192 @@ function fmtShortCountdown(waitMin) {
   return r > 0 ? `${h}h${r}m` : `${h}h`;
 }
 
-// Estimación de viaje en auto. Si el trayecto cruza el Canal de Yal (Huicha ↔ isla),
-// suma el tramo por tierra hasta cada rampa, la espera al próximo zarpe y la navegación.
-function estimateTrip(o, d) {
-  const ROAD_FACTOR = 1.35, MIN_PER_KM = 1.4;
-  const isMainland = p => /^Huicha/i.test(p.region || '');
-  const roadKm = (a, b) => haversineKm(a.lat, a.lon, b.lat, b.lon) * ROAD_FACTOR;
-  const oMain = isMainland(o), dMain = isMainland(d);
-  if (oMain === dMain) {
-    const km = roadKm(o, d);
-    const mins = Math.max(2, Math.round(km * MIN_PER_KM));
-    return `~${km.toFixed(1)} km · ~${mins} min en auto (estimado)`;
+// ============================================================================
+// RUTAS POR CAMINOS REALES (red vial del mapa + cruce en barcaza por el Canal de Yal)
+// ============================================================================
+const ROUTE_K = MAP_W / 3600;                 // 1 en index.html, 0.5 en mobile.html
+const ROUTE_PX_PER_KM = 167.78 * ROUTE_K;
+// Velocidad estimada por tipo de camino (km/h): ruta principal, secundaria, local, rural/huella
+const ROAD_SPEEDS = [45, 35, 25, 20];
+let _roadGraph = null;
+
+function buildRoadGraph() {
+  const xs = [], ys = [], adj = [], keyIdx = new Map();
+  const nid = (x, y) => {
+    const key = Math.round(x * 10) + ',' + Math.round(y * 10);
+    let i = keyIdx.get(key);
+    if (i === undefined) { i = xs.length; keyIdx.set(key, i); xs.push(x); ys.push(y); adj.push([]); }
+    return i;
+  };
+  // Arista: [vecino, minutos, km]
+  const link = (a, b, speed) => {
+    if (a === b) return;
+    const km = Math.hypot(xs[a] - xs[b], ys[a] - ys[b]) / ROUTE_PX_PER_KM;
+    const min = km / speed * 60;
+    adj[a].push([b, min, km]); adj[b].push([a, min, km]);
+  };
+  const lines = [], segs = [];
+  VEC.roads.forEach((cls, ci) => {
+    cls.forEach(p => {
+      const ids = [];
+      for (let i = 0; i < p.length; i += 2) ids.push(nid(p[i], p[i + 1]));
+      for (let i = 1; i < ids.length; i++) { link(ids[i - 1], ids[i], ROAD_SPEEDS[ci]); segs.push([ids[i - 1], ids[i], ci, lines.length]); }
+      lines.push(ids);
+    });
+  });
+  // Unir finales de camino sueltos con el camino más cercano (cruces en "T" del dibujo simplificado)
+  const T = 10 * ROUTE_K;
+  lines.forEach((ids, li) => {
+    [ids[0], ids[ids.length - 1]].forEach(e => {
+      if (adj[e].length > 1) return;
+      const ex = xs[e], ey = ys[e];
+      let best = null, bestD = T;
+      for (const [a, b, ci, sl] of segs) {
+        if (sl === li) continue;
+        const ax = xs[a], ay = ys[a], dx = xs[b] - ax, dy = ys[b] - ay;
+        if (Math.min(ax, ax + dx) - T > ex || Math.max(ax, ax + dx) + T < ex) continue;
+        if (Math.min(ay, ay + dy) - T > ey || Math.max(ay, ay + dy) + T < ey) continue;
+        const L = dx * dx + dy * dy;
+        const t = L ? Math.max(0, Math.min(1, ((ex - ax) * dx + (ey - ay) * dy) / L)) : 0;
+        const d = Math.hypot(ex - (ax + t * dx), ey - (ay + t * dy));
+        if (d <= bestD) { bestD = d; best = [a, b, ci, t, ax + t * dx, ay + t * dy]; }
+      }
+      if (!best) return;
+      const [a, b, ci, t, qx, qy] = best;
+      const sp = ROAD_SPEEDS[ci];
+      if (t < 0.02) link(e, a, sp);
+      else if (t > 0.98) link(e, b, sp);
+      else { const n = nid(qx, qy); link(a, n, sp); link(n, b, sp); link(e, n, sp); }
+    });
+  });
+  // Componentes conexos: solo se "engancha" a redes grandes (isla y Huicha), no a tramos sueltos
+  const comp = new Int32Array(xs.length).fill(-1), compSize = [];
+  for (let i = 0; i < xs.length; i++) {
+    if (comp[i] >= 0) continue;
+    const c = compSize.length, stack = [i]; comp[i] = c; let n = 0;
+    while (stack.length) { const u = stack.pop(); n++; for (const [w] of adj[u]) if (comp[w] < 0) { comp[w] = c; stack.push(w); } }
+    compSize.push(n);
   }
-  const H = FERRY_ROUTE.huicha, C = FERRY_ROUTE.chulchuy;
-  const km = oMain ? roadKm(o, H) + roadKm(C, d) : roadKm(o, C) + roadKm(H, d);
-  const driveToRamp = (oMain ? roadKm(o, H) : roadKm(o, C)) * MIN_PER_KM;
-  const nowMin = getChileClock().minFloat;
-  const next = getNextDepartures(oMain ? 1 : -1, 1, (nowMin + driveToRamp) % 1440)[0];
+  const nearestNode = (x, y, minComp = 200) => {
+    let bi = -1, bd = Infinity;
+    for (let i = 0; i < xs.length; i++) {
+      if (compSize[comp[i]] < minComp) continue;
+      const d = (xs[i] - x) ** 2 + (ys[i] - y) ** 2;
+      if (d < bd) { bd = d; bi = i; }
+    }
+    return bi;
+  };
+  // Cruce en barcaza: une la rampa de Huicha con la de Chulchuy
+  const fH = nearestNode(VEC.ferry[0], VEC.ferry[1]);
+  const fC = nearestNode(VEC.ferry[2], VEC.ferry[3]);
+  const ferryKm = Math.hypot(VEC.ferry[2] - VEC.ferry[0], VEC.ferry[3] - VEC.ferry[1]) / ROUTE_PX_PER_KM;
+  const FERRY_COST_MIN = CANAL_YAL_CROSSING_MIN + 10; // navegación + espera promedio (solo para elegir la ruta)
+  adj[fH].push([fC, FERRY_COST_MIN, ferryKm, true]);
+  adj[fC].push([fH, FERRY_COST_MIN, ferryKm, true]);
+  _roadGraph = { xs, ys, adj, nearestNode };
+  return _roadGraph;
+}
+
+const _routeCache = new Map();
+function computeRoadRoute(o, d) {
+  const cacheKey = `${o.x},${o.y}|${d.x},${d.y}`;
+  if (_routeCache.has(cacheKey)) return _routeCache.get(cacheKey);
+  const G = _roadGraph || buildRoadGraph();
+  const s = G.nearestNode(o.x, o.y), t = G.nearestNode(d.x, d.y);
+  let result = null;
+  if (s >= 0 && t >= 0) {
+    // Dijkstra con montículo binario
+    const n = G.xs.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
+    const heap = [[0, s]]; dist[s] = 0;
+    const push = (item) => { heap.push(item); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    while (heap.length) {
+      const [du, u] = pop();
+      if (du > dist[u]) continue;
+      if (u === t) break;
+      for (const [w, c] of G.adj[u]) { const nd = du + c; if (nd < dist[w]) { dist[w] = nd; prev[w] = u; push([nd, w]); } }
+    }
+    if (dist[t] < Infinity) {
+      const nodes = [];
+      for (let u = t; u !== -1; u = prev[u]) nodes.push(u);
+      nodes.reverse();
+      let km = 0, driveMin = 0, ferryAt = -1, kmBeforeFerry = 0, minBeforeFerry = 0;
+      for (let i = 1; i < nodes.length; i++) {
+        const e = G.adj[nodes[i - 1]].find(a => a[0] === nodes[i]);
+        if (e && e[3]) { ferryAt = i - 1; kmBeforeFerry = km; minBeforeFerry = driveMin; continue; }
+        if (e) { km += e[2]; driveMin += e[1]; }
+      }
+      // Tramo de acceso desde/hacia el punto exacto si el lugar no está sobre el camino
+      const accessKm = (Math.hypot(o.x - G.xs[s], o.y - G.ys[s]) + Math.hypot(d.x - G.xs[t], d.y - G.ys[t])) / ROUTE_PX_PER_KM;
+      result = {
+        points: nodes.map(i => [G.xs[i], G.ys[i]]),
+        start: [o.x, o.y], end: [d.x, d.y],
+        ferryAt, km: km + accessKm, driveMin: driveMin + accessKm / 20 * 60,
+        minBeforeFerry
+      };
+    }
+  }
+  _routeCache.set(cacheKey, result);
+  return result;
+}
+
+// Dibuja la ruta sobre el mapa (coordenadas de pantalla vía w2sFn)
+function drawRoadRoute(c, route, w2sFn, dashOffset = 0) {
+  const pts = route.points.map(([x, y]) => w2sFn(x, y));
+  const s = w2sFn(route.start[0], route.start[1]), e = w2sFn(route.end[0], route.end[1]);
+  const strokePath = (from, to) => {
+    c.beginPath();
+    c.moveTo(pts[from].x, pts[from].y);
+    for (let i = from + 1; i <= to; i++) c.lineTo(pts[i].x, pts[i].y);
+  };
+  const legs = route.ferryAt >= 0 ? [[0, route.ferryAt], [route.ferryAt + 1, pts.length - 1]] : [[0, pts.length - 1]];
+  c.save();
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  // Accesos (del lugar al camino) en punteado fino
+  c.setLineDash([4, 5]);
+  c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(pts[0].x, pts[0].y);
+  c.moveTo(e.x, e.y); c.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y); c.stroke();
+  c.setLineDash([]);
+  legs.forEach(([a, b]) => {
+    if (b <= a) return;
+    strokePath(a, b);
+    c.strokeStyle = 'rgba(20, 24, 22, 0.55)'; c.lineWidth = 9; c.stroke();
+    c.strokeStyle = '#d97757'; c.lineWidth = 5.5; c.stroke();
+    c.strokeStyle = 'rgba(255, 236, 224, 0.9)'; c.lineWidth = 1.6;
+    c.setLineDash([2, 10]); c.lineDashOffset = -dashOffset; c.stroke(); c.setLineDash([]);
+  });
+  if (route.ferryAt >= 0) {
+    const a = pts[route.ferryAt], b = pts[route.ferryAt + 1];
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y);
+    c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.setLineDash([6, 6]); c.lineDashOffset = -dashOffset; c.stroke();
+    c.setLineDash([]);
+  }
+  // Inicio (punto) y destino (anillo)
+  c.beginPath(); c.arc(s.x, s.y, 6.5, 0, Math.PI * 2);
+  c.fillStyle = '#ffffff'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#d97757'; c.stroke();
+  c.restore();
+}
+
+// Estimación de viaje en auto siguiendo los caminos del mapa. Si la ruta cruza el Canal de Yal,
+// suma la espera al próximo zarpe (según la hora de llegada a la rampa) y la navegación.
+function estimateTrip(o, d) {
+  const r = computeRoadRoute(o, d);
+  if (!r) {
+    const km = haversineKm(o.lat, o.lon, d.lat, d.lon) * 1.35;
+    return `~${km.toFixed(1)} km · ~${Math.max(2, Math.round(km * 1.4))} min (estimado)`;
+  }
+  if (r.ferryAt < 0) {
+    return `${r.km.toFixed(1)} km · ~${Math.max(2, Math.round(r.driveMin))} min en auto (estimado)`;
+  }
+  const fp = r.points[r.ferryAt];
+  const fromHuicha = Math.hypot(fp[0] - VEC.ferry[0], fp[1] - VEC.ferry[1]) < Math.hypot(fp[0] - VEC.ferry[2], fp[1] - VEC.ferry[3]);
+  const arrival = (getChileClock().minFloat + r.minBeforeFerry) % 1440;
+  const next = getNextDepartures(fromHuicha ? 1 : -1, 1, arrival)[0];
   const wait = next ? next.waitMin : 0;
-  const total = Math.round(km * MIN_PER_KM + wait + CANAL_YAL_CROSSING_MIN);
+  const total = Math.round(r.driveMin + wait + CANAL_YAL_CROSSING_MIN);
   const zarpe = next ? ` · zarpe ${fmtMinHM(next.dep)}` : '';
-  return `~${km.toFixed(1)} km · ~${total} min con barcaza${zarpe} (estimado)`;
+  return `${r.km.toFixed(1)} km · ~${total} min con barcaza${zarpe} (estimado)`;
 }
 
 function getNextDepartures(dir, count = 4, minFloat = getChileClock().minFloat) {
@@ -1630,6 +1918,8 @@ function drawMap() {
   ctx.lineWidth = wMain;
   ctx.stroke(PATH_ROADS[0]);
 
+  drawMainlandFog(ctx, isNight ? '#1a5063' : isVivid ? '#258cb0' : '#2f90af');
+
   // Línea punteada del transbordador saliendo de Chulchuy
   ctx.save();
   ctx.beginPath();
@@ -1719,39 +2009,16 @@ function drawMap() {
     const orig = all.find(i => i.id === state.gpsOriginId);
     const dest = all.find(i => i.id === state.gpsDestId);
     if (orig && dest) {
-      const p1 = worldToScreen(orig.x, orig.y);
-      const p2 = worldToScreen(dest.x, dest.y);
-      const mx = (p1.x + p2.x) / 2 + (p2.y - p1.y) * 0.06;
-      const my = (p1.y + p2.y) / 2 - (p2.x - p1.x) * 0.06;
-
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.quadraticCurveTo(mx, my, p2.x, p2.y);
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.58)';
-      ctx.lineWidth = 8;
-      ctx.stroke();
-
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 4.5;
-      ctx.stroke();
-
-      ctx.strokeStyle = '#fef3c7';
-      ctx.lineWidth = 2.4;
-      ctx.setLineDash([10, 10]);
-      ctx.lineDashOffset = -gpsDashOffset;
-      ctx.stroke();
-
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.arc(p1.x, p1.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.restore();
+      const route = computeRoadRoute(orig, dest);
+      if (route) {
+        drawRoadRoute(ctx, route, worldToScreen, gpsDashOffset);
+      } else {
+        const p1 = worldToScreen(orig.x, orig.y), p2 = worldToScreen(dest.x, dest.y);
+        ctx.save();
+        ctx.setLineDash([6, 6]); ctx.strokeStyle = '#d97757'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.restore();
+      }
     }
   }
 
@@ -1915,18 +2182,15 @@ function renderSidebar() {
   const pct = totalCount ? Math.round((visitedCount / totalCount) * 100) : 0;
 
   document.getElementById('totalDbCount').textContent = totalCount;
-  document.getElementById('progressLabel').textContent = `${visitedCount}/${totalCount}`;
+  document.getElementById('progressLabel').textContent = `${visitedCount} de ${totalCount} visitados`;
   document.getElementById('progressBar').style.width = `${pct}%`;
   document.getElementById('visibleCountPill').textContent = filteredPois.length;
-  document.getElementById('listCountBadge').textContent = `(${filteredPois.length})`;
-  document.getElementById('customCountBadge').textContent = state.customPois.length ? `(${state.customPois.length})` : '';
+  document.getElementById('listCountBadge').textContent = ` ${filteredPois.length}`;
+  document.getElementById('customCountBadge').textContent = state.customPois.length ? ` ${state.customPois.length}` : '';
 
   document.getElementById('regionChips').innerHTML = REGIONS.map(r => {
     const active = state.activeRegion === r.id;
-    return `<button onclick="selectRegion('${r.id}', true)"
-      class="px-2 py-1 rounded-md text-[11.5px] font-medium ${active ? 'cc-chip-active' : 'cc-chip'}">
-      ${r.name}
-    </button>`;
+    return `<button onclick="selectRegion('${r.id}', true)" class="sb-pill ${active ? 'is-active' : ''}">${escapeHtml(r.name)}</button>`;
   }).join('');
 
   const catTotals = {};
@@ -1942,35 +2206,28 @@ function renderSidebar() {
     if (!visibleItems.length) return '';
     const collapsed = state.collapsedGroups.has(grp.id);
     const activeInGrp = visibleItems.filter(c => state.activeCategories.has(c.id)).length;
-    const totalInGrp = visibleItems.reduce((acc, c) => acc + (catTotals[c.id] || 0), 0);
-    const itemsHtml = collapsed ? '' : `<div class="space-y-1 mt-1.5">${visibleItems.map(c => {
+    const itemsHtml = collapsed ? '' : visibleItems.map(c => {
       const active = state.activeCategories.has(c.id);
       const tot = catTotals[c.id] || 0;
       const vis = catVisited[c.id] || 0;
       return `
-        <button onclick="toggleCategory('${c.id}')"
-          class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-left cc-row ${active ? '' : 'cc-row-off'}">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0" style="background:${c.color}24; color:${c.color}; border:1px solid ${c.color}55;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${c.svg}</svg>
-            </span>
-            <span class="text-[12px] font-medium truncate">${c.name}</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-[11px] cc-mono cc-faint tabular-nums">${vis ? `${vis}/` : ''}${tot}</span>
-            <span class="w-2 h-2 rounded-full transition-colors" style="background:${active ? c.color : 'rgba(245,240,232,0.16)'};"></span>
-          </div>
+        <button onclick="toggleCategory('${c.id}')" class="sb-row ${active ? '' : 'is-off'}" aria-pressed="${active}">
+          <span class="sb-dot" style="background:${c.color};">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${c.svg}</svg>
+          </span>
+          <span class="sb-row-name">${c.name}</span>
+          <span class="sb-count" title="${vis ? `${vis} visitados de ${tot}` : `${tot} lugares`}">${tot}</span>
+          <span class="sb-switch ${active ? 'is-on' : ''}"></span>
         </button>`;
-    }).join('')}</div>`;
+    }).join('');
     return `
-      <div class="pt-1">
-        <div class="flex items-center justify-between gap-2 px-1 mb-1">
-          <button onclick="toggleGroup('${grp.id}')" class="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.07em] cc-muted hover:text-[#ece9e1] min-w-0">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="transition-transform ${collapsed ? '-rotate-90' : ''}" style="flex-shrink:0;"><polyline points="6 9 12 15 18 9"/></svg>
+      <div class="sb-group">
+        <div class="sb-group-head">
+          <button onclick="toggleGroup('${grp.id}')" class="sb-group-title" aria-expanded="${!collapsed}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" class="transition-transform ${collapsed ? '-rotate-90' : ''}" style="flex-shrink:0; color: var(--sb-ink-3);"><polyline points="6 9 12 15 18 9"/></svg>
             <span class="truncate">${grp.title}</span>
-            <span class="cc-mono text-[10px] cc-faint font-normal">${totalInGrp}</span>
           </button>
-          <button onclick="toggleGroupAll('${grp.id}')" class="text-[10.5px] cc-faint hover:text-[#d97757] shrink-0 transition-colors">
+          <button onclick="toggleGroupAll('${grp.id}')" class="sb-link shrink-0">
             ${activeInGrp === visibleItems.length ? 'Ocultar' : 'Mostrar'}
           </button>
         </div>
@@ -1980,46 +2237,45 @@ function renderSidebar() {
 
   const listEl = document.getElementById('poiListContainer');
   if (!filteredPois.length) {
-    listEl.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">No hay ubicaciones que coincidan con tus filtros.</div>`;
+    listEl.innerHTML = `<div class="px-4 py-10 text-center text-[13px]" style="color: var(--sb-ink-3);">No encontramos lugares con esos filtros.<br>Prueba con otra palabra o muestra más categorías.</div>`;
   } else {
     listEl.innerHTML = filteredPois.slice(0, 220).map(poi => {
       const cat = CAT_MAP[poi.cat] || CATEGORIES[0];
       const visited = state.visitedIds.has(poi.id);
       const selected = state.selectedPoiId === poi.id;
       return `
-        <button onclick="selectPoi('${poi.id}', true); if(window.innerWidth<768) toggleSidebar(false);"
-          class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition ${selected ? 'cc-chip-active' : 'cc-row'}">
-          <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0" style="background:${cat.color}24; color:${cat.color}; border:1px solid ${cat.color}55; opacity:${visited ? 0.55 : 1};">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${cat.svg}</svg>
+        <button onclick="selectPoi('${poi.id}', true); if(window.innerWidth<768) toggleSidebar(false);" class="sb-place ${selected ? 'is-selected' : ''}">
+          <span class="sb-dot" style="background:${cat.color}; opacity:${visited ? 0.5 : 1};">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${cat.svg}</svg>
           </span>
-          <div class="min-w-0 flex-1">
-            <div class="text-[12px] font-medium text-[#ece9e1] truncate ${visited ? 'line-through opacity-60' : ''}">${escapeHtml(poi.name)}</div>
-            <div class="text-[11px] cc-muted truncate">${escapeHtml(poi.region)} · ${escapeHtml(poi.subType)}</div>
-          </div>
-          ${visited ? '<span class="cc-mono text-[11px] text-[#d97757] shrink-0">✓</span>' : ''}
+          <span class="min-w-0 flex-1">
+            <span class="sb-place-name block">${escapeHtml(poi.name)}</span>
+            <span class="sb-place-sub block">${escapeHtml(poi.region)} · ${escapeHtml(poi.subType)}</span>
+          </span>
+          ${visited ? '<span class="text-[11px] font-semibold shrink-0" style="color: var(--sb-wood);">Visitado</span>' : ''}
         </button>`;
     }).join('');
   }
 
   const customEl = document.getElementById('customPinsList');
   if (!state.customPois.length) {
-    customEl.innerHTML = `<div class="py-4 text-center text-xs text-[var(--muted-foreground)]">Aún no has creado marcadores personalizados.</div>`;
+    customEl.innerHTML = `<div class="py-3 text-center text-[12.5px]" style="color: var(--sb-ink-3);">Todavía no tienes pines guardados.</div>`;
   } else {
     customEl.innerHTML = state.customPois.map(poi => {
       const cat = CAT_MAP[poi.cat] || CATEGORIES[0];
       return `
-        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-          <button onclick="selectPoi('${poi.id}', true); if(window.innerWidth<768) toggleSidebar(false);" class="flex items-center gap-2 min-w-0 flex-1 text-left">
-            <span class="w-6 h-6 rounded-md flex items-center justify-center text-white shrink-0" style="background:${cat.color};">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${cat.svg}</svg>
+        <div class="sb-note flex items-center gap-1 pr-1.5">
+          <button onclick="selectPoi('${poi.id}', true); if(window.innerWidth<768) toggleSidebar(false);" class="sb-place flex-1 min-w-0">
+            <span class="sb-dot" style="background:${cat.color};">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">${cat.svg}</svg>
             </span>
-            <div class="min-w-0">
-              <div class="text-xs font-semibold truncate">${escapeHtml(poi.name)}</div>
-              <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(poi.region)}</div>
-            </div>
+            <span class="min-w-0 flex-1">
+              <span class="sb-place-name block">${escapeHtml(poi.name)}</span>
+              <span class="sb-place-sub block">${escapeHtml(poi.region)}</span>
+            </span>
           </button>
-          <button onclick="deleteCustomPin('${poi.id}')" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-red-500 hover:bg-red-500/10" title="Eliminar">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          <button onclick="deleteCustomPin('${poi.id}')" class="p-2 rounded-lg hover:bg-red-50" style="color: var(--sb-ink-3);" title="Eliminar pin" aria-label="Eliminar pin">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
           </button>
         </div>`;
     }).join('');
@@ -2501,11 +2757,13 @@ function routeToSelected() {
   const o = all.find(p => p.id === state.gpsOriginId);
   const d = all.find(p => p.id === state.gpsDestId);
   if (o && d) {
-    const mx = (o.x + d.x) / 2, my = (o.y + d.y) / 2;
-    const dist = Math.hypot(d.x - o.x, d.y - o.y);
+    const route = computeRoadRoute(o, d);
+    const pts = route ? [...route.points, route.start, route.end] : [[o.x, o.y], [d.x, d.y]];
+    const xsR = pts.map(p => p[0]), ysR = pts.map(p => p[1]);
+    const minX = Math.min(...xsR), maxX = Math.max(...xsR), minY = Math.min(...ysR), maxY = Math.max(...ysR);
     const cw = canvas.width / dpr, ch = canvas.height / dpr;
-    const fitZoom = Math.min(cw / (dist * 1.6 + 320), ch / (dist * 1.6 + 320), 1.6);
-    flyTo(mx, my, Math.max(0.24, fitZoom));
+    const fitZoom = Math.min(cw / ((maxX - minX) * 1.25 + 320), ch / ((maxY - minY) * 1.25 + 320), 1.6);
+    flyTo((minX + maxX) / 2, (minY + maxY) / 2, Math.max(0.24, fitZoom));
   }
   scheduleDraw();
 }
@@ -2532,9 +2790,7 @@ function switchSidebarTab(tab) {
   state.sidebarTab = tab;
   ['categories', 'list', 'custom'].forEach(t => {
     const active = t === tab;
-    document.getElementById(`tabBtn-${t}`).className = `py-2.5 border-b-[1.5px] transition-colors ${active
-      ? 'border-[#d97757] text-[#ece9e1]'
-      : 'border-transparent cc-muted hover:text-[#ece9e1]'}`;
+    document.getElementById(`tabBtn-${t}`).classList.toggle('is-active', active);
     document.getElementById(`tabPanel-${t}`).classList.toggle('hidden', !active);
   });
 }
