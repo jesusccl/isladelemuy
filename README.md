@@ -20,5 +20,10 @@ npx tailwindcss@3.4.17 -i ./assets/tailwind.input.css --content ./index.html -o 
 ## Fotografías
 Las fotos provienen de Wikimedia Commons (licencias CC BY-SA y dominio público). Cada foto muestra su autor y licencia, con un enlace a su página en Commons. Las fotos que no son del lugar exacto se marcan como "Foto referencial".
 
+## Tipografía
+El título usa la fuente **Outfit** (licencia SIL Open Font License, ver `assets/fonts/OFL-Outfit.txt`), alojada en `assets/fonts/` para no depender de servicios externos.
+
+> Si cambias `assets/tailwind.css`, sube el número `?v=` en el enlace de `index.html` para que los navegadores no usen la versión guardada.
+
 ## Despliegue
 Sube la rama `main` a GitHub Pages, Cloudflare Pages, Vercel o Netlify — todo está autocontenido sin paso de compilación.
