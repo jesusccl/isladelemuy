@@ -28,8 +28,15 @@ npx wrangler deploy
 Al terminar, Cloudflare te entregará una URL como:
 `https://isladelemuy-ais-ferries.<tu-subdominio>.workers.dev`
 
+## Paso 3b: Usa un dominio propio (necesario para la caché)
+La caché compartida de Cloudflare **no funciona en direcciones `*.workers.dev`**: ahí cada visita consultaría la API AIS de pago.
+Con `isladelemuy.cl` administrado en Cloudflare, descomenta la línea `routes` de `wrangler.toml` y vuelve a ejecutar `npx wrangler deploy`.
+El Worker quedará en `https://ais.isladelemuy.cl` y la caché funcionará.
+
+> Por seguridad, el Worker solo responde a los sitios de `ALLOWED_ORIGINS` (en `wrangler.toml`). Para probar desde tu computador, agrega ahí `http://localhost:8000`.
+
 ## Paso 4: Conéctalo a `isladelemuy.cl`
-- **Prueba inmediata sin editar código**: abre `https://isladelemuy.cl/?ais=https://isladelemuy-ais-ferries.<tu-subdominio>.workers.dev`
+- **Prueba inmediata sin editar código**: abre `https://isladelemuy.cl/?ais=https://ais.isladelemuy.cl`
 - **Permanente**: pega esa URL en la constante `AIS_LIVE_ENDPOINT` de `index.html` y `mobile.html` y haz `git push`.
 
 > Si en algún momento se corta la señal AIS o no hay barcazas transmitiendo (por ejemplo de madrugada), el mapa vuelve automáticamente a la animación suave sin mostrar errores.
