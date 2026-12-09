@@ -43,3 +43,13 @@ python3 tools/build_seo.py
 ```
 
 `robots.txt` y `sitemap.xml` están en la raíz; envía el sitemap en Google Search Console.
+
+## Capas en vivo (`assets/live.js`)
+
+- **Vista satelital:** botón "Satélite" en escritorio, botón de globo en celular. Usa [Sentinel-2 cloudless 2024](https://s2maps.eu) de EOX, con resolución de unos 10 m por píxel. Se descarga solo cuando se activa: 132 teselas en escritorio y 42 en celular.
+  - La licencia de EOX permite el uso **no comercial** con atribución, y la atribución se muestra mientras el modo está activo.
+  - Si el sitio pasa a tener fines comerciales (publicidad, cobros), hay que pedir una licencia comercial a EOX.
+- **Clima actual:** se toma de [Open-Meteo](https://open-meteo.com), un servicio gratuito sin clave, y se actualiza cada 15 minutos.
+  - Muestra la temperatura y el viento. Las ráfagas desde 50 km/h se destacan en amarillo.
+  - Al pasar el mouse por encima aparece el detalle con la fuente.
+- Si cambias `assets/live.js`, sube el número `?v=` del `<script>` en `index.html` y `mobile.html`.
