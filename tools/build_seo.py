@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Genera el contenido legible por buscadores (lista de lugares + JSON-LD)
+a partir de RAW_POIS de index.html y lo inserta en index.html y mobile.html.
+
+El mapa se dibuja en <canvas>, así que Google no puede leer los nombres de
+los lugares. Este script los publica como texto (visualmente oculto, pero
+disponible para buscadores y lectores de pantalla) y como datos estructurados
+schema.org.
+
+Uso (desde la raíz del repo), cada vez que cambies RAW_POIS:
+    python3 tools/build_seo.py
+"""
+import html
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://isladelemuy.cl/"
+
+src = (ROOT / "index.html").read_text(encoding="utf-8")
+pois = json.loads(re.search(r"const RAW_POIS = (\[.*?\]);\n", src, re.S).group(1))
+
+# Grupos y categorías tal como los muestra el panel lateral
+groups_js = re.search(r"const CATEGORY_GROUPS = \[(.*?)\n\];", src, re.S).group(1)
+groups = []
+for g in re.finditer(r"title: '([^']+)',\s*items: \[(.*?)\n    \]", groups_js, re.S):
+    cats = re.findall(r"\{ id: '(\w+)', name: '([^']+)'", g.group(2))
+    groups.append((g.group(1), cats))
+
+SCHEMA_TYPE = {
+    "municipalidad": "GovernmentBuilding", "salud_emergencias": "Place",
+    "educacion": "School", "bencineras": "GasStation", "negocios": "Store",
+    "restaurantes": "Restaurant", "bancos_atm": "AutomatedTeller",
+    "cabanas": "LodgingBusiness", "campings": "Campground",
+    "iglesias": "Church", "parques_miradores": "TouristAttraction",
+    "cultura": "TouristAttraction", "ferry_muelles": "Place",
+    "buses_taxis": "BusStop", "talleres": "AutoRepair", "deporte": "SportsActivityLocation",
+}
+
+GENERIC_DESC = "Local registrado en Turismo Municipalidad de Puqueldón."
+e = html.escape
+
+
+def poi_li(p):
+    _id, cat, name, _x, _y, lat, lon, region, sub, desc, phone, addr, _g = p
+    bits = [f"<strong>{e(name)}</strong>"]
+    meta = ", ".join(x for x in (sub, region) if x)
+    if meta:
+        bits.append(f" ({e(meta)})")
+    if desc and desc != GENERIC_DESC:
+        bits.append(f". {e(desc)}")
+    if addr:
+        bits.append(f" Dirección: {e(addr)}.")
+    if phone:
+        bits.append(f" Teléfono: {e(phone)}.")
+    return f"<li>{''.join(bits)}</li>"
+
+
+parts = [
+    '<section id="seo-content" class="seo-text" aria-label="Lugares de Isla de Lemuy">',
+    "<h1>Isla de Lemuy: mapa turístico de Puqueldón, Chiloé</h1>",
+    "<p>Isla de Lemuy es la tercera isla más grande del archipiélago de Chiloé y forma "
+    "la comuna de Puqueldón, en la Región de Los Lagos, Chile. Tiene tres iglesias de "
+    "madera declaradas Patrimonio de la Humanidad por la UNESCO (Ichuac, Aldachildo y "
+    "Detif), miradores, playas, cabañas, campings y gastronomía chilota.</p>",
+    "<h2>Cómo llegar: transbordador Huicha – Chulchuy</h2>",
+    "<p>El transbordador de Transportes Puelche cruza el Canal de Yal entre Huicha "
+    "(Ruta W-853, a 4 km de Chonchi, Isla Grande de Chiloé) y la rampa de Chulchuy en "
+    "Isla de Lemuy. El cruce dura unos 10 minutos, funciona las 24 horas y tiene salidas "
+    "frecuentes durante el día. Este mapa muestra las próximas salidas según la hora de "
+    "Chile y calcula rutas por los caminos de la isla.</p>",
+]
+for title, cats in groups:
+    items = [(cid, cname, [p for p in pois if p[1] == cid]) for cid, cname in cats]
+    items = [x for x in items if x[2]]
+    if not items:
+        continue
+    parts.append(f"<h2>{e(title)}</h2>")
+    for _cid, cname, ps in items:
+        parts.append(f"<h3>{e(cname)}</h3><ul>")
+        parts.extend(poi_li(p) for p in ps)
+        parts.append("</ul>")
+parts.append("</section>")
+seo_html = "\n".join(parts)
+
+
+def place_ld(p):
+    _id, cat, name, _x, _y, lat, lon, region, sub, desc, phone, addr, gmap = p
+    d = {
+        "@type": SCHEMA_TYPE.get(cat, "Place"),
+        "name": name,
+        "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon},
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": addr or region,
+            "addressLocality": "Puqueldón",
+            "addressRegion": "Los Lagos",
+            "addressCountry": "CL",
+        },
+    }
+    if desc and desc != GENERIC_DESC:
+        d["description"] = desc
+    if phone:
+        d["telephone"] = phone
+    if gmap:
+        d["hasMap"] = gmap
+    return d
+
+
+ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebSite",
+            "@id": SITE + "#website",
+            "url": SITE,
+            "name": "Isla de Lemuy · Mapa turístico",
+            "inLanguage": "es-CL",
+        },
+        {
+            "@type": "TouristDestination",
+            "@id": SITE + "#lemuy",
+            "name": "Isla de Lemuy",
+            "description": "Isla del archipiélago de Chiloé, comuna de Puqueldón, con tres "
+                           "iglesias Patrimonio de la Humanidad UNESCO.",
+            "geo": {"@type": "GeoCoordinates", "latitude": -42.62, "longitude": -73.64},
+            "containedInPlace": {"@type": "AdministrativeArea", "name": "Chiloé, Los Lagos, Chile"},
+            "containsPlace": [place_ld(p) for p in pois],
+        },
+    ],
+}
+ld_json = json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+head_block = (
+    "<!-- SEO-HEAD:START (generado por tools/build_seo.py) -->\n"
+    "  <style>.seo-text{position:absolute!important;width:1px;height:1px;padding:0;"
+    "margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:normal;border:0}</style>\n"
+    f'  <script type="application/ld+json">{ld_json}</script>\n'
+    "  <!-- SEO-HEAD:END -->"
+)
+body_block = (
+    "<!-- SEO-BODY:START (generado por tools/build_seo.py) -->\n"
+    f"{seo_html}\n"
+    "<!-- SEO-BODY:END -->"
+)
+
+for name in ("index.html", "mobile.html"):
+    f = ROOT / name
+    s = f.read_text(encoding="utf-8")
+    for tag, block, anchor in (
+        ("SEO-HEAD", head_block, "</head>"),
+        ("SEO-BODY", body_block, None),
+    ):
+        pat = re.compile(rf"<!-- {tag}:START.*?<!-- {tag}:END -->", re.S)
+        if pat.search(s):
+            s = pat.sub(lambda _m: block, s)
+        elif anchor:
+            s = s.replace(anchor, "  " + block + "\n" + anchor, 1)
+        else:
+            s = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + block, s, count=1)
+    f.write_text(s, encoding="utf-8")
+    print(f"{name}: {len(pois)} lugares")

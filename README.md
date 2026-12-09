@@ -27,3 +27,19 @@ El título usa la fuente **Outfit** (licencia SIL Open Font License, ver `assets
 
 ## Despliegue
 Sube la rama `main` a GitHub Pages, Cloudflare Pages, Vercel o Netlify — todo está autocontenido sin paso de compilación.
+
+## SEO (Google)
+
+El mapa se dibuja en `<canvas>`, así que Google no puede leer los nombres de los lugares.
+`tools/build_seo.py` toma `RAW_POIS` de `index.html` y genera, en `index.html` y `mobile.html`:
+
+- una lista de todos los lugares como texto (visualmente oculta, legible por buscadores y lectores de pantalla);
+- datos estructurados schema.org (JSON-LD) con nombre, coordenadas, dirección y teléfono de cada lugar.
+
+**Cada vez que agregues, quites o muevas un lugar**, corre:
+
+```bash
+python3 tools/build_seo.py
+```
+
+`robots.txt` y `sitemap.xml` están en la raíz; envía el sitemap en Google Search Console.
