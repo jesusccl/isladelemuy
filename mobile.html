@@ -2339,12 +2339,23 @@ computeFiltered();
 renderQuickBar();
 renderDrawer();
 resize();
-state.zoom = state.tZoom = fitZoom();
+// Vista inicial: el cruce del transbordador (rampas de Huicha y Chulchuy y el Canal de Yal).
+// El botón "centrar" (resetView) sigue mostrando la isla completa.
+const FERRY_VIEW = { cx: 210, cy: 895, w: 575, h: 450 };
+function fitInitialCamera() {
+  const cw = canvas.width / dpr, ch = canvas.height / dpr;
+  if (cw < 40 || ch < 40) return false;
+  const z = Math.min((cw - 16) / FERRY_VIEW.w, (ch - 110) / FERRY_VIEW.h);
+  state.zoom = state.tZoom = Math.max(getMinZoom(), Math.min(6, z));
+  state.camX = state.tCamX = FERRY_VIEW.cx;
+  state.camY = state.tCamY = FERRY_VIEW.cy;
+  return true;
+}
+let fitted = fitInitialCamera();
 if (window.ResizeObserver) {
-  let fitted = state.zoom > 0.22;
   new ResizeObserver(() => {
     resize();
-    if (!fitted) { state.zoom = state.tZoom = fitZoom(); fitted = true; scheduleDraw(); }
+    if (!fitted) { fitted = fitInitialCamera(); if (fitted) scheduleDraw(); }
   }).observe(document.getElementById('stage'));
 }
 scheduleDraw();
