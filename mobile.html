@@ -675,7 +675,7 @@ const state = {
 
 const canvas = document.getElementById('mapCanvas');
 const ctx = canvas.getContext('2d', { alpha: false });
-let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 let rafPending = false;
 let filteredPois = [];
 const spriteMap = new Map();
@@ -806,7 +806,105 @@ terrainImg.onload = () => {
 };
 terrainImg.src = TERRAIN_URI;
 
-// Pre-rasterize SVG sprites to offscreen <canvas> 64x64 (5x faster on iOS Safari than drawing SVGImage!)
+// ---------------------------------------------------------------------------
+// Capa nítida: con el mapa quieto y ampliado se redibujan el terreno (imagen de
+// 3600 px) y los caminos en vectores a la resolución real de la pantalla, en vez
+// de estirar el caché de 1800 px. Se guarda en un canvas y solo se rehace cuando
+// cambia la cámara; mientras se arrastra o pellizca se reutiliza desplazado/escalado.
+// ---------------------------------------------------------------------------
+const hiTerrainImg = new Image();
+let hiTerrainReady = false;
+hiTerrainImg.decoding = 'async';
+hiTerrainImg.onload = () => { hiTerrainReady = true; sharpKey = ''; scheduleDraw(); };
+setTimeout(() => { hiTerrainImg.src = './assets/terrain-3600.webp?v=1'; }, 1200);
+const sharpCanvas = document.createElement('canvas');
+let sharpKey = '', sharpMeta = null;
+
+function renderSharpLayer(cw, ch) {
+  const W = canvas.width, H = canvas.height;
+  if (sharpCanvas.width !== W || sharpCanvas.height !== H) { sharpCanvas.width = W; sharpCanvas.height = H; }
+  const g = sharpCanvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W, H);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const z = state.zoom, tl = w2s(0, 0);
+  const img = hiTerrainReady ? hiTerrainImg : terrainImg;
+  const k = img.naturalWidth / MAP_W;
+  // Solo la parte visible del terreno
+  const wx0 = Math.max(0, -tl.x / z), wy0 = Math.max(0, -tl.y / z);
+  const wx1 = Math.min(MAP_W, (cw - tl.x) / z), wy1 = Math.min(MAP_H, (ch - tl.y) / z);
+  if (wx1 > wx0 && wy1 > wy0) {
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, wx0 * k, wy0 * k, (wx1 - wx0) * k, (wy1 - wy0) * k,
+      tl.x + wx0 * z, tl.y + wy0 * z, (wx1 - wx0) * z, (wy1 - wy0) * z);
+  }
+  // Vectores (mismos estilos que la versión de computador; el mundo móvil es la mitad de escala)
+  const zd = z / 2;
+  g.translate(tl.x, tl.y);
+  g.scale(z, z);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.fillStyle = 'rgba(176, 184, 178, 0.78)'; g.fill(P_URBAN);
+  g.fillStyle = '#48a1ba'; g.fill(P_LAKES);
+  g.strokeStyle = 'rgba(52, 128, 152, 0.85)'; g.lineWidth = Math.max(1.0, 1.4 / zd) / 2; g.stroke(P_LAKES);
+  g.strokeStyle = '#353e38'; g.lineWidth = Math.max(3.6, 5.2 / Math.sqrt(zd)) / 2; g.stroke(P_PIERS);
+  g.strokeStyle = '#f0efe9'; g.lineWidth = Math.max(2.0, 3.0 / Math.sqrt(zd)) / 2; g.stroke(P_PIERS);
+  if (zd >= 0.45) {
+    g.save();
+    g.globalAlpha = Math.min(1, (zd - 0.45) / 0.65);
+    g.fillStyle = '#d2d7d2'; g.fill(P_BLDGS);
+    g.strokeStyle = '#657068'; g.lineWidth = Math.max(0.45, 0.95 / zd) / 2; g.stroke(P_BLDGS);
+    g.restore();
+  }
+  const inv = 1 / Math.pow(zd, 0.62);
+  const wMain = Math.max(3.6, Math.min(13.5, 4.4 * inv)) / 2;
+  const wSec  = Math.max(2.4, Math.min(8.8, 2.7 * inv)) / 2;
+  const wSrv  = Math.max(1.5, Math.min(5.2, 1.6 * inv)) / 2;
+  const wTrk  = Math.max(1.1, Math.min(3.4, 1.15 * inv)) / 2;
+  if (zd >= 0.55) {
+    g.save();
+    g.globalAlpha = Math.min(0.88, (zd - 0.50) * 1.4);
+    g.strokeStyle = 'rgba(55,66,58,0.55)'; g.lineWidth = wTrk * 1.7; g.stroke(P_ROADS[3]);
+    g.strokeStyle = '#dce0cb'; g.lineWidth = wTrk; g.stroke(P_ROADS[3]);
+    g.restore();
+  }
+  if (zd >= 0.38) {
+    g.strokeStyle = '#323c36'; g.lineWidth = wSrv * 1.65; g.stroke(P_ROADS[2]);
+    g.strokeStyle = '#e4e8dc'; g.lineWidth = wSrv; g.stroke(P_ROADS[2]);
+  }
+  g.strokeStyle = '#323c36'; g.lineWidth = wSec * 1.68; g.stroke(P_ROADS[1]);
+  g.strokeStyle = '#f4f6f0'; g.lineWidth = wSec; g.stroke(P_ROADS[1]);
+  g.strokeStyle = '#262f29'; g.lineWidth = wMain * 1.62; g.stroke(P_ROADS[0]);
+  g.strokeStyle = '#ffffff'; g.lineWidth = wMain; g.stroke(P_ROADS[0]);
+  drawMainlandFog(g, '#2f90af');
+  g.beginPath();
+  g.moveTo(VEC.ferry[0], VEC.ferry[1]); g.lineTo(VEC.ferry[2], VEC.ferry[3]);
+  g.strokeStyle = 'rgba(235, 248, 255, 0.82)';
+  g.lineWidth = Math.max(2.2, 2.8 / Math.sqrt(zd)) / 2;
+  g.setLineDash([Math.max(8, 12 / zd) / 2, Math.max(6, 10 / zd) / 2]);
+  g.stroke();
+  g.setLineDash([]);
+  sharpMeta = { camX: state.camX, camY: state.camY, zoom: z, cw, ch };
+}
+
+// Dibuja la capa nítida: la rehace si el mapa está quieto y cambió la cámara; si no,
+// reutiliza la última desplazada/escalada a la cámara actual (sin parpadeo al arrastrar).
+function drawSharpLayer(cw, ch) {
+  const idle = !state.interacting && !state.animating &&
+    Math.abs(state.vx) <= 0.15 && Math.abs(state.vy) <= 0.15;
+  const key = [state.camX.toFixed(2), state.camY.toFixed(2), state.zoom.toFixed(4), cw, ch, dpr, hiTerrainReady].join('|');
+  if (idle && key !== sharpKey) { renderSharpLayer(cw, ch); sharpKey = key; }
+  const m = sharpMeta;
+  if (!m || m.cw !== cw || m.ch !== ch) return;
+  const s = state.zoom / m.zoom;
+  if (s < 0.5 || s > 2) return; // demasiado distinto: queda solo el caché base
+  const x = (m.camX - m.cw / 2 / m.zoom - state.camX) * state.zoom + cw / 2;
+  const y = (m.camY - m.ch / 2 / m.zoom - state.camY) * state.zoom + ch / 2;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(sharpCanvas, x, y, cw * s, ch * s);
+}
+
+// Pre-rasterize SVG sprites to offscreen <canvas> 128x128 (nítidos en pantallas 2-3x) (5x faster on iOS Safari than drawing SVGImage!)
 function buildSprites() {
   CATEGORIES.forEach(cat => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
@@ -816,8 +914,8 @@ function buildSprites() {
     </svg>`;
     const img = new Image();
     img.onload = () => {
-      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
-      c.getContext('2d').drawImage(img, 0, 0, 64, 64);
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      c.getContext('2d').drawImage(img, 0, 0, 128, 128);
       spriteMap.set(cat.id, c);
       scheduleDraw();
     };
@@ -1670,24 +1768,8 @@ function drawMap() {
   } else if (bakedReady) {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(bakedCanvas, tl.x, tl.y, MAP_W * state.zoom, MAP_H * state.zoom);
-  }
-
-  // Ultra-sharp vector boost ONLY when deeply zoomed AND idle (keeps dragging at locked 60 FPS!)
-  if (!isSat && !state.interacting && state.zoom >= 2.2) {
-    ctx.save();
-    ctx.translate(tl.x, tl.y);
-    ctx.scale(state.zoom, state.zoom);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.fillStyle = '#d2d7d2'; ctx.fill(P_BLDGS);
-    ctx.strokeStyle = '#657068'; ctx.lineWidth = 0.8 / state.zoom; ctx.stroke(P_BLDGS);
-    const w1 = Math.max(1.4, 3.0 / Math.pow(state.zoom, 0.55));
-    const w0 = Math.max(2.0, 4.4 / Math.pow(state.zoom, 0.55));
-    ctx.strokeStyle = '#323c36'; ctx.lineWidth = w1 * 1.65; ctx.stroke(P_ROADS[1]);
-    ctx.strokeStyle = '#f4f6f0'; ctx.lineWidth = w1; ctx.stroke(P_ROADS[1]);
-    ctx.strokeStyle = '#262f29'; ctx.lineWidth = w0 * 1.6; ctx.stroke(P_ROADS[0]);
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w0; ctx.stroke(P_ROADS[0]);
-    drawMainlandFog(ctx, '#2f90af');
-    ctx.restore();
+    // Con ampliación, el caché de 1800 px se estiraría: encima va la capa nítida.
+    if (state.zoom * dpr > 1.05) drawSharpLayer(cw, ch);
   }
 
   // Fast GPU night tint (never uses slow ctx.filter on mobile!)
@@ -2392,7 +2474,7 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   const r = canvas.parentElement.getBoundingClientRect();
   canvas.width = Math.max(1, Math.floor(r.width * dpr));
   canvas.height = Math.max(1, Math.floor(r.height * dpr));
