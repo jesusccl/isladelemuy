@@ -924,9 +924,9 @@ const FERRY_ROUTE = {
   chulchuy: { x: 501.2, y: 1684.5, lat: -42.638232, lon: -73.721522 }
 };
 const PUELCHE_BOATS = [
-  { id: 'puelche_1', name: 'Barcaza Don Esteban', fleet: 'Transportes Puelche', phase: 0.00,  mat: 'PMO-6817', capacity: 'Transbordador doble rampa · Vehículos y pasajeros' },
-  { id: 'puelche_2', name: 'Barcaza Don Beto',    fleet: 'Transportes Puelche', phase: 0.333, mat: 'VALP-3410', capacity: 'Transbordador doble rampa · Vehículos y pasajeros' },
-  { id: 'puelche_3', name: 'Barcaza Federico',    fleet: 'Transportes Puelche', phase: 0.667, mat: 'PMO-7189', capacity: 'Transbordador doble rampa · Vehículos y pasajeros' }
+  { id: 'puelche_1', name: 'Barcaza Trauco',            fleet: 'Transportes Puelche', phase: 0.00,  mat: 'VALP-2177', capacity: 'Transbordador doble rampa · 100 pasajeros · 68 ML' },
+  { id: 'puelche_2', name: 'Barcaza Canal Lemuy II',    fleet: 'Transportes Puelche', phase: 0.333, mat: 'Canal Yal', capacity: 'Transbordador vehículos y pasajeros · 50 ton (~13 autos)' },
+  { id: 'puelche_3', name: 'Barcaza Alonso de Ercilla', fleet: 'Transportes Puelche', phase: 0.667, mat: 'Canal Yal', capacity: 'Transbordador doble rampa · Vehículos y pasajeros · 150 ML' }
 ];
 const FERRY_CYCLE_MS = 96000; // Navegación pausada de respaldo cuando no hay señal AIS
 
@@ -1098,7 +1098,7 @@ const YAL_NAVE_SCHEDULES = (() => {
     for (let t = toM(h1, m1); t <= toM(h2, m2); t += 30) arr.push({ dep: t, dir });
   };
 
-  // Nave 1 (Barcaza Don Esteban · Turno 24 horas)
+  // Nave 1 (Barcaza Trauco · Turno 24 horas)
   const n1 = [
     { dep: toM(0, 0),  dir: -1 }, { dep: toM(0, 15), dir:  1 },
     { dep: toM(0, 30), dir: -1 }, { dep: toM(0, 45), dir:  1 },
@@ -1112,7 +1112,7 @@ const YAL_NAVE_SCHEDULES = (() => {
   addEvery30(n1, 7, 15, 23, 45, 1);
   n1.sort((a, b) => a.dep - b.dep);
 
-  // Nave 2 (Barcaza Don Beto · 06:30 a 22:30)
+  // Nave 2 (Barcaza Canal Lemuy II · 06:30 a 22:30)
   const n2 = [
     { dep: toM(6, 30), dir: -1 }, { dep: toM(7, 0), dir: 1 }
   ];
@@ -1120,7 +1120,7 @@ const YAL_NAVE_SCHEDULES = (() => {
   addEvery30(n2, 7, 30, 22, 30, 1);
   n2.sort((a, b) => a.dep - b.dep);
 
-  // Nave 3 (Barcaza Federico · 07:20 a 23:35, pausa 21:15–22:20)
+  // Nave 3 (Barcaza Alonso de Ercilla · 07:20 a 23:35, pausa 21:15–22:20)
   const n3 = [];
   addEvery30(n3, 7, 20, 20, 50, -1);
   addEvery30(n3, 7, 35, 21, 5, 1);
