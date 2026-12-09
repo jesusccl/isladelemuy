@@ -289,6 +289,18 @@
     .yal-nave-row:hover { background: rgba(217,119,87,0.1); border-color: rgba(217,119,87,0.35); }
 
     #photoLightbox img { max-width: min(92vw, 960px); max-height: 80vh; border-radius: 12px; border: 1px solid rgba(245,240,232,0.14); box-shadow: 0 24px 60px rgba(0,0,0,0.65); object-fit: contain; background: #141311; }
+    /* Clima en vivo y vista satelital */
+    .wx-pill { display: flex; align-items: center; gap: 6px; padding: 8px 11px; color: #ece9e1; cursor: default; white-space: nowrap; }
+    .wx-pill[hidden] { display: none !important; }
+    .wx-pill .wx-temp { font-weight: 700; }
+    .wx-pill .wx-wind { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #b9d7e2; }
+    .wx-pill.wx-windy .wx-wind { color: #fbbf24; font-weight: 700; }
+    @media (max-width: 1535px) { #regionBannerPill { display: none !important; } }
+    @media (max-width: 1599px) { .wx-pill .wx-wind { display: none; } .wx-pill.wx-windy .wx-wind { display: inline; } }
+    .sat-attrib { position: absolute; right: 64px; bottom: 10px; z-index: 20; max-width: min(520px, 60vw); padding: 4px 8px; border-radius: 8px;
+      background: rgba(15, 18, 20, 0.62); color: rgba(255,255,255,0.86); font-size: 10px; line-height: 1.35; pointer-events: auto; }
+    .sat-attrib[hidden] { display: none; }
+    .sat-attrib a { color: #fff; text-decoration: underline; }
   </style>
   <link rel="stylesheet" href="./assets/tailwind.css?v=3" />
   <!-- SEO-HEAD:START (generado por tools/build_seo.py) -->
@@ -539,6 +551,7 @@
 
     <!-- ESCENARIO DEL MAPA -->
     <main id="mapStage">
+      <div id="satAttrib" class="sat-attrib" hidden>Imagen satelital: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2024</a> por EOX IT Services GmbH (contiene datos Copernicus Sentinel modificados)</div>
       <canvas id="mapCanvas" class="cursor-grab"></canvas>
       <div id="hoverTooltip" class="hidden"></div>
 
@@ -551,7 +564,7 @@
             <span id="visibleCountPill" class="px-1.5 py-0.5 rounded-md cc-mono text-[11px] tabular-nums" style="background:rgba(217,119,87,0.16);color:#f3b8a2;">0</span>
           </button>
 
-          <div class="glass-pill hidden xl:flex items-center gap-2 px-3 py-2 rounded-xl shadow-lg text-xs max-w-[230px]">
+          <div id="regionBannerPill" class="glass-pill hidden xl:flex items-center gap-2 px-3 py-2 rounded-xl shadow-lg text-xs max-w-[230px]">
             <span id="regionDot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background: #10b981;"></span>
             <span id="regionBannerText" class="font-semibold truncate">Isla de Lemuy</span>
             <span id="countyBannerText" class="text-[var(--muted-foreground)] hidden 2xl:inline truncate">· Comuna de Puqueldón</span>
@@ -563,6 +576,8 @@
             <span id="yalHudSummary" class="cc-mono text-[11px] text-[#f3b8a2] tabular-nums hidden md:inline">Cargando...</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="opacity-65"><path d="M6 9l6 6 6-6"/></svg>
           </button>
+
+          <div id="wxPill" class="glass-pill wx-pill rounded-xl shadow-lg text-xs" role="status" hidden></div>
         </div>
 
         <div class="flex items-center gap-1.5 pointer-events-auto">
@@ -570,6 +585,7 @@
             <button onclick="setMapMode('official')" id="modeBtn-official" class="px-2.5 py-1.5 rounded-lg transition">Oficial</button>
             <button onclick="setMapMode('vivid')" id="modeBtn-vivid" class="px-2.5 py-1.5 rounded-lg transition">Vívido</button>
             <button onclick="setMapMode('night')" id="modeBtn-night" class="px-2.5 py-1.5 rounded-lg transition">Nocturno</button>
+            <button onclick="setMapMode('satellite')" id="modeBtn-satellite" class="px-2.5 py-1.5 rounded-lg transition" title="Imagen satelital Sentinel-2 (10 m por píxel)">Satélite</button>
           </div>
 
           <button onclick="toggleAddPinMode()" id="topAddPinBtn" class="glass-pill flex items-center gap-1.5 px-2.5 py-2 rounded-xl shadow-lg text-xs font-semibold hover:opacity-90 transition" title="Añadir marcador personalizado">
@@ -788,6 +804,7 @@
     </div>
   </div>
 
+<script src="./assets/live.js?v=2"></script>
 <script>
 // ============================================================================
 // 1. MAPA 4K VECTORIAL DE ISLA DE LEMUY (3600 x 3288 + VECTORES INFINITOS)
@@ -1934,6 +1951,33 @@ function findPuelcheBoatAt(sx, sy, w2sFn, nowMs) {
 }
 
 let canalVisible = true;
+// Sobre la imagen satelital: solo caminos (delgados, semitransparentes) y la línea del transbordador.
+function drawSatelliteOverlay(c, tl) {
+  c.save();
+  c.translate(tl.x, tl.y);
+  c.scale(state.zoom, state.zoom);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const inv = 1 / Math.pow(state.zoom, 0.62);
+  const roads = [[0, 3.2, 0.85], [1, 2.2, 0.75], [2, 1.3, 0.55]];
+  roads.forEach(([i, w, a]) => {
+    if (i === 2 && state.zoom < 0.6) return;
+    c.strokeStyle = `rgba(0,0,0,${a * 0.45})`;
+    c.lineWidth = Math.max(1.6, w * inv) * 1.9;
+    c.stroke(PATH_ROADS[i]);
+    c.strokeStyle = `rgba(255,248,230,${a})`;
+    c.lineWidth = Math.max(0.9, w * inv);
+    c.stroke(PATH_ROADS[i]);
+  });
+  c.beginPath();
+  c.moveTo(VEC.ferry[0], VEC.ferry[1]);
+  c.lineTo(VEC.ferry[2], VEC.ferry[3]);
+  c.strokeStyle = 'rgba(235, 248, 255, 0.85)';
+  c.lineWidth = Math.max(2.2, 2.8 / Math.sqrt(state.zoom));
+  c.setLineDash([Math.max(8, 12 / state.zoom), Math.max(6, 10 / state.zoom)]);
+  c.stroke();
+  c.restore();
+}
+
 function drawMap() {
   const cw = canvas.width / dpr;
   const ch = canvas.height / dpr;
@@ -1941,18 +1985,24 @@ function drawMap() {
 
   const isNight = state.mapMode === 'night';
   const isVivid = state.mapMode === 'vivid';
+  const isSat = state.mapMode === 'satellite' && !!satLayer;
 
   ctx.save();
   ctx.scale(dpr, dpr);
 
   // Fondo oceánico seamless exacto al GTA VI (#2f90af)
-  ctx.fillStyle = isNight ? '#1a5063' : isVivid ? '#258cb0' : '#2f90af';
+  ctx.fillStyle = isSat ? LemuySat.sea : isNight ? '#1a5063' : isVivid ? '#258cb0' : '#2f90af';
   ctx.fillRect(0, 0, cw, ch);
 
   // 1. Mapa base ultrarrápido (en móvil o durante arrastre usa el caché GPU pre-horneado a 60 FPS!)
   const tl = worldToScreen(0, 0);
-  const useFastBaked = bakedReady && (isMobileDevice ? (state.dragging || state.zoom < 1.35) : state.dragging);
-  if (useFastBaked) {
+  const useFastBaked = !isSat && bakedReady && (isMobileDevice ? (state.dragging || state.zoom < 1.35) : state.dragging);
+  if (isSat) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(satLayer.canvas, tl.x, tl.y, MAP_W * state.zoom, MAP_H * state.zoom);
+    drawSatelliteOverlay(ctx, tl);
+  } else if (useFastBaked) {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(bakedCanvas, tl.x, tl.y, MAP_W * state.zoom, MAP_H * state.zoom);
     if (isNight) { ctx.fillStyle = 'rgba(7, 22, 36, 0.36)'; ctx.fillRect(0, 0, cw, ch); }
@@ -1970,7 +2020,7 @@ function drawMap() {
   }
 
   // 2. CAPA VECTORIAL NÍTIDA EN ESPACIO MUNDO (solo cuando no estamos usando el caché rápido)
-  if (!useFastBaked) {
+  if (!useFastBaked && !isSat) {
   ctx.save();
   ctx.translate(tl.x, tl.y);
   ctx.scale(state.zoom, state.zoom);
@@ -2793,9 +2843,19 @@ function updateRegionBanner(r) {
   document.getElementById('countyBannerText').textContent = `· ${r.county}`;
 }
 
+// Vista satelital (Sentinel-2 cloudless, ver assets/live.js). Se descarga solo al activarla.
+let satLayer = null;
+function ensureSatellite() {
+  if (satLayer || !window.LemuySat) return;
+  satLayer = LemuySat.build(TILE_META, 14, MAP_W, MAP_H, () => scheduleDraw());
+}
+
 function setMapMode(mode) {
   state.mapMode = mode;
-  ['official', 'vivid', 'night'].forEach(m => {
+  if (mode === 'satellite') ensureSatellite();
+  const att = document.getElementById('satAttrib');
+  if (att) att.hidden = mode !== 'satellite';
+  ['official', 'vivid', 'night', 'satellite'].forEach(m => {
     const btn = document.getElementById(`modeBtn-${m}`);
     if (!btn) return;
     btn.className = m === mode
@@ -3220,6 +3280,7 @@ function init() {
   document.getElementById('customPinCategory').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   buildCategorySprites();
   setMapMode('official');
+  if (window.LemuyWeather) LemuyWeather.start(document.getElementById('wxPill'));
   resizeCanvas();
   let fitted = fitInitialCamera();
 
