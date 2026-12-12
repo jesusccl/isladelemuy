@@ -295,7 +295,36 @@
     #wxMobPill .wx-temp { font-weight: 700; }
     #wxMobPill .wx-wind { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #b9d7e2; }
     #wxMobPill.wx-windy .wx-wind { color: #fbbf24; font-weight: 700; }
-    #satBtn.on { background: #d97757 !important; color: #fff; }
+
+    /* ---- Navegación inferior, accesos rápidos y hojas (fase 2) ---- */
+    :root { --nav-h: 60px; --nav-b: env(safe-area-inset-bottom); }
+    #bottomNav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 26; display: grid; grid-template-columns: repeat(5, 1fr);
+      height: calc(var(--nav-h) + var(--nav-b)); padding-bottom: var(--nav-b); background: rgba(25,24,22,0.97); border-top: 1px solid rgba(245,240,232,0.1); }
+    #bottomNav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; color: #a39e94; font: 600 11px/1 system-ui, sans-serif; cursor: pointer; min-height: 48px; }
+    #bottomNav button[aria-current] { color: #f4bda8; }
+    #bottomNav button[aria-current] svg { filter: drop-shadow(0 0 6px rgba(244,189,168,.35)); }
+    #bottomNav button:focus-visible { outline: 2px solid #f4bda8; outline-offset: -4px; border-radius: 10px; }
+    .quick-bar { bottom: calc(var(--nav-h) + var(--nav-b) + 6px) !important; }
+    .fab-stack { bottom: calc(var(--nav-h) + var(--nav-b) + 58px) !important; }
+    #satAttrib { bottom: calc(var(--nav-h) + var(--nav-b) + 58px) !important; }
+    #sheet, #yalMobModal { bottom: calc(var(--nav-h) + var(--nav-b) + 6px) !important; max-height: calc(100dvh - var(--nav-h) - var(--nav-b) - 70px) !important; }
+    .quick-bar, #drawerQuick, #sheet, #layersMenu { --lm-bg: rgba(25,24,22,.96); --lm-bg-2: rgba(255,255,255,.06); --lm-ink: #ece9e1; --lm-ink-2: #d4cfc5; --lm-ink-3: #a39e94;
+      --lm-line: rgba(245,240,232,.14); --lm-hover: rgba(255,255,255,.08); --lm-accent: #f4bda8; --lm-accent-ink: #1b1a18; --lm-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .quick-bar .lm-chip { height: 38px; box-shadow: 0 4px 12px rgba(0,0,0,.3); flex-shrink: 0; }
+    .drawer-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+    #drawerQuick { --lm-bg: #fffdf8; --lm-ink: #1f2a24; --lm-line: #e6dfd1; --lm-hover: #f1ebdf; }
+    .lm-panel { bottom: calc(var(--nav-h) + var(--nav-b)) !important; height: calc(84dvh - var(--nav-h)) !important; max-height: calc(100dvh - var(--nav-h) - var(--nav-b) - 60px) !important; padding-bottom: 0 !important; }
+    .lm-panel.is-min { height: auto !important; }
+    .lm-toasts { bottom: calc(var(--nav-h) + var(--nav-b) + 58px) !important; }
+    .sheet-grab { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); width: 64px; height: 20px; border: 0; background: none; cursor: pointer; z-index: 2; display: flex; align-items: center; justify-content: center; }
+    .sheet-grab span { width: 40px; height: 4px; border-radius: 99px; background: rgba(245,240,232,.35); }
+    #sheet.min .sheet-photo-wrap, #sheet.min .sheet-photo-ph, #sheet.min .sheet-desc, #sheet.min .sheet-meta, #sheet.min #sheetExtra, #sheet.min .sheet-actions { display: none !important; }
+    #sheet.min .sheet-body { padding-top: 18px; }
+    .sheet-photo-ph { height: 92px; }
+    .sheet-photo-ph .lm-ph { min-height: 92px; }
+    #sheetExtra .lm-acts { margin-top: 0; }
+    #layersMenu { right: 0; min-width: 240px; }
+
     #satAttrib {
       position: absolute; left: 8px; right: 62px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px);
       z-index: 18; padding: 4px 7px; border-radius: 8px; background: rgba(15,18,20,0.62);
@@ -446,17 +475,27 @@
 
     <!-- Barra superior compacta -->
     <div class="top-bar">
-      <button class="pill pill-icon" onclick="openDrawer(true)" aria-label="Menú">
+      <button class="pill pill-icon" onclick="openDrawer(true)" aria-label="Explorar: sectores y filtros">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
       <div class="search-wrap">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input id="searchInput" type="search" placeholder="Buscar en Isla Lemuy..." autocomplete="off" />
+        <input id="searchInput" type="search" placeholder="Buscar: comer, cabañas, barcaza…" autocomplete="off" aria-label="Buscar lugares en Isla Lemuy" />
         <button id="clearSearchBtn" class="clear-btn" onclick="clearSearch()" aria-label="Limpiar">×</button>
       </div>
-      <button id="nightBtn" class="pill pill-icon" onclick="toggleNight()" aria-label="Modo nocturno" title="Modo día / noche">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
+      <div class="lm-menu-wrap" style="pointer-events:auto;">
+        <button id="layersBtn" class="pill pill-icon" aria-haspopup="true" aria-expanded="false" aria-controls="layersMenu" aria-label="Capas del mapa" title="Capas del mapa">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        </button>
+        <div id="layersMenu" class="lm-menu" role="menu" aria-label="Capas del mapa" hidden>
+          <button type="button" role="menuitemradio" class="lm-menu-item" data-layer="day"><span class="lm-swatch" style="background:linear-gradient(135deg,#9cc6a0,#5aa0b4)"></span><span>Mapa<small>Relieve y caminos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <button type="button" role="menuitemradio" class="lm-menu-item" data-layer="night"><span class="lm-swatch" style="background:linear-gradient(135deg,#25303a,#0d151c)"></span><span>Nocturno<small>Fondo oscuro</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <button type="button" role="menuitemradio" class="lm-menu-item" data-layer="sat"><span class="lm-swatch" style="background:linear-gradient(135deg,#4f6b3f,#1e2e2a)"></span><span>Satélite<small>Sentinel-2, 10 m por píxel</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <div class="lm-menu-sep"></div>
+          <button type="button" role="menuitem" class="lm-menu-item" data-tool="random"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>Sorpréndeme<small>Un lugar turístico al azar</small></span></button>
+          <button type="button" role="menuitem" class="lm-menu-item" data-tool="fix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Sugerir un lugar o corrección</span></button>
+        </div>
+      </div>
     </div>
 
     <!-- Resultados de búsqueda -->
@@ -484,20 +523,28 @@
     <div id="fabStack" class="fab-stack">
       <button class="pill fab" onclick="zoomBy(1.5)" aria-label="Acercar">+</button>
       <button class="pill fab" onclick="zoomBy(0.66)" aria-label="Alejar">−</button>
-      <button id="satBtn" class="pill fab" onclick="toggleSatellite()" aria-label="Vista satelital" title="Vista satelital">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      </button>
       <button class="pill fab" onclick="resetView()" aria-label="Centrar isla">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
       </button>
     </div>
 
     <!-- Filtros rápidos con el pulgar -->
-    <div id="quickBar" class="quick-bar"></div>
+    <div id="quickBar" class="quick-bar" role="toolbar" aria-label="Accesos rápidos"></div>
+
+    <!-- Navegación inferior -->
+    <nav id="bottomNav" aria-label="Navegación principal">
+      <button type="button" data-nav="mapa" aria-current="page"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mapa</span></button>
+      <button type="button" data-nav="explorar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explorar</span></button>
+      <button type="button" data-nav="barcazas"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/><path d="M4 17l-1-5h18l-1 5"/><path d="M7 12V7h10v5M12 7V4"/></svg><span>Barcazas</span></button>
+      <button type="button" data-nav="rutas"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg><span>Rutas</span></button>
+      <button type="button" data-nav="pasaporte"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/></svg><span>Pasaporte</span></button>
+    </nav>
 
     <!-- Ficha inferior (Bottom Sheet) -->
-    <div id="sheet">
+    <div id="sheet" role="dialog" aria-labelledby="sheetTitle">
       <div id="sheetBar" class="sheet-bar"></div>
+      <button type="button" id="sheetGrab" class="sheet-grab" aria-label="Minimizar ficha" aria-expanded="true"><span></span></button>
+      <div id="sheetPhotoPh" class="sheet-photo-ph" hidden></div>
       <div class="sheet-photo-wrap hidden" id="sheetPhotoWrap" onclick="openMobLightbox()">
         <img id="sheetPhotoImg" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" />
         <div class="sheet-photo-scrim"></div>
@@ -518,10 +565,11 @@
         </div>
         <p id="sheetDesc" class="sheet-desc"></p>
         <div id="sheetMeta" class="sheet-meta"></div>
+        <div id="sheetExtra"></div>
         <div class="sheet-actions">
           <button id="sheetVisBtn" class="btn btn-secondary" onclick="toggleVisited()"></button>
-          <button class="btn btn-primary" onclick="routeSelected()">Ruta GPS</button>
-          <a id="sheetGmap" class="btn btn-gmap" href="#" target="_blank" rel="noopener noreferrer">Cómo llegar en Google Maps</a>
+          <button class="btn btn-primary" onclick="routeSelected()">Calcular ruta</button>
+          <a id="sheetGmap" class="btn btn-gmap" href="#" target="_blank" rel="noopener noreferrer">Cómo llegar (Google Maps)</a>
         </div>
       </div>
     </div>
@@ -606,6 +654,10 @@
       </div>
       <div class="drawer-body">
         <section>
+          <div class="sec-head"><span class="sec-title">¿Qué buscas?</span></div>
+          <div id="drawerQuick" class="drawer-quick"></div>
+        </section>
+        <section>
           <div class="sec-head">
             <span class="sec-title">Sectores de la isla</span>
           </div>
@@ -613,10 +665,11 @@
         </section>
         <section>
           <div class="sec-head">
-            <span class="sec-title">Qué mostrar en el mapa</span>
+            <span class="sec-title">Filtros avanzados</span>
             <span style="display:flex;gap:14px;">
               <button class="sec-link" onclick="setAllCats(true)">Todo</button>
               <button class="sec-link" onclick="setAllCats(false)">Nada</button>
+              <button class="sec-link" onclick="resetAllFilters(); openDrawer(false);">Restablecer</button>
             </span>
           </div>
           <div id="catList" class="cat-card"></div>
@@ -633,9 +686,14 @@
 <script src="./assets/data/photos.js?v=4"></script>
 <script src="./assets/data/ferry.js?v=4"></script>
 <script src="./assets/data/search-synonyms.js?v=4"></script>
+<script src="./assets/data/routes.js?v=4"></script>
+<script src="./assets/data/badges.js?v=4"></script>
+<script src="./assets/data/site.js?v=4"></script>
 <script src="./assets/js/core.js?v=4"></script>
 <script src="./assets/js/search.js?v=4"></script>
 <script src="./assets/js/search-ui.js?v=4"></script>
+<script src="./assets/js/explore.js?v=4"></script>
+<script src="./assets/js/cards.js?v=4"></script>
 <script>
 const MAP_W = 1800, MAP_H = 1644;
 const ISLAND_CX = 832.0, ISLAND_CY = 845.0;
@@ -1693,6 +1751,7 @@ function findPuelcheBoatAt(sx, sy, w2sFn, nowMs) {
 
 let canalVisible = true;
 function drawMap() {
+  rememberViewSoon();
   const cw = canvas.width / dpr, ch = canvas.height / dpr;
   if (cw <= 0 || ch <= 0) return;
 
@@ -1787,6 +1846,8 @@ function drawMap() {
       if (route) drawRoadRoute(ctx, route, w2s, 0);
     }
   }
+  // Ruta turística o recorrido propio (paradas numeradas por caminos reales)
+  if (LEMUY.tourLayer.active) LEMUY.tourLayer.draw(ctx, w2s, state.zoom);
 
   // 3 Barcazas Transportes Puelche en movimiento (rojas con blanco)
   canalVisible = drawPuelcheFerries(ctx, w2s, cw, ch, state.zoom, state.night, performance.now());
@@ -1803,7 +1864,9 @@ function drawMap() {
     const spr = spriteMap.get(p.cat);
     const vis = state.visited.has(p.id);
     if (vis) ctx.globalAlpha = 0.55;
-    if (spr) ctx.drawImage(spr, sp.x - half, sp.y - half, sz, sz);
+    // Servicios, transporte y emergencias más pequeños que los lugares turísticos
+    const k = LEMUY.isTourism(p) ? 1 : 0.8;
+    if (spr) ctx.drawImage(spr, sp.x - half * k, sp.y - half * k, sz * k, sz * k);
     if (vis) ctx.globalAlpha = 1;
   }
   // Nombres de pueblos/localidades encima de los íconos y algo elevados, para que no se tapen
@@ -1953,7 +2016,10 @@ function setSheetPhoto(photo, title) {
   const img = document.getElementById('sheetPhotoImg');
   const cap = document.getElementById('sheetPhotoCap');
   if (!wrap || !img) return;
-  if (!photo || !photo.url) { wrap.classList.add('hidden'); currentMobPhoto = null; return; }
+  const ph = document.getElementById('sheetPhotoPh');
+  const showPh = () => { const p = POIS.find(x => x.id === state.selectedId); if (ph && p) { ph.innerHTML = LEMUY.cards.placeholderHtml(p); ph.hidden = false; } };
+  if (!photo || !photo.url) { wrap.classList.add('hidden'); currentMobPhoto = null; showPh(); return; }
+  if (ph) ph.hidden = true;
   currentMobPhoto = { url: photo.url, cap: photo.cap || '', ref: !!photo.ref, title: title || '' };
   cap.textContent = buildPhotoCaption(photo);
   wrap.classList.remove('hidden');
@@ -1961,7 +2027,7 @@ function setSheetPhoto(photo, title) {
   img.style.opacity = '0';
   img.alt = title || 'Isla de Lemuy';
   img.onload = () => { wrap.classList.remove('loading'); img.style.opacity = '1'; };
-  img.onerror = () => { wrap.classList.remove('loading'); wrap.classList.add('hidden'); };
+  img.onerror = () => { wrap.classList.remove('loading'); wrap.classList.add('hidden'); showPh(); };
   if (img.src === photo.url && img.complete && img.naturalWidth > 0) {
     wrap.classList.remove('loading');
     img.style.opacity = '1';
@@ -2120,7 +2186,7 @@ setTimeout(updateYalMobUI, 120);
 setInterval(updateYalMobUI, 5000);
 
 function openSheet(p) {
-  document.getElementById('sheetGmap').textContent = 'Cómo llegar en Google Maps';
+  document.getElementById('sheetGmap').textContent = 'Cómo llegar (Google Maps)';
   document.getElementById('sheetVisBtn').onclick = toggleVisited;
   const cat = CAT_MAP[p.cat] || CATEGORIES[0];
   document.getElementById('sheetBar').style.background = cat.color;
@@ -2134,9 +2200,13 @@ function openSheet(p) {
   document.getElementById('sheetDesc').textContent = p.desc || `Ubicación verificada en ${p.region}, Isla de Lemuy.`;
   const meta = document.getElementById('sheetMeta');
   if (p.address || p.phone) {
-    meta.innerHTML = (p.address ? `<div>Dirección: ${esc(p.address)}</div>` : '') + (p.phone ? `<div>Teléfono: ${esc(p.phone)}</div>` : '');
-    meta.classList.add('show');
+    meta.innerHTML = p.address ? `<div>Dirección: ${esc(p.address)}</div>` : '';
+    meta.classList.toggle('show', !!p.address);
   } else meta.classList.remove('show');
+  const extra = document.getElementById('sheetExtra');
+  extra.innerHTML = LEMUY.cards.extraHtml(p);
+  LEMUY.cards.bind(extra, p, id => selectPoi(id, true));
+  setSheetMin(false);
   document.getElementById('sheetGmap').href = p.gmap || `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
   const vis = state.visited.has(p.id);
   const vb = document.getElementById('sheetVisBtn');
@@ -2155,9 +2225,11 @@ function closeSheet() {
 
 function toggleVisited() {
   if (!state.selectedId) return;
-  if (state.visited.has(state.selectedId)) state.visited.delete(state.selectedId);
-  else state.visited.add(state.selectedId);
+  const id = state.selectedId;
+  if (state.visited.has(id)) state.visited.delete(id);
+  else state.visited.add(id);
   safeSave('isladelemuy_visited_v1', [...state.visited]);
+  LEMUY.explore.onVisitedChange(id, state.visited.has(id));
   const p = POIS.find(x => x.id === state.selectedId);
   if (p) openSheet(p);
   scheduleDraw();
@@ -2192,7 +2264,7 @@ function toggleSatellite() {
   if (state.sat && !satLayer && window.LemuySat) {
     satLayer = LemuySat.build(TILE_META, 13, MAP_W, MAP_H, () => scheduleDraw());
   }
-  document.getElementById('satBtn').classList.toggle('on', state.sat);
+  updateLayersMenu();
   document.getElementById('satAttrib').hidden = !state.sat;
   scheduleDraw();
 }
@@ -2221,22 +2293,22 @@ function drawSatelliteOverlay(c, tl) {
 
 function toggleNight() {
   state.night = !state.night;
-  document.getElementById('nightBtn').style.background = state.night ? '#d97757' : 'rgba(25,24,22,0.94)';
+  updateLayersMenu();
   scheduleDraw();
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
+// Accesos rápidos (Dónde comer, Dónde dormir, …) + "Todo" para quitar filtros
+function filtersActive() {
+  if (state.quickFilter !== 'all' || state.activeRegion !== 'all') return true;
+  return !CORE_IDS.every(id => state.activeCats.has(id));
+}
 function renderQuickBar() {
-  const chips = [{ id: 'all', label: 'Todos', color: '#d97757' }].concat(
-    CATEGORIES.filter(c => POIS.some(p => p.cat === c.id) && c.core).map(c => ({ id: c.id, label: c.short, color: c.color }))
-  );
-  document.getElementById('quickBar').innerHTML = chips.map(ch => `
-    <button class="qchip ${state.quickFilter === ch.id ? 'active' : ''}" onclick="setQuick('${ch.id}')">
-      <span class="qchip-dot" style="background:${state.quickFilter === ch.id ? '#fff' : ch.color};"></span>
-      <span>${ch.label}</span>
-    </button>
-  `).join('');
+  const bar = document.getElementById('quickBar');
+  const reset = filtersActive() ? `<button type="button" class="lm-chip qreset" onclick="resetAllFilters()"><span class="lm-chip-ico" style="--c:#d97757">${LEMUY.explore.svg('close', 14, 2.6)}</span><span>Quitar filtros</span></button>` : '';
+  bar.innerHTML = reset + LEMUY.explore.quickChipsHtml();
+  LEMUY.explore.bindQuick(bar);
 }
 
 function setQuick(id) {
@@ -2247,6 +2319,7 @@ function setQuick(id) {
 }
 
 function openDrawer(show) {
+  if (!show && document.querySelector('#bottomNav [data-nav="explorar"][aria-current]')) setNav('mapa');
   document.getElementById('drawer').classList.toggle('open', show);
   document.getElementById('drawerBackdrop').classList.toggle('open', show);
 }
@@ -2288,6 +2361,91 @@ function setAllCats(on) {
   state.activeCats = on ? new Set(CATEGORIES.map(c => c.id)) : new Set();
   computeFiltered(); renderQuickBar(); renderDrawer(); scheduleDraw();
 }
+
+// Capas del mapa (Mapa / Nocturno / Satélite) y herramientas
+function setLayer(l) {
+  if (l === 'sat') { if (!state.sat) toggleSatellite(); }
+  else {
+    if (state.sat) toggleSatellite();
+    if ((l === 'night') !== state.night) toggleNight();
+  }
+  updateLayersMenu();
+}
+function updateLayersMenu() {
+  const cur = state.sat ? 'sat' : state.night ? 'night' : 'day';
+  document.querySelectorAll('#layersMenu [data-layer]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.layer === cur)));
+}
+function closeLayersMenu() { const m = document.getElementById('layersMenu'); m.hidden = true; document.getElementById('layersBtn').setAttribute('aria-expanded', 'false'); }
+(function setupLayersMenu() {
+  const btn = document.getElementById('layersBtn'), menu = document.getElementById('layersMenu');
+  btn.addEventListener('click', e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
+  menu.addEventListener('click', e => {
+    const it = e.target.closest('.lm-menu-item'); if (!it) return;
+    if (it.dataset.layer) setLayer(it.dataset.layer);
+    else if (it.dataset.tool === 'random') {
+      const pool = POIS.filter(p => LEMUY.isPassportPlace(p) && !state.visited.has(p.id));
+      const list = pool.length ? pool : POIS.filter(LEMUY.isPassportPlace);
+      selectPoi(list[Math.floor(Math.random() * list.length)].id, true);
+    } else if (it.dataset.tool === 'fix') LEMUY.explore.open('corregir');
+    closeLayersMenu();
+  });
+  menu.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLayersMenu(); btn.focus(); } });
+  document.addEventListener('click', e => { if (!e.target.closest('.lm-menu-wrap')) closeLayersMenu(); });
+  updateLayersMenu();
+})();
+
+// Ficha inferior: minimizar / expandir (toque o deslizar el asa)
+function setSheetMin(on) {
+  const sh = document.getElementById('sheet'), g = document.getElementById('sheetGrab');
+  sh.classList.toggle('min', on);
+  g.setAttribute('aria-expanded', String(!on));
+  g.setAttribute('aria-label', on ? 'Expandir ficha' : 'Minimizar ficha');
+}
+(function setupSheetGrab() {
+  const g = document.getElementById('sheetGrab'), sh = document.getElementById('sheet');
+  g.addEventListener('click', () => setSheetMin(!sh.classList.contains('min')));
+  let y0 = null;
+  sh.addEventListener('touchstart', e => { if (sh.scrollTop <= 0) y0 = e.touches[0].clientY; else y0 = null; }, { passive: true });
+  sh.addEventListener('touchend', e => {
+    if (y0 === null) return;
+    const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    if (dy > 60) { sh.classList.contains('min') ? closeSheet() : setSheetMin(true); }
+    else if (dy < -50) setSheetMin(false);
+  }, { passive: true });
+})();
+
+// Navegación inferior
+function setNav(id) {
+  document.querySelectorAll('#bottomNav [data-nav]').forEach(b => { if (b.dataset.nav === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+document.querySelectorAll('#bottomNav [data-nav]').forEach(b => b.addEventListener('click', () => {
+  const id = b.dataset.nav;
+  openDrawer(false); openYalMobModal(false);
+  if (id === 'mapa') { LEMUY.explore.close(); closeSheet(); }
+  else if (id === 'explorar') { LEMUY.explore.close(); openDrawer(true); }
+  else if (id === 'barcazas') { LEMUY.explore.close(); openYalMobModal(true); }
+  else if (id === 'rutas') LEMUY.explore.open('rutas');
+  else if (id === 'pasaporte') LEMUY.explore.open('pasaporte');
+  setNav(id);
+}));
+LEMUY.store.on('panel', v => { if (!v) setNav('mapa'); else if (v === 'pasaporte') setNav('pasaporte'); else if (['rutas', 'ruta', 'recorrido'].includes(v)) setNav('rutas'); });
+
+// Interfaz común para los módulos compartidos (rutas, pasaporte, fichas)
+LEMUY.registerApp({
+  mobile: true,
+  pois: () => POIS,
+  byId: id => POIS.find(p => p.id === id),
+  isVisited: id => state.visited.has(id),
+  select: id => { LEMUY.explore.isOpen() && document.querySelector('.lm-panel') && LEMUY.explore.close(); selectPoi(id, true); },
+  fit: list => fitPois(list),
+  route: (a, b) => computeRoadRoute(a, b),
+  redraw: () => scheduleDraw(),
+  openFerry: () => { LEMUY.explore.close(); openFerryFromSearch(); },
+  applyIntent: id => { const it = LEMUY.searchIntents.find(x => x.id === id); if (it) applySearchIntent(it, null); }
+});
+document.getElementById('drawerQuick').innerHTML = LEMUY.explore.quickChipsHtml();
+LEMUY.explore.bindQuick(document.getElementById('drawerQuick'));
+document.getElementById('drawerQuick').addEventListener('click', e => { if (e.target.closest('[data-quick]')) openDrawer(false); });
 
 // Search
 const searchInput = document.getElementById('searchInput');
@@ -2459,20 +2617,40 @@ computeFiltered();
 renderQuickBar();
 renderDrawer();
 resize();
-// Vista inicial: el cruce del transbordador (rampas de Huicha y Chulchuy y el Canal de Yal).
-// El botón "centrar" (resetView) sigue mostrando la isla completa.
-const FERRY_VIEW = { cx: 210, cy: 895, w: 575, h: 450 };
+// Vista inicial. Prioridad: lugar/sector/ruta de la URL > última vista guardada > isla completa.
+const URL_VIEW = LEMUY.initialView.fromUrl();
+const VIEW_KEY_MOBILE = 'isladelemuy_view_mobile_v1'; // escala 1800 px (distinta del escritorio)
+var viewReady = false;
 function fitInitialCamera() {
   const cw = canvas.width / dpr, ch = canvas.height / dpr;
   if (cw < 40 || ch < 40) return false;
-  const z = Math.min((cw - 16) / FERRY_VIEW.w, (ch - 110) / FERRY_VIEW.h);
-  state.zoom = state.tZoom = Math.max(getMinZoom(), Math.min(6, z));
-  state.camX = state.tCamX = FERRY_VIEW.cx;
-  state.camY = state.tCamY = FERRY_VIEW.cy;
+  const saved = LEMUY.store.load(VIEW_KEY_MOBILE, null);
+  const hasUrl = URL_VIEW.place || URL_VIEW.sector || URL_VIEW.tour || URL_VIEW.trip;
+  if (saved && !hasUrl && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {
+    state.zoom = state.tZoom = Math.max(getMinZoom(), Math.min(10, saved.z));
+    state.camX = state.tCamX = saved.x; state.camY = state.tCamY = saved.y;
+  } else {
+    state.zoom = state.tZoom = fitZoom();
+    state.camX = state.tCamX = ISLAND_CX; state.camY = state.tCamY = ISLAND_CY;
+  }
   return true;
+}
+let _viewTimer = 0;
+function rememberViewSoon() {
+  if (!viewReady) return;
+  clearTimeout(_viewTimer);
+  _viewTimer = setTimeout(() => { LEMUY.store.save(VIEW_KEY_MOBILE, { x: Math.round(state.camX), y: Math.round(state.camY), z: Math.round(state.zoom * 1000) / 1000 }); }, 900);
 }
 let fitted = fitInitialCamera();
 if (window.LemuyWeather) LemuyWeather.start(document.getElementById('wxMobPill'));
+// Enlaces compartidos: ?lugar=, ?sector=, ?ruta=, ?recorrido=
+(function applyUrlView() {
+  const v = URL_VIEW;
+  if (v.place && POIS.some(p => p.id === v.place)) selectPoi(v.place, true);
+  else if (v.sector) { const sec = LEMUY.sectors.find(s => s.slug === v.sector || s.id === v.sector); if (sec) pickSector(sec.id); }
+  LEMUY.explore.applyUrl(v);
+  setTimeout(() => { viewReady = true; }, 600);
+})();
 if (window.ResizeObserver) {
   new ResizeObserver(() => {
     resize();
