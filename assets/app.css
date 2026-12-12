@@ -7,7 +7,7 @@
   --lm-bg-2: #f6f1e7;
   --lm-ink: #1f2a24;
   --lm-ink-2: #4b5a51;
-  --lm-ink-3: #75837a;
+  --lm-ink-3: #596660;
   --lm-line: #e6dfd1;
   --lm-accent: #1f6f78;
   --lm-accent-ink: #ffffff;
@@ -209,6 +209,7 @@
 .lm-near .lm-h3 { margin-top: 10px; }
 .lm-cardx-src { font-size: 11.5px; color: var(--lm-ink-3); margin: 8px 0 0; line-height: 1.5; }
 .lm-cardx-src button { background: none; border: 0; padding: 0; color: var(--lm-accent); font: 600 11.5px var(--lm-font); text-decoration: underline; cursor: pointer; }
+.lm-cardx-src a { color: var(--lm-accent); font-weight: 600; }
 .lm-ph { height: 100%; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff;
   background: radial-gradient(120% 90% at 20% 10%, color-mix(in srgb, var(--c) 70%, #fff) 0, var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000) 100%); font: 600 12px var(--lm-font); }
 .lm-ph svg { opacity: .9; }
@@ -272,3 +273,5 @@
 @media (max-width: 340px) { .fy-dirs { grid-template-columns: 1fr; } }
 /* El punto de la píldora de barcazas no parpadea: el horario es programado, no una señal en vivo. */
 #yalHudPill #yalHudDot, body #yalMobPill .mdot { animation: none; background: #d9b98a; box-shadow: none; }
+/* Se permite el zoom del navegador (WCAG 1.4.4); se evita solo el zoom por doble toque sobre la interfaz. */
+html { touch-action: manipulation; }
