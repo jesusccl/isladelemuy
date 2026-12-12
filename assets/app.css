@@ -1,0 +1,49 @@
+/* =============================================================================
+   ESTILOS COMPARTIDOS (escritorio y celular) · prefijo lm-
+   Colores por variables: cada página puede redefinirlas (ver mobile.html).
+   ============================================================================= */
+:root {
+  --lm-bg: #fffdf8;
+  --lm-bg-2: #f6f1e7;
+  --lm-ink: #1f2a24;
+  --lm-ink-2: #4b5a51;
+  --lm-ink-3: #75837a;
+  --lm-line: #e6dfd1;
+  --lm-accent: #1f6f78;
+  --lm-accent-ink: #ffffff;
+  --lm-wood: #9a5b2b;
+  --lm-hover: #f1ebdf;
+  --lm-danger: #b42318;
+  --lm-ok: #15803d;
+  --lm-radius: 14px;
+  --lm-shadow: 0 18px 48px -12px rgba(15, 30, 25, .35), 0 2px 6px rgba(15, 30, 25, .12);
+  --lm-font: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.lm-sr-dot { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.lm-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- buscador */
+.lm-sr { background: var(--lm-bg); color: var(--lm-ink); border: 1px solid var(--lm-line); border-radius: var(--lm-radius);
+  box-shadow: var(--lm-shadow); overflow-y: auto; max-height: min(62vh, 460px); padding: 6px; font-family: var(--lm-font); }
+.lm-sr[hidden] { display: none !important; }
+.lm-sr-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; min-height: 44px; }
+.lm-sr-item:hover, .lm-sr-item.is-active { background: var(--lm-hover); }
+.lm-sr-item.is-active { outline: 2px solid var(--lm-accent); outline-offset: -2px; }
+.lm-sr-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.lm-sr-title { font-size: 14px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-sr-sub { font-size: 12px; color: var(--lm-ink-3); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-sr-sub em { color: var(--lm-wood); font-style: normal; font-weight: 600; }
+.lm-sr-act { background: var(--lm-bg-2); margin-bottom: 4px; }
+.lm-sr-act span { display: flex; flex-direction: column; }
+.lm-sr-act b { font-size: 13.5px; font-weight: 650; color: var(--lm-accent); }
+.lm-sr-act small { font-size: 12px; color: var(--lm-ink-3); }
+.lm-sr-act-ico { width: 28px; height: 28px; border-radius: 9px; background: var(--lm-accent); color: var(--lm-accent-ink) !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.lm-sr-empty, .lm-sr-more, .lm-sr-note { font-size: 12.5px; color: var(--lm-ink-2); padding: 10px 12px; line-height: 1.5; }
+.lm-sr-more { color: var(--lm-ink-3); text-align: center; padding: 6px; }
+.lm-sr-note { background: #fff7e6; border-radius: 10px; margin-top: 4px; color: #6b4a12; }
+.lm-sr-empty button, .lm-sr-note button { color: var(--lm-accent); font-weight: 650; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}

@@ -1,32 +1,34 @@
 #!/usr/bin/env python3
 """Genera el contenido legible por buscadores (lista de lugares + JSON-LD)
-a partir de RAW_POIS de index.html y lo inserta en index.html y mobile.html.
+a partir de assets/data (places.js, categories.js) y lo inserta en index.html y mobile.html.
 
 El mapa se dibuja en <canvas>, así que Google no puede leer los nombres de
 los lugares. Este script los publica como texto (visualmente oculto, pero
 disponible para buscadores y lectores de pantalla) y como datos estructurados
 schema.org.
 
-Uso (desde la raíz del repo), cada vez que cambies RAW_POIS:
+Uso (desde la raíz del repo), cada vez que cambies assets/data/places.js:
     python3 tools/build_seo.py
 """
 import html
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lemuy_data  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://isladelemuy.cl/"
 
-src = (ROOT / "index.html").read_text(encoding="utf-8")
-pois = json.loads(re.search(r"const RAW_POIS = (\[.*?\]);\n", src, re.S).group(1))
+DATA = lemuy_data.all_data()
+# Formato histórico de fila: [id, cat, name, x, y, lat, lon, sector, tipo, desc, tel, dirección, gmap]
+pois = [[p["id"], p["cat"], p["name"], 0, 0, p["lat"], p["lon"], p["sector"], p.get("type", ""),
+         p.get("desc", ""), p.get("phone", ""), p.get("address", ""), p.get("gmap", "")] for p in DATA["places"]]
 
 # Grupos y categorías tal como los muestra el panel lateral
-groups_js = re.search(r"const CATEGORY_GROUPS = \[(.*?)\n\];", src, re.S).group(1)
-groups = []
-for g in re.finditer(r"title: '([^']+)',\s*items: \[(.*?)\n    \]", groups_js, re.S):
-    cats = re.findall(r"\{ id: '(\w+)', name: '([^']+)'", g.group(2))
-    groups.append((g.group(1), cats))
+groups = [(g["title"], [(c["id"], c["name"]) for c in g["items"]]) for g in DATA["categoryGroups"]]
 
 SCHEMA_TYPE = {
     "municipalidad": "GovernmentBuilding", "salud_emergencias": "Place",
