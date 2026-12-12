@@ -1,0 +1,96 @@
+# Mantenimiento y publicación
+
+## Flujo para cualquier cambio de datos
+
+1. Edita `assets/data/*.js` (ver `docs/DATOS.md`).
+2. Valida los datos:
+   ```bash
+   python3 tools/validate_data.py
+   ```
+3. Regenera el texto indexable del mapa y las páginas:
+   ```bash
+   python3 tools/build_seo.py
+   ```
+   ```bash
+   python3 tools/build_pages.py
+   ```
+4. Revisa las páginas generadas:
+   ```bash
+   python3 tools/check_pages.py
+   ```
+5. Corre las pruebas:
+   ```bash
+   node tests/search.test.js
+   ```
+   ```bash
+   node tests/e2e.test.js
+   ```
+6. **Sube el número `?v=`** de cada archivo modificado en `index.html` y `mobile.html` (los `<script src="./assets/...?v=N">` y `<link ... app.css?v=N>`). Si no lo haces, quienes ya visitaron el sitio pueden seguir viendo la versión anterior guardada.
+7. Haz commit en una rama, abre un pull request y publica al hacer merge en `main`.
+
+`build_pages.py` borra y vuelve a crear `lugares/`, `sectores/` y `rutas/`. No edites esos archivos a mano.
+
+## Publicación (GitHub Pages)
+
+- El sitio se publica desde la rama `main`. El dominio está en `CNAME` (`isladelemuy.cl`).
+- No hay paso de compilación en el servidor: lo que está en `main` es lo que se sirve.
+- Después de publicar:
+  - abre el sitio en una ventana privada;
+  - revisa `/`, `/horarios-barcaza-lemuy/` y una ficha `/lugares/...`;
+  - en Google Search Console, vuelve a enviar `sitemap.xml` si agregaste páginas.
+
+## Datos guardados por los usuarios
+
+Todo se guarda en el navegador de cada visitante (`localStorage`). Las claves **no deben renombrarse**, o se perderían los datos guardados:
+
+| Clave | Contenido |
+|---|---|
+| `isladelemuy_visited_v1` | Lugares visitados (clave histórica). |
+| `isladelemuy_custom_v1` | Pines personalizados del escritorio (clave histórica). El celular los muestra en modo solo lectura. |
+| `isladelemuy_favs_v1` | Favoritos. |
+| `isladelemuy_trip_v1` | Mi recorrido (paradas en orden). |
+| `isladelemuy_tours_v1` | Rutas marcadas como completadas, con fecha. |
+| `isladelemuy_stamps_v1` | Sellos del pasaporte, con fecha. |
+| `isladelemuy_badges_v1` | Insignias ya anunciadas (para no repetir el aviso). |
+| `isladelemuy_view_v1` / `isladelemuy_view_mobile_v1` | Última vista del mapa. |
+
+Si algún día cambia el formato de una clave, crea una nueva (`_v2`) y migra los datos desde la anterior al cargar, sin borrarla.
+
+## Correcciones de usuarios
+
+- Cada ficha tiene «Sugerir corrección» y la barra de herramientas tiene «Sugerir un lugar».
+- El formulario arma un mensaje con el lugar, el campo y la corrección propuesta, y lo envía por correo o WhatsApp según `assets/data/site.js`.
+- Mientras no haya contacto configurado, el usuario puede copiar el mensaje.
+- Antes de publicar una corrección, verifícala con una fuente y actualiza `verifiedAt`.
+
+## Enlaces que acepta el mapa
+
+| Parámetro | Efecto |
+|---|---|
+| `?lugar=<id>` | Abre la ficha de ese lugar. |
+| `?ruta=<slug o id>` | Abre y dibuja una ruta recomendada. |
+| `?recorrido=id1,id2,…` | Carga un recorrido compartido. Si el usuario ya tenía uno guardado, se le pregunta antes de reemplazarlo. |
+| `?sector=<slug>` | Encuadra un sector. |
+| `?ver=barcazas` | Abre el panel de barcazas. |
+| `?ver=pasaporte`, `?ver=rutas`, `?ver=emergencias` | Abren esos paneles. |
+| `?ver=comer`, `?ver=dormir`, `?ver=camping`, … | Aplican un acceso rápido o una intención del buscador. |
+| `?desktop=1` | Fuerza la versión de escritorio en un teléfono. |
+
+## Rendimiento
+
+Mide con Lighthouse (pestaña «Navegación», perfil móvil). Objetivos:
+- LCP < 2,5 s;
+- INP < 200 ms;
+- CLS < 0,1.
+
+Recomendaciones:
+- **Imágenes:** usa WebP y miniaturas de 960 px como máximo.
+- **Carga del mapa:** el relieve se carga como `assets/terrain-*.webp` con prioridad alta. No lo vuelvas a incrustar en el HTML.
+- **Saltos de diseño:** el contenido que se completa con JavaScript tiene altura reservada (`#sbQuick:empty`, `#sbRoutes:empty`). Si agregas bloques así, resérvales espacio.
+
+## Accesibilidad
+
+- Mantén etiquetas en los botones que solo tienen ícono y un contraste de al menos 4,5:1 en el texto.
+- Respeta `prefers-reduced-motion`.
+- No vuelvas a bloquear el zoom del navegador (`maximum-scale`).
+- Para auditar, usa axe DevTools o Lighthouse.
