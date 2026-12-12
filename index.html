@@ -612,7 +612,7 @@
             <span id="countyBannerText" class="text-[var(--muted-foreground)] hidden 2xl:inline truncate">· Comuna de Puqueldón</span>
           </div>
 
-          <button id="yalHudPill" onclick="toggleYalPanel()" class="glass-pill flex items-center gap-2 px-3 py-2 rounded-xl shadow-lg text-xs" title="Ver horarios en vivo y tarifas del cruce Canal de Yal">
+          <button id="yalHudPill" onclick="toggleYalPanel()" class="glass-pill flex items-center gap-2 px-3 py-2 rounded-xl shadow-lg text-xs" title="Horario programado y tarifas de las barcazas (Canal de Yal)" aria-label="Barcazas: horario programado y tarifas">
             <span id="yalHudDot" class="yal-dot"></span>
             <span class="font-semibold text-[#ece9e1]">Barcazas</span>
             <span id="yalHudSummary" class="cc-mono text-[11px] text-[#f3b8a2] tabular-nums hidden md:inline">Cargando...</span>
@@ -680,8 +680,8 @@
         <button onclick="clearGpsRoute()" class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 shrink-0 font-medium">Limpiar</button>
       </div>
 
-      <!-- PANEL HORARIO EN VIVO · CANAL DE YAL -->
-      <div id="yalSchedulePanel" class="thin-scroll" aria-label="Horario en vivo Canal de Yal">
+      <!-- PANEL DE BARCAZAS · CANAL DE YAL (contenido: assets/js/ferry-ui.js) -->
+      <div id="yalSchedulePanel" class="thin-scroll" role="dialog" aria-label="Barcazas Canal de Yal: horario programado y tarifas">
         <div class="h-1 w-full" style="background: linear-gradient(90deg, #d62828, #d97757);"></div>
         <div class="p-3.5 space-y-3">
           <div class="flex items-start justify-between gap-2">
@@ -690,8 +690,8 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/><path d="M4 17l-1-5h18l-1 5"/><path d="M7 12V7h10v5M12 7V4"/></svg>
               </div>
               <div class="min-w-0">
-                <div class="text-[13px] font-bold text-[#ece9e1] leading-tight">Cruce Canal de Yal · 24h</div>
-                <div class="text-[11px] cc-mono cc-muted mt-0.5"><span id="yalClockLabel">--:--</span> CLT · <span id="yalActiveFleetText">3 naves</span></div>
+                <h2 class="text-[13px] font-bold text-[#ece9e1] leading-tight">Barcazas Canal de Yal</h2>
+                <div class="text-[11px] cc-muted mt-0.5">Huicha (Chiloé) ⇄ Chulchuy (Lemuy)</div>
               </div>
             </div>
             <button onclick="toggleYalPanel(false)" class="p-1 rounded-lg hover:bg-white/10 cc-muted" aria-label="Cerrar horario">
@@ -699,58 +699,7 @@
             </button>
           </div>
 
-          <div class="flex gap-1 p-1 rounded-xl" style="background:#141311; border:1px solid rgba(245,240,232,0.07);">
-            <button id="yalTabBtn-live" onclick="switchYalTab('live')" class="yal-tab-btn active">Próximos zarpes</button>
-            <button id="yalTabBtn-tariffs" onclick="switchYalTab('tariffs')" class="yal-tab-btn">Tarifas 2026</button>
-          </div>
-
-          <!-- TAB 1: ZARPES EN VIVO -->
-          <div id="yalTab-live" class="space-y-2.5">
-            <div class="grid grid-cols-2 gap-2">
-              <div class="yal-card">
-                <div class="text-[10px] font-semibold uppercase tracking-wider cc-muted">Huicha → Lemuy</div>
-                <div class="flex items-baseline justify-between gap-1 mt-1">
-                  <span id="yalNextH2C" class="cc-mono text-[19px] font-bold text-[#ece9e1] tabular-nums">--:--</span>
-                  <span id="yalWaitH2C" class="cc-mono text-[11px] font-semibold text-[#86efac]">--</span>
-                </div>
-                <div id="yalQueueH2C" class="cc-mono text-[10.5px] cc-faint mt-1.5 truncate">Siguientes: --</div>
-              </div>
-              <div class="yal-card">
-                <div class="text-[10px] font-semibold uppercase tracking-wider cc-muted">Chulchuy → Chiloé</div>
-                <div class="flex items-baseline justify-between gap-1 mt-1">
-                  <span id="yalNextC2H" class="cc-mono text-[19px] font-bold text-[#ece9e1] tabular-nums">--:--</span>
-                  <span id="yalWaitC2H" class="cc-mono text-[11px] font-semibold text-[#f3b8a2]">--</span>
-                </div>
-                <div id="yalQueueC2H" class="cc-mono text-[10.5px] cc-faint mt-1.5 truncate">Siguientes: --</div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1.5 px-0.5">
-                <span class="text-[10.5px] font-semibold uppercase tracking-[0.08em] cc-faint">Estado de la flota (clic para ubicar)</span>
-                <span class="text-[10px] cc-mono cc-faint">~10 min cruce</span>
-              </div>
-              <div id="yalFleetList" class="space-y-1.5"></div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="focusCanalDeYal()" class="py-1.5 px-2.5 rounded-xl text-[11.5px] cc-btn-accent text-center">Centrar Canal de Yal</button>
-              <a href="https://transportespuelche.cl/chulchuy-huicha/" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-xl text-[11.5px] font-semibold text-center cc-chip">Web oficial Puelche ↗</a>
-            </div>
-            <p class="text-[10px] cc-faint leading-relaxed px-0.5">
-              Itinerario oficial 24h (106 viajes redondos/día) sincronizado con la hora de Chile. Sujeto a clima · Tel. <a href="tel:6004019000" class="underline hover:text-[#ece9e1]">600 401 9000</a>.
-            </p>
-          </div>
-
-          <!-- TAB 2: TARIFAS OFICIALES 2026 -->
-          <div id="yalTab-tariffs" class="hidden space-y-2.5">
-            <div id="yalTariffsList" class="yal-card divide-y divide-white/[0.06] space-y-0"></div>
-            <div class="flex items-center justify-between gap-2 text-[10.5px] cc-muted px-0.5">
-              <span>Vigentes desde 01 mar 2026</span>
-              <a href="tel:6004019000" class="cc-mono text-[#f3b8a2] hover:underline">Tel. 600 401 9000</a>
-            </div>
-            <a href="https://transportespuelche.cl/chulchuy-huicha/" target="_blank" rel="noopener noreferrer" class="block w-full py-1.5 px-3 rounded-xl text-[11.5px] font-semibold text-center cc-chip">Confirmar tarifas en transportespuelche.cl ↗</a>
-          </div>
+          <div id="yalBody" class="fy" aria-live="off"></div>
         </div>
       </div>
 
@@ -783,8 +732,8 @@
           <p id="detailDesc" class="text-xs text-[var(--foreground)]/90 leading-relaxed"></p>
 
           <div id="detailMetaBox" class="hidden space-y-1 text-xs text-[var(--muted-foreground)] bg-[var(--background)]/70 rounded-xl p-2.5 border border-[var(--border)]">
-            <div id="detailAddressRow" class="hidden truncate"></div>
-            <div id="detailPhoneRow" class="hidden truncate"></div>
+            <div id="detailAddressRow" class="hidden"></div>
+            <div id="detailPhoneRow" class="hidden"></div>
           </div>
 
           <div id="detailExtra"></div>
@@ -881,6 +830,7 @@
 <script src="./assets/js/search-ui.js?v=4"></script>
 <script src="./assets/js/explore.js?v=4"></script>
 <script src="./assets/js/cards.js?v=4"></script>
+<script src="./assets/js/ferry-ui.js?v=1"></script>
 <script>
 // ============================================================================
 // 1. MAPA 4K VECTORIAL DE ISLA DE LEMUY (3600 x 3288 + VECTORES INFINITOS)
@@ -1261,7 +1211,9 @@ function detectRegionAtPx(px, py) {
 // ============================================================================
 
 // ============================================================================
-// BARCAZAS TRANSPORTES PUELCHE (AIS EN VIVO CON RESPALDO ANIMADO · CANAL DE YAL)
+// BARCAZAS TRANSPORTES PUELCHE · CANAL DE YAL
+// Posición ESTIMADA a partir del horario programado (assets/data/ferry.js). Si se
+// configura un endpoint AIS real, se usa esa señal y se rotula "Señal AIS".
 // ============================================================================
 // Pega aquí la URL de tu Cloudflare Worker (ver carpeta /ais-worker/README.md)
 // También puedes probarlo sin editar código usando ?ais=https://tu-worker.workers.dev
@@ -1794,9 +1746,9 @@ function getScheduleBoatState(boat, idx, nowMs) {
     speed = Math.max(0.38, 4.2 * p * (1 - p) + 0.35);
     const remMin = Math.max(1, Math.ceil(CANAL_YAL_CROSSING_MIN - (nowMin - activeLeg.dep)));
     const dest = dir === 1 ? 'Chulchuy (Lemuy)' : 'Huicha (Chiloé)';
-    status = `Cruzando hacia ${dest} · llega en ${remMin} min`;
-    shortStatus = `Cruzando · ${remMin}m`;
-    nextDepLabel = `Zarpó ${fmtMinHM(activeLeg.dep)} · Llega ~${fmtMinHM(activeLeg.dep + CANAL_YAL_CROSSING_MIN)}`;
+    status = `Según horario: cruzando hacia ${dest} (llegada estimada en ${remMin} min)`;
+    shortStatus = `Cruzando (est.) · ${remMin} min`;
+    nextDepLabel = `Salida programada ${fmtMinHM(activeLeg.dep)} · llegada estimada ${fmtMinHM(activeLeg.dep + CANAL_YAL_CROSSING_MIN)}`;
   } else {
     const waitMin = nextLeg.dep >= nowMin ? (nextLeg.dep - nowMin) : (1440 - nowMin + nextLeg.dep);
     dir = nextLeg.dir; // apunta hacia donde saldrá
@@ -1806,13 +1758,13 @@ function getScheduleBoatState(boat, idx, nowMs) {
     const ramp = atHuicha ? 'Huicha' : 'Chulchuy';
     const dest = atHuicha ? 'Lemuy' : 'Chiloé';
     if (resting) {
-      status = `En descanso en Rampa ${ramp} · retoma ${fmtMinHM(nextLeg.dep)}`;
-      shortStatus = `Descanso · ${fmtMinHM(nextLeg.dep)}`;
-      nextDepLabel = `Próximo servicio: ${fmtMinHM(nextLeg.dep)} (${fmtCountdown(waitMin)})`;
+      status = `Sin salidas programadas hasta las ${fmtMinHM(nextLeg.dep)} (rampa ${ramp})`;
+      shortStatus = `Próx. ${fmtMinHM(nextLeg.dep)}`;
+      nextDepLabel = `Próxima salida programada: ${fmtMinHM(nextLeg.dep)} (${fmtCountdown(waitMin)})`;
     } else {
-      status = `Embarcando en Rampa ${ramp} → ${dest} · zarpa ${fmtMinHM(nextLeg.dep)} (${fmtCountdown(waitMin)})`;
-      shortStatus = `En ${ramp} · ${fmtShortCountdown(waitMin)}`;
-      nextDepLabel = `Próximo zarpe: ${fmtMinHM(nextLeg.dep)} (${fmtCountdown(waitMin)})`;
+      status = `Según horario: sale de ${ramp} hacia ${dest} a las ${fmtMinHM(nextLeg.dep)} (${fmtCountdown(waitMin)})`;
+      shortStatus = `${ramp} · ${fmtMinHM(nextLeg.dep)}`;
+      nextDepLabel = `Próxima salida programada: ${fmtMinHM(nextLeg.dep)} (${fmtCountdown(waitMin)})`;
     }
   }
 
@@ -1827,7 +1779,7 @@ function getScheduleBoatState(boat, idx, nowMs) {
   const lat = h.lat + (c.lat - h.lat) * tt;
   const lon = h.lon + (c.lon - h.lon) * tt;
   const angle = dir === 1 ? baseAngle : baseAngle + Math.PI;
-  const shiftLabel = idx === 0 ? 'Nave 1 · Servicio 24h' : (idx === 1 ? 'Nave 2 · 06:30–22:30' : 'Nave 3 · 07:20–23:35');
+  const _nv = LEMUY.ferry.naves[idx]; const shiftLabel = _nv ? `${_nv.label} · ${_nv.hours}` : `Nave ${idx + 1}`;
 
   return {
     x, y, lat, lon, angle, speed, docked, resting, dir, status, shortStatus,
@@ -2619,34 +2571,35 @@ function openBoatDetail(st) {
   iconBox.style.background = '#d62828';
   iconBox.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/><path d="M4 17l-1-5h18l-1 5"/><path d="M7 12V7h10v5M12 7V4"/></svg>';
   const _clk = getChileClock();
-  const _nh2c = getNextDepartures(1, 1, _clk.minFloat)[0];
-  const _nc2h = getNextDepartures(-1, 1, _clk.minFloat)[0];
-  document.getElementById('detailCategory').textContent = st.isLive ? `● AIS EN VIVO · hace ${st.ageSec}s` : `● ITINERARIO 24H · ${_clk.label} CLT`;
+  const _ex = document.getElementById('detailExtra'); if (_ex) _ex.innerHTML = '';
+  const _pph = document.getElementById('detailPhotoPh'); if (_pph) _pph.hidden = true;
+  const _bt = LEMUY.ferryUI.boatText(st, _clk.minFloat);
+  document.getElementById('detailCategory').textContent = st.isLive ? `Señal AIS · hace ${st.ageSec} s` : _bt.category;
   document.getElementById('detailTitle').textContent = st.boat.name;
   const _bpIdx = (typeof st.boat.photoIdx === 'number' ? st.boat.photoIdx : Math.max(0, PUELCHE_BOATS.findIndex(b => b.id === st.boat.id))) % FERRY_BOAT_PHOTOS.length;
   const _bp = FERRY_BOAT_PHOTOS[_bpIdx];
   setDetailPhoto({ url: PHOTO_POOL[_bp[0]], cap: _bp[1] }, st.boat.name);
   document.getElementById('detailLocation').textContent = `${st.shiftLabel || 'Transportes Puelche'} · Canal de Yal`;
   const liveBadge = st.isLive
-    ? `<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(34,197,94,0.18);color:#86efac;">● AIS en vivo · ${Math.round(st.cog)}°</span>`
-    : `<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(34,197,94,0.16);color:#86efac;">${st.nextDepLabel || 'Servicio 24h'}</span>`;
-  document.getElementById('detailBadges').innerHTML = `${liveBadge}<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(214,40,40,0.2);color:#fca5a5;">${st.status}</span><span class="px-2 py-0.5 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${st.boat.mat}</span>`;
-  document.getElementById('detailDesc').textContent = `${st.boat.capacity}. Servicio subsidiado 24 horas (106 viajes redondos/día, ~10 min cruce). Tarifas 2026: Auto $2.950 · Moto $800 · Bicicleta $650 · Peatón Gratis.`;
+    ? `<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(34,197,94,0.18);color:#86efac;">Señal AIS · ${Math.round(st.cog)}°</span>`
+    : `<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(245,240,232,0.08);color:#d8d2c6;">Horario programado</span>`;
+  document.getElementById('detailBadges').innerHTML = `${liveBadge}<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(214,40,40,0.2);color:#fca5a5;">${st.nextDepLabel || st.status}</span><span class="px-2 py-0.5 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${st.boat.mat}</span>`;
+  document.getElementById('detailDesc').textContent = _bt.desc;
   const metaBox = document.getElementById('detailMetaBox');
   metaBox.classList.remove('hidden');
   const ar = document.getElementById('detailAddressRow');
-  ar.textContent = `Próx. zarpes: Huicha→Lemuy ${_nh2c ? fmtMinHM(_nh2c.dep) + ' (' + fmtShortCountdown(_nh2c.waitMin) + ')' : '--'} · Chulchuy→Chiloé ${_nc2h ? fmtMinHM(_nc2h.dep) + ' (' + fmtShortCountdown(_nc2h.waitMin) + ')' : '--'}`;
+  ar.textContent = _bt.next;
   ar.classList.remove('hidden');
-  const pr = document.getElementById('detailPhoneRow'); pr.textContent = 'Transportes Puelche: 600 401 9000 · Sujeto a clima'; pr.classList.remove('hidden');
+  const pr = document.getElementById('detailPhoneRow'); pr.textContent = _bt.contact; pr.classList.remove('hidden');
   document.getElementById('detailCoords').textContent = `${st.lat.toFixed(5)}, ${st.lon.toFixed(5)}`;
   const visBtn = document.getElementById('detailVisitedBtn');
   visBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85';
-  visBtn.innerHTML = '<span>Ver horario y tarifas</span>';
+  visBtn.innerHTML = '<span>Horario programado y tarifas</span>';
   visBtn.onclick = () => toggleYalPanel(true);
   const gmapLink = document.getElementById('detailGoogleMapsLink');
   gmapLink.href = 'https://transportespuelche.cl/chulchuy-huicha/';
   const gSpan = gmapLink.querySelector('span');
-  if (gSpan) gSpan.textContent = 'Horarios Transportes Puelche';
+  if (gSpan) gSpan.textContent = 'Horario oficial (Transportes Puelche)';
   document.getElementById('detailDeleteCustomBtn').classList.add('hidden');
   card.classList.remove('hidden-card');
   if (zoomCtrl && window.innerWidth >= 640) zoomCtrl.style.bottom = '552px';
@@ -2654,7 +2607,7 @@ function openBoatDetail(st) {
 
 
 // ============================================================================
-// UI HORARIO EN VIVO · CANAL DE YAL (ESCRITORIO)
+// PANEL DE BARCAZAS · CANAL DE YAL (ESCRITORIO)
 // ============================================================================
 let yalPanelOpen = false;
 let yalActiveTab = 'live';
@@ -2669,13 +2622,7 @@ function toggleYalPanel(force) {
   if (yalPanelOpen) updateYalScheduleUI();
 }
 
-function switchYalTab(tab) {
-  yalActiveTab = tab;
-  document.getElementById('yalTab-live')?.classList.toggle('hidden', tab !== 'live');
-  document.getElementById('yalTab-tariffs')?.classList.toggle('hidden', tab !== 'tariffs');
-  document.getElementById('yalTabBtn-live')?.classList.toggle('active', tab === 'live');
-  document.getElementById('yalTabBtn-tariffs')?.classList.toggle('active', tab === 'tariffs');
-}
+function switchYalTab() { /* compatibilidad: las tarifas ahora están en el mismo panel */ }
 
 function focusCanalDeYal() {
   const mx = (FERRY_ROUTE.huicha.x + FERRY_ROUTE.chulchuy.x) * 0.5;
@@ -2692,77 +2639,21 @@ function focusYalNave(idx) {
   if (window.innerWidth < 768) toggleYalPanel(false);
 }
 
-function renderYalTariffsOnce() {
-  const box = document.getElementById('yalTariffsList');
-  if (!box || box.dataset.ready) return;
-  box.dataset.ready = '1';
-  box.innerHTML = CANAL_YAL_TARIFFS.map(t => `
-    <div class="flex items-center justify-between gap-2 py-1.5 text-[11.5px]">
-      <span class="${t.highlight ? 'text-[#ece9e1] font-medium' : 'cc-muted'}">${t.label}</span>
-      <span class="cc-mono font-semibold shrink-0 ${t.price === 'Gratis' ? 'text-[#86efac]' : 'text-[#f3b8a2]'}">${t.price}</span>
-    </div>
-  `).join('');
-}
-
 function updateYalScheduleUI() {
   const clk = getChileClock();
-  const h2c = getNextDepartures(1, 4, clk.minFloat);
-  const c2h = getNextDepartures(-1, 4, clk.minFloat);
-  const states = getActiveFerryStates(performance.now());
-  const activeCount = states.filter(s => !s.resting).length;
-  const isNightShift = activeCount <= 1;
-
-  // Pill compacta superior
+  const sum = LEMUY.ferryUI.summary(clk.minFloat);
   const hudSum = document.getElementById('yalHudSummary');
-  const hudDot = document.getElementById('yalHudDot');
-  if (hudSum && h2c[0] && c2h[0]) {
-    hudSum.textContent = `H→L ${fmtShortCountdown(h2c[0].waitMin)} · L→H ${fmtShortCountdown(c2h[0].waitMin)}`;
-  }
-  if (hudDot) hudDot.classList.toggle('night', isNightShift);
-
+  if (hudSum) hudSum.textContent = sum.text || '--';
   if (!yalPanelOpen) return;
-  renderYalTariffsOnce();
-
-  const clkEl = document.getElementById('yalClockLabel');
-  if (clkEl) clkEl.textContent = clk.label;
-  const flEl = document.getElementById('yalActiveFleetText');
-  if (flEl) flEl.textContent = isNightShift ? '1 nave · Turno nocturno' : `${activeCount} de ${states.length} naves operando`;
-
-  if (h2c[0]) {
-    document.getElementById('yalNextH2C').textContent = fmtMinHM(h2c[0].dep);
-    document.getElementById('yalWaitH2C').textContent = fmtCountdown(h2c[0].waitMin);
-    document.getElementById('yalQueueH2C').textContent = 'Luego: ' + h2c.slice(1).map(x => fmtMinHM(x.dep)).join(' · ');
-  }
-  if (c2h[0]) {
-    document.getElementById('yalNextC2H').textContent = fmtMinHM(c2h[0].dep);
-    document.getElementById('yalWaitC2H').textContent = fmtCountdown(c2h[0].waitMin);
-    document.getElementById('yalQueueC2H').textContent = 'Luego: ' + c2h.slice(1).map(x => fmtMinHM(x.dep)).join(' · ');
-  }
-
-  const list = document.getElementById('yalFleetList');
-  if (list) {
-    list.innerHTML = states.map((st, idx) => {
-      const badgeBg = st.isLive
-        ? 'background:rgba(34,197,94,0.18);color:#86efac;'
-        : (!st.docked
-          ? 'background:rgba(214,40,40,0.22);color:#fca5a5;'
-          : (st.resting ? 'background:rgba(245,240,232,0.06);color:#9a948a;' : 'background:rgba(217,119,87,0.18);color:#f3b8a2;'));
-      const shortNm = st.boat.name.replace(/^Barcaza\s+/i, '');
-      const pillTxt = st.isLive ? `AIS · ${st.sog.toFixed(1)} kn` : (st.shortStatus || st.status);
-      return `
-        <button class="yal-nave-row" onclick="focusYalNave(${idx})">
-          <div class="min-w-0">
-            <div class="text-[12px] font-semibold text-[#ece9e1] truncate">Nave ${idx + 1} · ${shortNm}</div>
-            <div class="text-[10.5px] cc-muted truncate">${st.shiftLabel || st.boat.mat}</div>
-          </div>
-          <span class="px-2 py-0.5 rounded-md cc-mono text-[10.5px] font-semibold shrink-0" style="${badgeBg}">${pillTxt}</span>
-        </button>`;
-    }).join('');
-  }
+  const body = document.getElementById('yalBody');
+  // No redibujar mientras el usuario interactúa con un control del panel (foco o puntero encima).
+  if (body && (body.contains(document.activeElement) && document.activeElement !== body) && body.dataset.ready) return;
+  body.dataset.ready = '1';
+  LEMUY.ferryUI.render(body, { clk, states: getActiveFerryStates(performance.now()), onNave: 'focusYalNave', onCenter: 'focusCanalDeYal' });
 }
 
 setTimeout(updateYalScheduleUI, 120);
-setInterval(updateYalScheduleUI, 5000);
+setInterval(updateYalScheduleUI, 15000);
 
 function renderDetailCard() {
   const _vb = document.getElementById('detailVisitedBtn'); if (_vb) _vb.onclick = toggleSelectedVisited;

@@ -213,3 +213,62 @@
   background: radial-gradient(120% 90% at 20% 10%, color-mix(in srgb, var(--c) 70%, #fff) 0, var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000) 100%); font: 600 12px var(--lm-font); }
 .lm-ph svg { opacity: .9; }
 .lm-ph span { opacity: .85; }
+
+/* ---------------------------------------------------------------- barcazas */
+.fy { color: #ece9e1; font-family: var(--lm-font); font-size: 13px; display: flex; flex-direction: column; gap: 10px; }
+.fy a { color: #f3b8a2; }
+.fy-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fy-chip, .fy-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
+  background: rgba(245,240,232,.08); color: #d8d2c6; border: 1px solid rgba(245,240,232,.14); }
+.fy-tag { font-weight: 600; text-transform: none; }
+.fy-clock { font-size: 11px; color: #9a948a; font-variant-numeric: tabular-nums; }
+.fy-dirs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fy-dir { background: #141311; border: 1px solid rgba(245,240,232,.08); border-radius: 12px; padding: 10px; min-width: 0; }
+.fy-dir-h { display: flex; flex-direction: column; gap: 1px; }
+.fy-dir-t { font-size: 13px; font-weight: 700; color: #ece9e1; }
+.fy-dir-s { font-size: 10.5px; color: #9a948a; }
+.fy-next { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.fy-time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.fy-wait { font-size: 11.5px; font-weight: 700; color: #86efac; }
+.fy-dir-chiloe .fy-wait { color: #f3b8a2; }
+.fy-nave { font-size: 10.5px; color: #9a948a; margin-top: 3px; }
+.fy-list { list-style: none; margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid rgba(245,240,232,.08); display: flex; flex-direction: column; gap: 2px; }
+.fy-list li { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.fy-list small { color: #8c867c; font-size: 10.5px; }
+.fy-muted { font-size: 11px; color: #a39d92; line-height: 1.45; margin: 0; }
+.fy-sec { display: flex; flex-direction: column; gap: 6px; }
+.fy-sec-h, .fy-tar > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .07em; color: #b8b2a7; }
+.fy-tar > summary { cursor: pointer; list-style: none; padding: 8px 10px; border-radius: 10px; background: #141311; border: 1px solid rgba(245,240,232,.08); }
+.fy-tar > summary::-webkit-details-marker { display: none; }
+.fy-tar > summary::after { content: '▾'; margin-left: auto; color: #8c867c; }
+.fy-tar[open] > summary::after { content: '▴'; }
+.fy-tar > summary .fy-tag { margin-left: auto; }
+.fy-fleet { display: flex; flex-direction: column; gap: 5px; }
+.fy-boat { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; cursor: pointer;
+  padding: 8px 10px; border-radius: 10px; background: #1b1a17; border: 1px solid rgba(245,240,232,.07); color: inherit; font: inherit; }
+.fy-boat:hover { border-color: rgba(217,119,87,.5); }
+.fy-boat:focus-visible, .fy-btn:focus-visible, .fy-tar > summary:focus-visible { outline: 2px solid #f4bda8; outline-offset: 2px; }
+.fy-boat-n { min-width: 0; font-size: 12px; display: flex; flex-direction: column; }
+.fy-boat-n small { font-size: 10.5px; color: #8c867c; }
+.fy-boat-s { flex-shrink: 0; font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 7px; background: rgba(217,119,87,.18); color: #f3b8a2; }
+.fy-boat-s.is-move { background: rgba(56,189,248,.16); color: #9bd8f5; }
+.fy-boat-s.is-rest { background: rgba(245,240,232,.06); color: #9a948a; }
+.fy-tlist { list-style: none; margin: 0; padding: 4px 10px; background: #141311; border-radius: 10px; border: 1px solid rgba(245,240,232,.08); }
+.fy-tlist li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 12px; color: #a39d92; border-bottom: 1px solid rgba(245,240,232,.06); }
+.fy-tlist li:last-child { border-bottom: 0; }
+.fy-tlist li.is-hl { color: #ece9e1; font-weight: 600; }
+.fy-tlist b { color: #f3b8a2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fy-tlist b.is-free { color: #86efac; }
+.fy-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fy-btn { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 36px; padding: 6px 10px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; color: #ece9e1 !important; text-decoration: none; background: #26231f; border: 1px solid rgba(245,240,232,.12); cursor: pointer; font-family: inherit; }
+.fy-btn:hover { background: #302c27; }
+.fy-btn-wide { grid-column: 1 / -1; }
+.fy-foot { font-size: 10.5px; color: #8c867c; line-height: 1.5; margin: 0; }
+.fy-notice { background: rgba(180,35,24,.18); border: 1px solid rgba(248,113,113,.45); border-radius: 12px; padding: 10px; font-size: 12px; }
+.fy-notice p { margin: 4px 0; }
+.fy-notice small { color: #d8d2c6; }
+@media (max-width: 340px) { .fy-dirs { grid-template-columns: 1fr; } }
+/* El punto de la píldora de barcazas no parpadea: el horario es programado, no una señal en vivo. */
+#yalHudPill #yalHudDot, body #yalMobPill .mdot { animation: none; background: #d9b98a; box-shadow: none; }
