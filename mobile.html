@@ -672,6 +672,15 @@ const POIS = LEMUY.buildPois(latLonToPx);
 function safeLoad(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (_) { return fb; } }
 function safeSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
 
+// Pines personalizados creados en la versión de escritorio (misma clave histórica).
+// Se muestran en el celular como solo lectura; x/y se recalculan desde lat/lon
+// porque el mapa del celular tiene otra escala. Nunca se reescribe esta clave aquí.
+(safeLoad('isladelemuy_custom_v1', []) || []).forEach(c => {
+  if (!c || !c.id || typeof c.lat !== 'number' || typeof c.lon !== 'number') return;
+  const px = latLonToPx(c.lat, c.lon);
+  POIS.push(Object.assign({}, c, { x: px.x, y: px.y, cat: CAT_MAP[c.cat] ? c.cat : 'parques_miradores', type: c.subType || 'Pin personalizado', sector: c.region || '', isCustom: true }));
+});
+
 const state = {
   camX: ISLAND_CX, camY: ISLAND_CY, zoom: 0.45,
   tCamX: ISLAND_CX, tCamY: ISLAND_CY, tZoom: 0.45,
@@ -2328,7 +2337,7 @@ document.querySelectorAll('#bottomNav [data-nav]').forEach(b => b.addEventListen
   else if (id === 'pasaporte') LEMUY.explore.open('pasaporte');
   setNav(id);
 }));
-LEMUY.store.on('panel', v => { if (!v) setNav('mapa'); else if (v === 'pasaporte') setNav('pasaporte'); else if (['rutas', 'ruta', 'recorrido'].includes(v)) setNav('rutas'); });
+LEMUY.store.on('panel', v => { if (v && document.getElementById('sheet')?.classList.contains('open')) closeSheet(); if (!v) setNav('mapa'); else if (v === 'pasaporte') setNav('pasaporte'); else if (['rutas', 'ruta', 'recorrido'].includes(v)) setNav('rutas'); });
 
 // Interfaz común para los módulos compartidos (rutas, pasaporte, fichas)
 LEMUY.registerApp({

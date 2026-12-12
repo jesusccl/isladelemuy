@@ -24,7 +24,7 @@
   L.isTourism = poi => !!(poi && L.catMap[poi.cat] && L.catMap[poi.cat].kind === 'turismo');
   // Lugares que cuentan para el pasaporte: turísticos y no sensibles (no se exige
   // visitar cementerios, animitas, servicios públicos, escuelas ni emergencias).
-  L.isPassportPlace = poi => L.isTourism(poi) && !poi.sensitive && !poi.custom;
+  L.isPassportPlace = poi => L.isTourism(poi) && !poi.sensitive && !poi.custom && !poi.isCustom;
 
   // ------------------------------------------------------------------- lugares
   // Convierte LEMUY.places al formato que usan los mapas (x/y desde lat/lon).
