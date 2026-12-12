@@ -255,6 +255,11 @@
       .glass-pill, .detail-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     }
 
+    .detail-photo-ph { height: 96px; }
+    #detailCard { --lm-bg: rgba(255,255,255,.04); --lm-bg-2: rgba(255,255,255,.06); --lm-ink: #ece9e1; --lm-ink-2: #d4cfc5; --lm-ink-3: #a39e94;
+      --lm-line: rgba(245,240,232,.14); --lm-hover: rgba(255,255,255,.08); --lm-accent: #f4bda8; --lm-accent-ink: #1b1a18; }
+    #detailCard .lm-act[data-card="fav"].is-on { background: rgba(225,29,72,.14); color: #fda4af; border-color: #fda4af; }
+    .detail-photo-ph .lm-ph { min-height: 96px; }
     .detail-photo-wrap { position: relative; height: 154px; overflow: hidden; background: #141311; cursor: zoom-in; border-bottom: 1px solid var(--border); }
     .detail-photo-wrap.loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #1b1a17 25%, #262520 50%, #1b1a17 75%); background-size: 200% 100%; animation: ccShimmer 1.3s infinite linear; }
     @keyframes ccShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
@@ -297,6 +302,25 @@
     .wx-pill .wx-wind { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #b9d7e2; }
     .wx-pill.wx-windy .wx-wind { color: #fbbf24; font-weight: 700; }
     @media (max-width: 1535px) { #regionBannerPill { display: none !important; } }
+    /* Barra superior: botones, menús Capas / Herramientas (estilo oscuro como las píldoras) */
+    .top-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 600; box-shadow: 0 10px 15px -3px rgba(0,0,0,.25); transition: border-color .14s, background-color .14s; }
+    .top-btn:hover, .top-btn[aria-expanded="true"] { border-color: rgba(217,119,87,0.6); background: rgba(34,31,28,0.97); }
+    .top-btn:focus-visible, #yalHudPill:focus-visible { outline: 2px solid #f4bda8; outline-offset: 2px; }
+    .lm-menu-wrap .lm-menu { --lm-bg: rgba(25,24,22,.98); --lm-ink: #ece9e1; --lm-ink-3: #a39e94; --lm-line: rgba(245,240,232,.12); --lm-hover: rgba(255,255,255,.07); --lm-accent: #f4bda8; }
+    /* Con el panel de rutas/pasaporte abierto, la ficha se corre a la izquierda */
+    @media (min-width: 900px) { body.lm-panel-open #detailCard { right: 428px; } body.lm-panel-open #zoomControls { right: 428px; } }
+    /* Inicio del panel lateral */
+    .sb-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sb-quick .lm-chip { --lm-bg: #fffdf8; }
+    .sb-route { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--sb-line, #e6dfd1); background: #fffdf8; cursor: pointer; }
+    .sb-route:hover { background: #f6f1e7; }
+    .sb-route b { font-size: 13px; display: block; }
+    .sb-route small { font-size: 11.5px; color: var(--sb-ink-3); }
+    .sb-adv summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+    .sb-adv summary::-webkit-details-marker { display: none; }
+    .sb-adv[open] .sb-adv-chev { transform: rotate(180deg); }
+    .sb-legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--sb-ink-3); margin: 2px 0 10px; }
+    .sb-legend i { display: inline-block; border-radius: 99px; background: #0f766e; border: 2px solid #fff; box-shadow: 0 0 0 1px #c9c1b1; vertical-align: -2px; margin-right: 5px; }
     @media (max-width: 1599px) { .wx-pill .wx-wind { display: none; } .wx-pill.wx-windy .wx-wind { display: inline; } }
     .sat-attrib { position: absolute; right: 64px; bottom: 10px; z-index: 20; max-width: min(520px, 60vw); padding: 4px 8px; border-radius: 8px;
       background: rgba(15, 18, 20, 0.62); color: rgba(255,255,255,0.86); font-size: 10px; line-height: 1.35; pointer-events: auto; }
@@ -471,7 +495,7 @@
         <!-- Buscador -->
         <div class="relative">
           <svg class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--sb-ink-3);" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="searchInput" type="text" placeholder="Buscar iglesia, cabaña, almacén…" autocomplete="off"
+          <input id="searchInput" type="search" placeholder="Buscar: comer, cabañas, barcaza…" autocomplete="off" aria-label="Buscar lugares en Isla Lemuy"
             class="sb-search w-full pl-9 pr-9 py-2.5 text-[13px]" />
           <span id="searchShortcutHint" class="hidden"></span>
           <div id="searchSuggest" class="absolute left-0 right-0 z-50" style="top: calc(100% + 6px);" hidden></div>
@@ -482,7 +506,7 @@
 
         <!-- Pestañas -->
         <div class="sb-tabs">
-          <button id="tabBtn-categories" onclick="switchSidebarTab('categories')" class="sb-tab is-active">Explorar</button>
+          <button id="tabBtn-categories" onclick="switchSidebarTab('categories')" class="sb-tab is-active">Inicio</button>
           <button id="tabBtn-list" onclick="switchSidebarTab('list')" class="sb-tab">Lugares<span id="listCountBadge" class="sb-tab-count"></span></button>
           <button id="tabBtn-custom" onclick="switchSidebarTab('custom')" class="sb-tab">Mis pines<span id="customCountBadge" class="sb-tab-count"></span></button>
         </div>
@@ -490,31 +514,46 @@
 
       <!-- PESTAÑA 1: EXPLORAR (SECTORES Y CATEGORÍAS) -->
       <div id="tabPanel-categories" class="flex-1 overflow-y-auto thin-scroll px-4 pb-4 space-y-5">
-        <section>
+        <section aria-labelledby="sbQuickH">
+          <h2 id="sbQuickH" class="sb-h mb-2.5">¿Qué buscas?</h2>
+          <div id="sbQuick" class="sb-quick"></div>
+        </section>
+
+        <section aria-labelledby="sbRoutesH">
           <div class="flex items-baseline justify-between mb-2.5">
-            <h2 class="sb-h">Sectores de la isla</h2>
+            <h2 id="sbRoutesH" class="sb-h">Rutas recomendadas</h2>
+            <button onclick="LEMUY.explore.open('rutas')" class="sb-link">Ver las 10</button>
+          </div>
+          <div id="sbRoutes" class="space-y-1.5"></div>
+        </section>
+
+        <section aria-labelledby="sbSectorsH">
+          <div class="flex items-baseline justify-between mb-2.5">
+            <h2 id="sbSectorsH" class="sb-h">Sectores de la isla</h2>
             <button onclick="selectRegion('all', true)" class="sb-link">Ver toda la isla</button>
           </div>
           <div id="regionChips" class="flex flex-wrap gap-1.5"></div>
         </section>
 
-        <section>
-          <div class="flex items-baseline justify-between mb-2.5">
-            <h2 class="sb-h">Qué mostrar en el mapa</h2>
-            <div class="flex items-center gap-3">
-              <button onclick="setAllCategories(true)" class="sb-link">Todo</button>
-              <button onclick="setAllCategories(false)" class="sb-link">Nada</button>
+        <details id="sbAdvanced" class="sb-adv">
+          <summary><h2 class="sb-h">Filtros avanzados</h2><span class="flex items-center gap-2"><span id="sbFilterState" class="text-[11.5px]" style="color: var(--sb-ink-3);"></span><svg class="sb-adv-chev transition-transform" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="pt-2">
+            <div class="sb-legend" aria-hidden="true"><span><i style="width:12px;height:12px"></i>Turismo</span><span><i style="width:9px;height:9px;background:#2563eb"></i>Servicios (ícono más pequeño)</span></div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-3">
+                <button onclick="setAllCategories(true)" class="sb-link">Todo</button>
+                <button onclick="setAllCategories(false)" class="sb-link">Nada</button>
+                <button onclick="applyPreset('core')" class="sb-link">Lo esencial</button>
+              </div>
+              <button onclick="resetAllFilters()" class="sb-link">Restablecer</button>
             </div>
-          </div>
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <button onclick="applyPreset('core')" class="sb-pill">Solo lo esencial</button>
-            <label class="flex items-center gap-2 text-[12.5px] cursor-pointer select-none" style="color: var(--sb-ink-2);">
+            <label class="flex items-center gap-2 text-[12.5px] cursor-pointer select-none mb-3" style="color: var(--sb-ink-2);">
               <input id="hideVisitedToggle" type="checkbox" onchange="refreshFilters()" class="w-4 h-4 rounded" style="accent-color: var(--sb-sea);" />
-              <span>Ocultar visitados</span>
+              <span>Ocultar lugares visitados</span>
             </label>
+            <div id="categoryGroups" class="space-y-3"></div>
           </div>
-          <div id="categoryGroups" class="space-y-3"></div>
-        </section>
+        </details>
       </div>
 
       <!-- PESTAÑA 2: LUGARES -->
@@ -544,11 +583,11 @@
       <!-- Pie: recorrido personal -->
       <div class="sb-footer px-4 py-3 shrink-0">
         <div class="flex items-baseline justify-between mb-1.5">
-          <span class="text-[12.5px] font-semibold">Tu recorrido</span>
+          <button type="button" onclick="LEMUY.explore.open('pasaporte')" class="text-[12.5px] font-semibold hover:underline">Mi pasaporte Lemuy →</button>
           <span id="progressLabel" class="text-[12px]" style="color: var(--sb-ink-2);">0 de 0 visitados</span>
         </div>
         <div class="sb-progress"><div id="progressBar" style="width: 0%;"></div></div>
-        <p class="text-[11px] mt-1.5" style="color: var(--sb-ink-3);"><span id="totalDbCount">0</span> lugares en el mapa · isladelemuy.cl</p>
+        <p class="text-[11px] mt-1.5" style="color: var(--sb-ink-3);"><span id="totalDbCount">0</span> lugares en el mapa · <button type="button" onclick="LEMUY.explore.open('corregir')" class="underline">Sugerir un lugar</button></p>
       </div>
     </aside>
 
@@ -561,9 +600,9 @@
       <!-- BARRA SUPERIOR FLOTANTE -->
       <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         <div class="flex items-center gap-2 pointer-events-auto">
-          <button onclick="toggleSidebar()" class="glass-pill flex items-center gap-1.5 px-3 py-2 rounded-xl shadow-lg text-xs font-semibold hover:opacity-90 transition">
+          <button onclick="toggleSidebar()" class="glass-pill flex items-center gap-1.5 px-3 py-2 rounded-xl shadow-lg text-xs font-semibold hover:opacity-90 transition" title="Mostrar u ocultar el panel de lugares" aria-label="Panel de lugares">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-            <span class="hidden sm:inline">Iconos</span>
+            <span class="hidden sm:inline">Lugares</span>
             <span id="visibleCountPill" class="px-1.5 py-0.5 rounded-md cc-mono text-[11px] tabular-nums" style="background:rgba(217,119,87,0.16);color:#f3b8a2;">0</span>
           </button>
 
@@ -584,27 +623,45 @@
         </div>
 
         <div class="flex items-center gap-1.5 pointer-events-auto">
-          <div class="glass-pill flex items-center p-0.5 rounded-xl shadow-lg text-xs font-medium">
-            <button onclick="setMapMode('official')" id="modeBtn-official" class="px-2.5 py-1.5 rounded-lg transition">Oficial</button>
-            <button onclick="setMapMode('vivid')" id="modeBtn-vivid" class="px-2.5 py-1.5 rounded-lg transition">Vívido</button>
-            <button onclick="setMapMode('night')" id="modeBtn-night" class="px-2.5 py-1.5 rounded-lg transition">Nocturno</button>
-            <button onclick="setMapMode('satellite')" id="modeBtn-satellite" class="px-2.5 py-1.5 rounded-lg transition" title="Imagen satelital Sentinel-2 (10 m por píxel)">Satélite</button>
+          <button type="button" onclick="LEMUY.explore.open('rutas')" class="glass-pill top-btn" title="Rutas turísticas y mi recorrido">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
+            <span class="hidden lg:inline">Rutas</span>
+          </button>
+          <button type="button" onclick="LEMUY.explore.open('pasaporte')" class="glass-pill top-btn" title="Mi pasaporte Lemuy: progreso, sellos e insignias">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/></svg>
+            <span class="hidden lg:inline">Mi pasaporte</span>
+          </button>
+
+          <div class="lm-menu-wrap">
+            <button type="button" id="layersBtn" class="glass-pill top-btn" aria-haspopup="true" aria-expanded="false" aria-controls="layersMenu" title="Capas del mapa">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+              <span>Capas<span id="layersBtnMode" class="hidden xl:inline opacity-70 font-medium"> · Oficial</span></span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" class="opacity-60" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div id="layersMenu" class="lm-menu" role="menu" aria-label="Capas del mapa" hidden>
+              <button type="button" role="menuitemradio" id="modeBtn-official" class="lm-menu-item" onclick="setMapMode('official')"><span class="lm-swatch" style="background:linear-gradient(135deg,#9cc6a0,#5aa0b4)"></span><span>Oficial<small>Relieve y caminos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              <button type="button" role="menuitemradio" id="modeBtn-vivid" class="lm-menu-item" onclick="setMapMode('vivid')"><span class="lm-swatch" style="background:linear-gradient(135deg,#7fd08a,#1e9bc0)"></span><span>Vívido<small>Colores intensos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              <button type="button" role="menuitemradio" id="modeBtn-night" class="lm-menu-item" onclick="setMapMode('night')"><span class="lm-swatch" style="background:linear-gradient(135deg,#25303a,#0d151c)"></span><span>Nocturno<small>Fondo oscuro</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              <button type="button" role="menuitemradio" id="modeBtn-satellite" class="lm-menu-item" onclick="setMapMode('satellite')"><span class="lm-swatch" style="background:linear-gradient(135deg,#4f6b3f,#1e2e2a)"></span><span>Satélite<small>Sentinel-2, 10 m por píxel</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+            </div>
           </div>
 
-          <button onclick="toggleAddPinMode()" id="topAddPinBtn" class="glass-pill flex items-center gap-1.5 px-2.5 py-2 rounded-xl shadow-lg text-xs font-semibold hover:opacity-90 transition" title="Añadir marcador personalizado">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            <span class="hidden lg:inline">Pin</span>
-          </button>
-
-          <button onclick="flyToRandomPoi()" class="glass-pill flex items-center gap-1.5 px-2.5 py-2 rounded-xl shadow-lg text-xs font-semibold hover:opacity-90 transition" title="Descubrir lugar al azar">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-            <span class="hidden xl:inline">Explorar</span>
-          </button>
-
-          <button onclick="toggleFogOfWar()" id="fogBtn" class="glass-pill flex items-center gap-1.5 px-2.5 py-2 rounded-xl shadow-lg text-xs font-semibold hover:opacity-90 transition" title="Niebla de exploración">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-            <span class="hidden xl:inline">Niebla</span>
-          </button>
+          <div class="lm-menu-wrap">
+            <button type="button" id="toolsBtn" class="glass-pill top-btn" aria-haspopup="true" aria-expanded="false" aria-controls="toolsMenu" title="Herramientas">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+              <span class="hidden lg:inline">Herramientas</span>
+            </button>
+            <div id="toolsMenu" class="lm-menu" role="menu" aria-label="Herramientas" hidden>
+              <button type="button" role="menuitem" id="topAddPinBtn" class="lm-menu-item" onclick="toggleAddPinMode()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar mi pin<small>Guarda un lugar propio en este navegador</small></span></button>
+              <button type="button" role="menuitem" class="lm-menu-item" onclick="flyToRandomPoi()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>Sorpréndeme<small>Un lugar turístico al azar</small></span></button>
+              <button type="button" role="menuitemcheckbox" id="fogBtn" class="lm-menu-item" aria-checked="false" onclick="toggleFogOfWar()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span>Niebla de exploración<small>Cubre lo que aún no visitas</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              <div class="lm-menu-sep"></div>
+              <button type="button" role="menuitem" class="lm-menu-item" onclick="resetView()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Ver toda la isla</span></button>
+              <button type="button" role="menuitem" class="lm-menu-item" onclick="shareCurrentView()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.3M8.2 13.2l7.6 4.3"/></svg><span>Compartir este mapa</span></button>
+              <button type="button" role="menuitem" class="lm-menu-item" onclick="LEMUY.explore.open('corregir')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Sugerir un lugar o corrección</span></button>
+              <a role="menuitem" class="lm-menu-item" href="./mobile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Versión para celular</span></a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -706,6 +763,7 @@
           <div id="detailPhotoCap" class="detail-photo-cap"></div>
           <div class="detail-photo-zoom-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
         </div>
+        <div id="detailPhotoPh" class="detail-photo-ph" hidden></div>
         <div class="p-4 space-y-2.5">
           <div class="flex items-start justify-between gap-2.5">
             <div class="flex items-start gap-2.5 min-w-0">
@@ -729,6 +787,8 @@
             <div id="detailPhoneRow" class="hidden truncate"></div>
           </div>
 
+          <div id="detailExtra"></div>
+
           <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)] font-mono">
             <span id="detailCoords">-42.6000, -73.6760</span>
             <button onclick="setSelectedAsOrigin()" class="font-sans text-xs text-[var(--link)] hover:underline font-medium">Usar como origen GPS</button>
@@ -738,7 +798,7 @@
             <button id="detailVisitedBtn" onclick="toggleSelectedVisited()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition border border-[var(--border)]"></button>
             <button onclick="routeToSelected()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs cc-btn-accent">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-              <span>Ruta GPS</span>
+              <span>Calcular ruta</span>
             </button>
           </div>
 
@@ -813,9 +873,14 @@
 <script src="./assets/data/photos.js?v=4"></script>
 <script src="./assets/data/ferry.js?v=4"></script>
 <script src="./assets/data/search-synonyms.js?v=4"></script>
+<script src="./assets/data/routes.js?v=4"></script>
+<script src="./assets/data/badges.js?v=4"></script>
+<script src="./assets/data/site.js?v=4"></script>
 <script src="./assets/js/core.js?v=4"></script>
 <script src="./assets/js/search.js?v=4"></script>
 <script src="./assets/js/search-ui.js?v=4"></script>
+<script src="./assets/js/explore.js?v=4"></script>
+<script src="./assets/js/cards.js?v=4"></script>
 <script>
 // ============================================================================
 // 1. MAPA 4K VECTORIAL DE ISLA DE LEMUY (3600 x 3288 + VECTORES INFINITOS)
@@ -1945,6 +2010,7 @@ function drawSatelliteOverlay(c, tl) {
 }
 
 function drawMap() {
+  rememberViewSoon();
   const cw = canvas.width / dpr;
   const ch = canvas.height / dpr;
   if (cw <= 0 || ch <= 0) return;
@@ -2159,6 +2225,9 @@ function drawMap() {
   });
   ctx.restore();
 
+  // 5b. Ruta turística o recorrido propio (paradas numeradas por caminos reales)
+  LEMUY.tourLayer.draw(ctx, worldToScreen, state.zoom);
+
   // 6. Ruta GPS animada
   if (state.gpsOriginId && state.gpsDestId) {
     const all = getAllPois();
@@ -2282,6 +2351,8 @@ function drawMap() {
 }
 
 function drawMarkerSprite(poi, sx, sy, size, visited, isSelected) {
+  // Servicios, transporte y emergencias se dibujan más pequeños que los lugares turísticos
+  if (!isSelected && !poi.isCustom && !LEMUY.isTourism(poi)) size *= 0.8;
   const sprite = spriteCache.get(poi.cat);
   const half = size / 2;
   ctx.save();
@@ -2338,8 +2409,12 @@ function renderSidebar() {
   const pct = totalCount ? Math.round((visitedCount / totalCount) * 100) : 0;
 
   document.getElementById('totalDbCount').textContent = totalCount;
-  document.getElementById('progressLabel').textContent = `${visitedCount} de ${totalCount} visitados`;
-  document.getElementById('progressBar').style.width = `${pct}%`;
+  const pass = DEFAULT_POIS.filter(LEMUY.isPassportPlace);
+  const passVisited = pass.filter(p => state.visitedIds.has(p.id)).length;
+  document.getElementById('progressLabel').textContent = `${passVisited} de ${pass.length} lugares turísticos`;
+  document.getElementById('progressBar').style.width = `${pass.length ? Math.round(passVisited / pass.length * 100) : 0}%`;
+  const fs = document.getElementById('sbFilterState');
+  if (fs) { const on = CATEGORIES.filter(c => state.activeCategories.has(c.id) && all.some(p => p.cat === c.id)).length, tot = CATEGORIES.filter(c => all.some(p => p.cat === c.id)).length; fs.textContent = on === tot ? 'Todo visible' : `${on} de ${tot} categorías`; }
   document.getElementById('visibleCountPill').textContent = filteredPois.length;
   document.getElementById('listCountBadge').textContent = ` ${filteredPois.length}`;
   document.getElementById('customCountBadge').textContent = state.customPois.length ? ` ${state.customPois.length}` : '';
@@ -2495,11 +2570,15 @@ function setDetailPhoto(photo, title) {
   const img = document.getElementById('detailPhotoImg');
   const cap = document.getElementById('detailPhotoCap');
   if (!wrap || !img) return;
+  const ph = document.getElementById('detailPhotoPh');
   if (!photo || !photo.url) {
     wrap.classList.add('hidden');
     currentLightboxPhoto = null;
+    const poi = getAllPois().find(p => p.id === state.selectedPoiId);
+    if (ph && poi) { ph.innerHTML = LEMUY.cards.placeholderHtml(poi); ph.hidden = false; }
     return;
   }
+  if (ph) ph.hidden = true;
   currentLightboxPhoto = { url: photo.url, cap: photo.cap || '', ref: !!photo.ref, title: title || '' };
   cap.textContent = buildPhotoCaption(photo);
   wrap.classList.remove('hidden');
@@ -2507,7 +2586,11 @@ function setDetailPhoto(photo, title) {
   img.style.opacity = '0';
   img.alt = title || 'Isla de Lemuy';
   img.onload = () => { wrap.classList.remove('loading'); img.style.opacity = '1'; };
-  img.onerror = () => { wrap.classList.remove('loading'); wrap.classList.add('hidden'); };
+  img.onerror = () => {
+    wrap.classList.remove('loading'); wrap.classList.add('hidden');
+    const poi = getAllPois().find(p => p.id === state.selectedPoiId);
+    if (ph && poi) { ph.innerHTML = LEMUY.cards.placeholderHtml(poi); ph.hidden = false; }
+  };
   if (img.src === photo.url && img.complete && img.naturalWidth > 0) {
     wrap.classList.remove('loading');
     img.style.opacity = '1';
@@ -2683,7 +2766,7 @@ setInterval(updateYalScheduleUI, 5000);
 
 function renderDetailCard() {
   const _vb = document.getElementById('detailVisitedBtn'); if (_vb) _vb.onclick = toggleSelectedVisited;
-  const _gs = document.querySelector('#detailGoogleMapsLink span'); if (_gs) _gs.textContent = 'Cómo llegar en Google Maps';
+  const _gs = document.querySelector('#detailGoogleMapsLink span'); if (_gs) _gs.textContent = 'Cómo llegar (Google Maps)';
   const card = document.getElementById('detailCard');
   const zoomCtrl = document.getElementById('zoomControls');
   if (!state.selectedPoiId) {
@@ -2722,8 +2805,7 @@ function renderDetailCard() {
     metaBox.classList.remove('hidden');
     if (poi.address) { addrRow.textContent = `Dirección: ${poi.address}`; addrRow.classList.remove('hidden'); }
     else addrRow.classList.add('hidden');
-    if (poi.phone) { phoneRow.textContent = `Teléfono: ${poi.phone}`; phoneRow.classList.remove('hidden'); }
-    else phoneRow.classList.add('hidden');
+    phoneRow.classList.add('hidden'); // el teléfono se muestra con enlace en la sección de acciones
   } else {
     metaBox.classList.add('hidden');
   }
@@ -2741,6 +2823,12 @@ function renderDetailCard() {
   }
 
   document.getElementById('detailDeleteCustomBtn').classList.toggle('hidden', !poi.isCustom);
+  const extra = document.getElementById('detailExtra');
+  if (extra && extra.dataset.poi !== poi.id + '|' + visited) {
+    extra.dataset.poi = poi.id + '|' + visited;
+    extra.innerHTML = LEMUY.cards.extraHtml(poi);
+    LEMUY.cards.bind(extra, poi, id => selectPoi(id, true));
+  }
   card.classList.remove('hidden-card');
   if (zoomCtrl && window.innerWidth >= 640) zoomCtrl.style.bottom = '528px';
 }
@@ -2823,31 +2911,32 @@ function setMapMode(mode) {
   if (mode === 'satellite') ensureSatellite();
   const att = document.getElementById('satAttrib');
   if (att) att.hidden = mode !== 'satellite';
+  const names = { official: 'Oficial', vivid: 'Vívido', night: 'Nocturno', satellite: 'Satélite' };
   ['official', 'vivid', 'night', 'satellite'].forEach(m => {
     const btn = document.getElementById(`modeBtn-${m}`);
-    if (!btn) return;
-    btn.className = m === mode
-      ? 'px-2.5 py-1.5 rounded-lg transition cc-mode-active'
-      : 'px-2.5 py-1.5 rounded-lg transition cc-mode-idle';
+    if (btn) btn.setAttribute('aria-checked', String(m === mode));
   });
+  const lb = document.getElementById('layersBtnMode'); if (lb) lb.textContent = ` · ${names[mode]}`;
+  closeTopMenus();
   drawMap();
 }
 
 function toggleFogOfWar() {
   state.fogOfWar = !state.fogOfWar;
   const btn = document.getElementById('fogBtn');
-  btn.className = state.fogOfWar
-    ? 'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] border border-transparent shadow-lg text-xs font-semibold transition'
-    : 'glass-pill flex items-center gap-1.5 px-2.5 py-2 rounded-xl shadow-lg text-xs font-semibold hover:opacity-90 transition';
+  if (btn) btn.setAttribute('aria-checked', String(state.fogOfWar));
+  closeTopMenus();
   drawMap();
 }
 
 function toggleSelectedVisited() {
   if (!state.selectedPoiId) return;
-  if (state.visitedIds.has(state.selectedPoiId)) state.visitedIds.delete(state.selectedPoiId);
-  else state.visitedIds.add(state.selectedPoiId);
+  const id = state.selectedPoiId;
+  if (state.visitedIds.has(id)) state.visitedIds.delete(id);
+  else state.visitedIds.add(id);
   safeSaveJSON(STORAGE_VISITED, [...state.visitedIds]);
   refreshFilters();
+  LEMUY.explore.onVisitedChange(id, state.visitedIds.has(id));
 }
 
 function resetProgress() { state.visitedIds.clear(); safeRemoveStorage(STORAGE_VISITED); refreshFilters(); }
@@ -2900,8 +2989,9 @@ function updateGpsBanner() {
 function clearGpsRoute() { state.gpsDestId = null; document.getElementById('gpsBanner').classList.add('hidden'); drawMap(); }
 
 function flyToRandomPoi() {
-  const pool = filteredPois.filter(p => !state.visitedIds.has(p.id));
-  const list = pool.length ? pool : filteredPois;
+  const tour = getAllPois().filter(p => LEMUY.isPassportPlace(p));
+  const pool = tour.filter(p => !state.visitedIds.has(p.id));
+  const list = pool.length ? pool : tour;
   if (!list.length) return;
   selectPoi(list[Math.floor(Math.random() * list.length)].id, true);
 }
@@ -3010,18 +3100,98 @@ function getMinZoom() {
   return Math.max(0.27, computeFitZoom(cw, ch) * 0.96);
 }
 
-// Vista inicial: el cruce del transbordador (rampas de Huicha y Chulchuy y el Canal de Yal).
-// El botón "centrar" (resetView) sigue mostrando la isla completa.
-const FERRY_VIEW = { cx: 420, cy: 1790, w: 1150, h: 900 };
+// Vista inicial. Prioridad: lugar/sector/ruta de la URL > última vista guardada > isla completa.
+// (La primera visita muestra toda la isla; ver LEMUY.initialView en assets/js/core.js.)
+const URL_VIEW = LEMUY.initialView.fromUrl();
+let viewReady = false;
 function fitInitialCamera() {
   const cw = canvas.width / dpr, ch = canvas.height / dpr;
   if (cw < 40 || ch < 40) return false;
-  const padX = Math.max(24, cw * 0.05), padY = Math.max(54, ch * 0.10);
-  const z = Math.min((cw - padX) / FERRY_VIEW.w, (ch - padY) / FERRY_VIEW.h);
-  state.zoom = state.targetZoom = Math.max(getMinZoom(), Math.min(3, z));
-  state.camX = state.targetCamX = FERRY_VIEW.cx;
-  state.camY = state.targetCamY = FERRY_VIEW.cy;
+  const saved = LEMUY.initialView.saved();
+  const hasUrl = URL_VIEW.place || URL_VIEW.sector || URL_VIEW.tour || URL_VIEW.trip;
+  if (saved && !hasUrl) {
+    state.zoom = state.targetZoom = Math.max(getMinZoom(), Math.min(10, saved.z));
+    state.camX = state.targetCamX = saved.x;
+    state.camY = state.targetCamY = saved.y;
+  } else {
+    state.zoom = state.targetZoom = computeFitZoom(cw, ch);
+    state.camX = state.targetCamX = ISLAND_CX;
+    state.camY = state.targetCamY = ISLAND_CY;
+  }
   return true;
+}
+let _viewTimer = 0;
+function rememberViewSoon() {
+  if (!viewReady) return;
+  clearTimeout(_viewTimer);
+  _viewTimer = setTimeout(() => LEMUY.initialView.remember(state.camX, state.camY, state.zoom), 900);
+}
+function applyUrlView() {
+  const v = URL_VIEW;
+  if (v.place && getAllPois().some(p => p.id === v.place)) selectPoi(v.place, true);
+  else if (v.sector) { const r = REGIONS.find(x => x.id === v.sector || LEMUY.util.slugify(x.id) === v.sector || (LEMUY.sectors.find(s => s.id === x.id) || {}).slug === v.sector); if (r) selectRegion(r.id, true); }
+  LEMUY.explore.applyUrl(v);
+}
+function shareCurrentView() {
+  closeTopMenus();
+  const base = location.origin.startsWith('http') ? location.origin + '/' : 'https://isladelemuy.cl/';
+  const url = state.selectedPoiId && !state.selectedPoiId.startsWith('custom') ? `${base}?lugar=${encodeURIComponent(state.selectedPoiId)}`
+    : state.activeRegion !== 'all' ? `${base}?sector=${encodeURIComponent((LEMUY.sectors.find(s => s.id === state.activeRegion) || {}).slug || state.activeRegion)}` : base;
+  LEMUY.explore.shareLink(url, 'Isla de Lemuy · Mapa turístico', 'Mapa turístico de Isla Lemuy, Chiloé');
+}
+
+// Menús desplegables de la barra superior (Capas / Herramientas), accesibles con teclado
+function closeTopMenus(except) {
+  [['layersBtn', 'layersMenu'], ['toolsBtn', 'toolsMenu']].forEach(([b, m]) => {
+    if (b === except) return;
+    const btn = document.getElementById(b), menu = document.getElementById(m);
+    if (btn && menu) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  });
+}
+function setupTopMenus() {
+  [['layersBtn', 'layersMenu'], ['toolsBtn', 'toolsMenu']].forEach(([b, m]) => {
+    const btn = document.getElementById(b), menu = document.getElementById(m);
+    if (!btn || !menu) return;
+    const items = () => [...menu.querySelectorAll('.lm-menu-item')];
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = menu.hidden;
+      closeTopMenus(b);
+      menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      if (open) { const cur = menu.querySelector('[aria-checked="true"]') || items()[0]; cur && cur.focus(); }
+    });
+    menu.addEventListener('keydown', e => {
+      const list = items(), i = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+      else if (e.key === 'Escape' || e.key === 'Tab') { closeTopMenus(); if (e.key === 'Escape') btn.focus(); }
+    });
+    menu.addEventListener('click', e => { if (e.target.closest('.lm-menu-item')) setTimeout(() => closeTopMenus(), 0); });
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.lm-menu-wrap')) closeTopMenus(); });
+}
+
+// Interfaz común para los módulos compartidos (rutas, pasaporte, fichas)
+function registerSharedApp() {
+  LEMUY.registerApp({
+    mobile: false,
+    pois: getAllPois,
+    byId: id => getAllPois().find(p => p.id === id),
+    isVisited: id => state.visitedIds.has(id),
+    select: id => { selectPoi(id, true); },
+    fit: list => fitPois(list),
+    route: (a, b) => computeRoadRoute(a, b),
+    redraw: () => scheduleDraw(),
+    openFerry: openFerryFromSearch,
+    applyIntent: id => { const it = LEMUY.searchIntents.find(x => x.id === id); if (it) applySearchIntent(it, null); }
+  });
+  const q = document.getElementById('sbQuick');
+  if (q) { q.innerHTML = LEMUY.explore.quickChipsHtml(); LEMUY.explore.bindQuick(q); }
+  const r = document.getElementById('sbRoutes');
+  if (r) {
+    r.innerHTML = LEMUY.tours.filter(t => t.featured).map(t => `<button type="button" class="sb-route" onclick="LEMUY.explore.open('ruta','${t.id}')"><span class="lm-card-ico" style="--c:${t.color};width:34px;height:34px;border-radius:10px">${LEMUY.explore.svg(t.icon, 16)}</span><span class="min-w-0"><b>${escapeHtml(t.name)}</b><small>${escapeHtml(t.duration)} · ${t.stops.length} paradas</small></span></button>`).join('');
+  }
+  LEMUY.store.on('panel', () => setTimeout(() => { renderDetailCard(); }, 0));
 }
 
 function resetView() {
@@ -3256,6 +3426,8 @@ function tick() {
 }
 
 function init() {
+  registerSharedApp();
+  setupTopMenus();
   document.getElementById('customPinCategory').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   buildCategorySprites();
   setMapMode('official');
@@ -3272,6 +3444,8 @@ function init() {
     ro.observe(stage);
   }
   refreshFilters();
+  applyUrlView();
+  viewReady = true;
   scheduleDraw();
 }
 
