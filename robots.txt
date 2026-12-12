@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /ais-worker/
+Disallow: /tools/
+Disallow: /tests/
 
 Sitemap: https://isladelemuy.cl/sitemap.xml

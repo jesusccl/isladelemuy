@@ -41,12 +41,13 @@ SCHEMA_TYPE = {
 }
 
 GENERIC_DESC = "Local registrado en Turismo Municipalidad de Puqueldón."
+SLUG = {p["id"]: p.get("slug") or lemuy_data.slugify(p["name"]) for p in DATA["places"]}
 e = html.escape
 
 
 def poi_li(p):
     _id, cat, name, _x, _y, lat, lon, region, sub, desc, phone, addr, _g = p
-    bits = [f"<strong>{e(name)}</strong>"]
+    bits = [f'<strong><a href="/lugares/{SLUG[_id]}/">{e(name)}</a></strong>']
     meta = ", ".join(x for x in (sub, region) if x)
     if meta:
         bits.append(f" ({e(meta)})")
@@ -71,7 +72,11 @@ parts = [
     "(Ruta W-853, a 4 km de Chonchi, Isla Grande de Chiloé) y la rampa de Chulchuy en "
     "Isla de Lemuy. El cruce dura unos 10 minutos, funciona las 24 horas y tiene salidas "
     "frecuentes durante el día. Este mapa muestra las próximas salidas según la hora de "
-    "Chile y calcula rutas por los caminos de la isla.</p>",
+    "Chile (horario programado) y calcula rutas por los caminos de la isla.</p>",
+    '<p>Más información: <a href="/como-llegar/">cómo llegar</a> · <a href="/horarios-barcaza-lemuy/">horario de la barcaza</a> · '
+    '<a href="/que-hacer/">qué hacer</a> · <a href="/iglesias-unesco/">iglesias UNESCO</a> · <a href="/alojamientos/">alojamiento</a> · '
+    '<a href="/restaurantes/">dónde comer</a> · <a href="/rutas-turisticas/">rutas turísticas</a> · <a href="/servicios/">servicios</a> · '
+    '<a href="/emergencias/">emergencias</a>.</p>',
 ]
 for title, cats in groups:
     items = [(cid, cname, [p for p in pois if p[1] == cid]) for cid, cname in cats]

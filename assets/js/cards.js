@@ -81,7 +81,7 @@
         const c = L.catMap[p.cat] || {};
         return `<li><button type="button" data-near="${esc(p.id)}"><span class="lm-sr-dot" style="background:${c.color};width:24px;height:24px;border-radius:7px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${c.svg}</svg></span><span class="lm-near-name">${esc(p.name)}</span><span class="lm-near-d">${fmtDist(km)}</span></button></li>`;
       }).join('')}</ul><p class="lm-fine">Distancia en línea recta.</p></div>` : ''}
-      ${!poi.isCustom ? `<p class="lm-cardx-src">${[source, verified].filter(Boolean).join(' · ')}${source || verified ? ' · ' : ''}<button type="button" data-card="fix">Sugerir corrección</button></p>` : ''}
+      ${!poi.isCustom ? `<p class="lm-cardx-src">${[source, verified].filter(Boolean).join(' · ')}${source || verified ? ' · ' : ''}<button type="button" data-card="fix">Sugerir corrección</button> · <a href="/lugares/${esc(poi.slug || L.util.slugify(poi.name))}/">Ficha completa</a></p>` : ''}
     </div>`;
   }
 

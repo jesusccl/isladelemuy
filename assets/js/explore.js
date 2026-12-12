@@ -504,6 +504,9 @@
       }
     }
     if (v.panel && VIEWS[v.panel]) { open(v.panel); return true; }
+    // ?ver=barcazas | comer | dormir | ... (accesos rápidos) o ?ver=<intención del buscador>
+    if (v.panel && QUICK.some(q => q.id === v.panel)) { runQuick(v.panel); return true; }
+    if (v.panel && (L.searchIntents || []).some(i => i.id === v.panel)) { app().applyIntent(v.panel); return true; }
     return false;
   }
 
