@@ -12,7 +12,7 @@ python3 tools/validate_data.py --pendientes
 
 1. **Tarifas de la barcaza.** Hoy están marcadas como *referenciales* (auto $2.950, moto $800, bicicleta $650, bus $4.450, camión $1.250 por metro lineal, otros $800 por metro lineal). Hay que confirmarlas con Transportes Puelche (600 401 9000) y luego, en `assets/data/ferry.js`, cambiar `tariffs.status` a `"vigente"` y actualizar `verifiedAt`.
 2. **Itinerario de la barcaza.** Hay que confirmar que el itinerario programado 2026 sigue vigente (`schedule.verifiedAt`). No existe una fuente oficial en tiempo real conectada: si el operador o la Capitanía de Puerto publican un canal de avisos, se puede incorporar en `notices`.
-3. **Contacto para correcciones.** `assets/data/site.js` tiene `contactEmail` y `contactWhatsapp` vacíos. Hay que definir un correo o WhatsApp institucional para recibir las sugerencias de los usuarios.
+3. **Contacto para correcciones.** `assets/data/site.js` tiene `contactEmail` y `contactWhatsapp` vacíos. Hay que definir un correo o WhatsApp para recibir las sugerencias de los usuarios. Mientras tanto, los botones «Sugerir…» están ocultos.
 4. **Fotos con licencia** de restaurantes, campings y alojamientos. Lo ideal es que las tome la Municipalidad o que las entreguen los mismos establecimientos con una autorización escrita de uso. Se registran en `assets/data/photos.js` con autor y licencia.
 
 ## Por lugar

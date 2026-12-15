@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=3" />
   <link rel="preload" as="image" href="./assets/terrain-3600.webp" fetchpriority="high" />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin-700-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/app.css?v=4" />
+  <link rel="stylesheet" href="./assets/app.css?v=5" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CL" />
   <meta property="og:image" content="https://isladelemuy.cl/assets/og-image.jpg" />
@@ -591,7 +591,7 @@
           <span id="progressLabel" class="text-[12px]" style="color: var(--sb-ink-2);">0 de 0 visitados</span>
         </div>
         <div class="sb-progress"><div id="progressBar" style="width: 0%;"></div></div>
-        <p class="text-[11px] mt-1.5" style="color: var(--sb-ink-3);"><span id="totalDbCount">0</span> lugares en el mapa · <button type="button" onclick="LEMUY.explore.open('corregir')" class="underline">Sugerir un lugar</button></p>
+        <p class="text-[11px] mt-1.5" style="color: var(--sb-ink-3);"><span id="totalDbCount">0</span> lugares en el mapa<span data-suggest> · <button type="button" onclick="LEMUY.explore.open('corregir')" class="underline">Sugerir un lugar</button></span></p>
       </div>
     </aside>
 
@@ -662,7 +662,7 @@
               <div class="lm-menu-sep"></div>
               <button type="button" role="menuitem" class="lm-menu-item" onclick="resetView()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Ver toda la isla</span></button>
               <button type="button" role="menuitem" class="lm-menu-item" onclick="shareCurrentView()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.3M8.2 13.2l7.6 4.3"/></svg><span>Compartir este mapa</span></button>
-              <button type="button" role="menuitem" class="lm-menu-item" onclick="LEMUY.explore.open('corregir')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Sugerir un lugar o corrección</span></button>
+              <button type="button" role="menuitem" class="lm-menu-item" data-suggest onclick="LEMUY.explore.open('corregir')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Sugerir un lugar o corrección</span></button>
               <a role="menuitem" class="lm-menu-item" href="./mobile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Versión para celular</span></a>
             </div>
           </div>
@@ -828,12 +828,12 @@
 <script src="./assets/data/search-synonyms.js?v=4"></script>
 <script src="./assets/data/routes.js?v=4"></script>
 <script src="./assets/data/badges.js?v=4"></script>
-<script src="./assets/data/site.js?v=4"></script>
-<script src="./assets/js/core.js?v=4"></script>
+<script src="./assets/data/site.js?v=5"></script>
+<script src="./assets/js/core.js?v=6"></script>
 <script src="./assets/js/search.js?v=4"></script>
 <script src="./assets/js/search-ui.js?v=4"></script>
-<script src="./assets/js/explore.js?v=4"></script>
-<script src="./assets/js/cards.js?v=4"></script>
+<script src="./assets/js/explore.js?v=5"></script>
+<script src="./assets/js/cards.js?v=5"></script>
 <script src="./assets/js/ferry-ui.js?v=1"></script>
 <script>
 // ============================================================================

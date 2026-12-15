@@ -275,3 +275,5 @@
 #yalHudPill #yalHudDot, body #yalMobPill .mdot { animation: none; background: #d9b98a; box-shadow: none; }
 /* Se permite el zoom del navegador (WCAG 1.4.4); se evita solo el zoom por doble toque sobre la interfaz. */
 html { touch-action: manipulation; }
+/* Sin canal de contacto configurado (assets/data/site.js) no se ofrecen sugerencias. */
+.lm-no-suggest [data-suggest] { display: none !important; }
