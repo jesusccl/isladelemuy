@@ -21,7 +21,7 @@
   // Hay canal para recibir sugerencias (correo o WhatsApp en assets/data/site.js)?
   // Si no, se ocultan los botones marcados con data-suggest.
   L.canSuggest = !!(L.site && (L.site.contactEmail || L.site.contactWhatsapp));
-  if (!L.canSuggest) document.documentElement.classList.add('lm-no-suggest');
+  if (!L.canSuggest && typeof document !== 'undefined') document.documentElement.classList.add('lm-no-suggest');
 
   // ------------------------------------------------------------------ categorías
   L.categories = (L.categoryGroups || []).flatMap(g => g.items);
