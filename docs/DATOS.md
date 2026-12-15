@@ -129,4 +129,4 @@ No uses lugares `sensitive` ni servicios públicos en las reglas; el validador l
 
 ## Contacto del sitio (`site.js`)
 
-`contactEmail` y `contactWhatsapp` (solo dígitos) definen adónde llegan las sugerencias de corrección. Mientras estén vacíos, el formulario permite copiar el mensaje y remite a la Municipalidad.
+`contactEmail` y `contactWhatsapp` (solo dígitos) definen adónde llegan las sugerencias de corrección. Mientras ambos estén vacíos, el sitio no muestra los botones «Sugerir un lugar» ni «Sugerir corrección». Al completar uno de los dos, aparecen solos.

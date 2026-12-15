@@ -60,7 +60,7 @@ Si algún día cambia el formato de una clave, crea una nueva (`_v2`) y migra lo
 
 - Cada ficha tiene «Sugerir corrección» y la barra de herramientas tiene «Sugerir un lugar».
 - El formulario arma un mensaje con el lugar, el campo y la corrección propuesta, y lo envía por correo o WhatsApp según `assets/data/site.js`.
-- Mientras no haya contacto configurado, el usuario puede copiar el mensaje.
+- Mientras no haya contacto configurado, esos botones no se muestran.
 - Antes de publicar una corrección, verifícala con una fuente y actualiza `verifiedAt`.
 
 ## Enlaces que acepta el mapa

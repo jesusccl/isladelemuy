@@ -412,6 +412,8 @@
     corregir(placeId) {
       const p = placeId ? app().byId(placeId) : null;
       const site = L.site || {};
+      if (!L.canSuggest) return { title: p ? 'Sugerir corrección' : 'Sugerir un lugar', back: null,
+        html: '<p class="lm-lead">Por ahora no tenemos un canal habilitado para recibir sugerencias. Pronto podrás enviarlas desde aquí.</p>' };
       const html = `<p class="lm-lead">${p ? `¿Algo no está bien en <b>${esc(p.name)}</b>? Cuéntanos qué corregir.` : '¿Tienes un negocio turístico en Lemuy o encontraste un error? Envíanos los datos.'}</p>
         <form class="lm-form" novalidate>
           <label>Tipo<select name="tipo"><option${p ? ' selected' : ''}>Corrección de un lugar</option><option${p ? '' : ' selected'}>Nuevo negocio o atractivo</option><option>Lugar cerrado o que ya no existe</option><option>Foto con licencia libre</option></select></label>

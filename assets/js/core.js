@@ -18,6 +18,11 @@
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   L.util = { esc, fmtCLP, toMin, slugify };
 
+  // Hay canal para recibir sugerencias (correo o WhatsApp en assets/data/site.js)?
+  // Si no, se ocultan los botones marcados con data-suggest.
+  L.canSuggest = !!(L.site && (L.site.contactEmail || L.site.contactWhatsapp));
+  if (!L.canSuggest) document.documentElement.classList.add('lm-no-suggest');
+
   // ------------------------------------------------------------------ categorías
   L.categories = (L.categoryGroups || []).flatMap(g => g.items);
   L.catMap = Object.fromEntries(L.categories.map(c => [c.id, c]));
