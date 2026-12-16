@@ -857,20 +857,6 @@ LEMUY.places = /*JSON*/[
   "source": "OpenStreetMap (© colaboradores de OSM, ODbL)"
  },
  {
-  "id": "osm_n7189013354",
-  "cat": "buses_taxis",
-  "name": "Chulchuy Alto",
-  "lat": -42.632381,
-  "lon": -73.713787,
-  "sector": "Chulchuy",
-  "type": "Paradero de Bus",
-  "desc": "",
-  "phone": "",
-  "address": "",
-  "gmap": "",
-  "source": "OpenStreetMap (© colaboradores de OSM, ODbL)"
- },
- {
   "id": "osm_n10947365207",
   "cat": "educacion",
   "name": "Escuela Rural San Juan De Lincay",

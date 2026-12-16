@@ -45,8 +45,6 @@ LEMUY.searchIntents = /*JSON*/[
    "terms": ["servicios", "servicio publico", "tramite", "oficina"] },
  { "id": "municipalidad", "label": "Municipalidad y servicios públicos", "cats": ["municipalidad"],
    "terms": ["municipalidad", "muni", "municipio", "alcaldia", "registro civil", "biblioteca", "informacion turistica", "oficina de turismo"] },
- { "id": "transporte", "label": "Paraderos", "cats": ["buses_taxis"],
-   "terms": ["bus", "buses", "micro", "paradero", "transporte", "taxi", "colectivo", "locomocion"] },
  { "id": "educacion", "label": "Escuelas y jardines", "cats": ["educacion"],
    "terms": ["escuela", "colegio", "jardin infantil", "liceo", "educacion"] },
  { "id": "deporte", "label": "Deporte", "cats": ["deporte"],

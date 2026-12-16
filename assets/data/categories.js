@@ -167,16 +167,6 @@ LEMUY.categoryGroups = /*JSON*/[
     "label": "Barcazas y muelles"
    },
    {
-    "id": "buses_taxis",
-    "name": "Paraderos y Transporte",
-    "color": "#db2777",
-    "core": true,
-    "svg": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"14\" rx=\"2\"/><path d=\"M4 12h16M7 18v2M17 18v2\"/>",
-    "short": "Buses",
-    "kind": "transporte",
-    "label": "Paraderos"
-   },
-   {
     "id": "talleres",
     "name": "Talleres y Vulcanización",
     "color": "#0284c7",

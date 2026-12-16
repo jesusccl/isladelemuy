@@ -37,7 +37,7 @@ SCHEMA_TYPE = {
     "cabanas": "LodgingBusiness", "campings": "Campground",
     "iglesias": "Church", "parques_miradores": "TouristAttraction",
     "cultura": "TouristAttraction", "ferry_muelles": "Place",
-    "buses_taxis": "BusStop", "talleres": "AutoRepair", "deporte": "SportsActivityLocation",
+    "talleres": "AutoRepair", "deporte": "SportsActivityLocation",
 }
 
 GENERIC_DESC = "Local registrado en Turismo Municipalidad de Puqueldón."
