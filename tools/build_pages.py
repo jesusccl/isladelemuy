@@ -50,7 +50,7 @@ SCHEMA_TYPE = {
     "cabanas": "LodgingBusiness", "campings": "Campground",
     "iglesias": "Church", "parques_miradores": "TouristAttraction",
     "cultura": "TouristAttraction", "ferry_muelles": "Place",
-    "buses_taxis": "Place", "talleres": "AutoRepair", "deporte": "SportsActivityLocation",
+    "talleres": "AutoRepair", "deporte": "SportsActivityLocation",
 }
 TOURISM_CATS = [c for c, v in CATS.items() if v.get("kind") == "turismo"]
 
@@ -343,7 +343,6 @@ def theme_pages():
     chul = BY_ID.get(FERRY["terminals"]["chulchuy"]["placeId"])
     T = FERRY["terminals"]
     gdir = f'https://www.google.com/maps/dir/?api=1&destination={T["huicha"]["lat"]},{T["huicha"]["lon"]}'
-    transporte = by_cats(["buses_taxis"])
 
     # Cómo llegar
     body = f"""
@@ -357,8 +356,7 @@ def theme_pages():
 </ul></section>
 <section><h2>Rampas de embarque</h2>{cards([x for x in [huicha, chul] if x])}</section>
 <section><h2>Moverse dentro de la isla</h2>
-<p>La isla tiene caminos rurales que conectan Chulchuy con Puqueldón, Ichuac, Aldachildo, Detif y los demás sectores. En el <a href="/">mapa interactivo</a> puedes calcular la ruta por camino entre dos lugares.</p>
-{cards(transporte) if transporte else ''}</section>"""
+<p>La isla tiene caminos rurales que conectan Chulchuy con Puqueldón, Ichuac, Aldachildo, Detif y los demás sectores. En el <a href="/">mapa interactivo</a> puedes calcular la ruta por camino entre dos lugares.</p></section>"""
     emit("/como-llegar/", page("/como-llegar/", "Cómo llegar a Isla Lemuy (Chiloé) en barcaza | isladelemuy.cl",
          "Cómo llegar a Isla Lemuy: cruce en barcaza de Huicha a Chulchuy por el Canal de Yal, horarios programados, tarifas y rampas de embarque.",
          "Cómo llegar a Isla Lemuy", body, [("/como-llegar/", "Cómo llegar")],
@@ -528,11 +526,11 @@ def theme_pages():
     # Servicios
     serv_groups = [("municipalidad", "Municipalidad y oficinas públicas"), ("salud_emergencias", "Salud"), ("educacion", "Educación"),
                    ("bencineras", "Combustible"), ("bancos_atm", "Cajero automático"), ("negocios", "Almacenes y comercio"),
-                   ("buses_taxis", "Transporte"), ("deporte", "Deporte"), ("ferry_muelles", "Muelles y rampas")]
+                   ("deporte", "Deporte"), ("ferry_muelles", "Muelles y rampas")]
     body = "".join(f'<section><h2>{e(t)}</h2>{cards(by_cats([c]))}</section>' for c, t in serv_groups if by_cats([c]))
     sv = by_cats([c for c, _ in serv_groups])
     emit("/servicios/", page("/servicios/", "Servicios en Isla Lemuy: salud, combustible, cajero y más | isladelemuy.cl",
-         "Servicios en Isla Lemuy: Municipalidad de Puqueldón, postas y centros de salud, combustible, cajero automático, almacenes, transporte y muelles.",
+         "Servicios en Isla Lemuy: Municipalidad de Puqueldón, postas y centros de salud, combustible, cajero automático, almacenes, barcazas y muelles.",
          "Servicios en Isla Lemuy", body, [("/servicios/", "Servicios")], ld=[item_list_ld("Servicios de Isla Lemuy", sv)]))
 
     # Emergencias
