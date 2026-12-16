@@ -141,7 +141,10 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
 <meta property="og:image" content="{e(img)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1f6f78">
-<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=4">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=4">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="preload" href="/assets/fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/pages.css?v={CSS_V}">
 <script type="application/ld+json">{ld_json}</script>
@@ -149,7 +152,7 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="top">
-  <a class="brand" href="/"><img src="/assets/favicon.svg?v=3" alt="" width="28" height="28"><span>Isla de Lemuy</span></a>
+  <a class="brand" href="/"><img src="/assets/favicon.svg?v=4" alt="" width="28" height="28"><span>Isla de Lemuy</span></a>
   <nav class="nav" aria-label="Secciones">{nav}</nav>
   <a class="cta" href="/">Abrir el mapa</a>
 </header>
