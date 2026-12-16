@@ -105,7 +105,7 @@ def map_url(**q):
 
 
 # ---------------------------------------------------------------- plantilla
-CSS_V = "1"
+CSS_V = "2"
 NAV = [("/que-hacer/", "Qué hacer"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
@@ -306,6 +306,30 @@ def ferry_notice():
             f'<a href="{e(O["web"])}" rel="noopener">sitio oficial</a>. Itinerario revisado: {fecha(S.get("verifiedAt"))}.</div>')
 
 
+def faq(items):
+    """Preguntas frecuentes: devuelve (html, ld). Las respuestas pueden traer HTML
+    simple (enlaces); en el JSON-LD van como texto plano."""
+    import re as _re
+    html_ = "".join(f"<h3>{e(q)}</h3><p>{a}</p>" for q, a in items)
+    ld = {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q,
+         "acceptedAnswer": {"@type": "Answer", "text": _re.sub(r"<[^>]+>", "", a)}} for q, a in items]}
+    return f'<section class="faq"><h2>Preguntas frecuentes</h2>{html_}</section>', ld
+
+
+def y_list(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " y " + xs[-1]
+
+
+def sectors_of(ps):
+    out = []
+    for p in ps:
+        sec = p.get("sector")
+        if sec and sec not in out:
+            out.append(sec)
+    return out
+
+
 # ------------------------------------------------------------- generación
 OUT = []          # (ruta, html, indexable)
 
@@ -370,10 +394,28 @@ def theme_pages():
 <li>{e(FERRY["crossingNote"])}</li>
 <li>El horario puede cambiar por clima, mantención o demanda. Confírmalo con el operador.</li>
 <li><a href="/barcazas/">Tarifas y naves</a> · <a href="/como-llegar/">Cómo llegar a Huicha</a></li></ul></section>"""
+    n_lem, n_chi = len(all_departures("lemuy")), len(all_departures("chiloe"))
+    tar = {t["id"]: t for t in FERRY["tariffs"]["items"]}
+    st = "vigentes" if FERRY["tariffs"]["status"] == "vigente" else "referenciales"
+    O = FERRY["operator"]
+    faq_html, faq_ld = faq([
+        ("¿Cuánto dura el cruce en barcaza a Isla Lemuy?", e(FERRY["crossingNote"])),
+        ("¿La barcaza a Lemuy funciona de noche?",
+         f'{e(FERRY["service"])} El itinerario programado tiene {n_lem} salidas diarias de Huicha a Chulchuy y {n_chi} de Chulchuy a Huicha.'),
+        ("¿Dónde se toma la barcaza a Isla Lemuy?",
+         'En la rampa de Huicha, en la Ruta W-853, a 4 km de Chonchi (Isla Grande de Chiloé). La barcaza llega a la rampa de Chulchuy, en Isla Lemuy. '
+         'Ver <a href="/como-llegar/">cómo llegar</a>.'),
+        ("¿Cuánto cuesta cruzar a Isla Lemuy?",
+         f'Según las tarifas {st} de {e(O["name"])}, los pasajeros a pie no pagan y un auto, camioneta o furgón de hasta 5,5 m paga '
+         f'{clp(tar["auto"]["price"])} por cruce. Revisa todas las tarifas en <a href="/barcazas/">barcazas</a>.'),
+        ("¿Este horario es en tiempo real?",
+         f'No. Es el horario programado y puede cambiar por clima, mantención o demanda. Confírmalo con {e(O["name"])} al {e(O["phone"])}.'),
+    ])
+    body += faq_html
     emit("/horarios-barcaza-lemuy/", page("/horarios-barcaza-lemuy/", "Horario barcaza Huicha – Chulchuy (Isla Lemuy) | isladelemuy.cl",
          "Horario programado de la barcaza a Isla Lemuy: todas las salidas de Huicha a Chulchuy y de Chulchuy a Huicha, por hora. Servicio las 24 horas.",
          "Horario de la barcaza a Isla Lemuy", body, [("/barcazas/", "Barcazas"), ("/horarios-barcaza-lemuy/", "Horarios")],
-         lead=e(FERRY["schedule"]["label"]) + ". Salidas en ambos sentidos."))
+         ld=[faq_ld], lead=e(FERRY["schedule"]["label"]) + ". Salidas en ambos sentidos."))
 
     # Qué hacer
     groups = [("iglesias", "/iglesias-unesco/", "Iglesias de Chiloé"), ("parques_miradores", "/miradores/", "Miradores, parques y playas"),
@@ -390,9 +432,29 @@ def theme_pages():
     tours_html = '<ul class="cards">' + "".join(tour_card(t) for t in feat) + "</ul>"
     body = f'<section><h2>Rutas recomendadas <a class="more" href="/rutas-turisticas/">Ver las {len(TOURS)}</a></h2>{tours_html}</section>' + "".join(secs)
     tour_ps = [p for p in PLACES if p["cat"] in TOURISM_CATS]
+    n_mir, n_rest = len(by_cats(["parques_miradores"])), len(by_cats(["restaurantes"]))
+    by_slug = {t["slug"]: t for t in TOURS}
+    dur = [by_slug[x] for x in ("lemuy-en-medio-dia", "lemuy-en-un-dia", "lemuy-en-dos-dias") if x in by_slug]
+    intro = ('<section><p>Isla Lemuy, en la comuna de Puqueldón (Chiloé), combina patrimonio, paisaje y gastronomía a pocos minutos de Chonchi. '
+             'Lo más conocido son sus tres <a href="/iglesias-unesco/">iglesias Patrimonio de la Humanidad</a> (Ichuac, Aldachildo y Detif); '
+             f'además hay {n_mir} <a href="/miradores/">miradores, parques y playas</a>, lugares ligados a la mitología chilota y '
+             f'{n_rest} <a href="/restaurantes/">fogones, cafés y restaurantes</a>.</p></section>')
+    faq_html, faq_ld = faq([
+        ("¿Qué ver en Isla Lemuy?",
+         'Las iglesias de Ichuac, Aldachildo y Detif, declaradas Patrimonio de la Humanidad por la UNESCO, y los miradores y playas de la isla. '
+         'La <a href="/rutas/tres-iglesias-unesco/">ruta de las tres iglesias</a> las une en medio día.'),
+        ("¿Cuánto tiempo se necesita para recorrer Isla Lemuy?",
+         "Hay rutas recomendadas para " + y_list([f'{e(t["duration"].lower())} (<a href="/rutas/{t["slug"]}/">{e(t["name"])}</a>)' for t in dur]) + "."),
+        ("¿Se puede visitar Isla Lemuy en el día?",
+         'Sí. La rampa de Huicha está a 4 km de Chonchi, el cruce dura pocos minutos y hay rutas de medio día. '
+         'Revisa el <a href="/horarios-barcaza-lemuy/">horario de la barcaza</a> antes de ir.'),
+        ("¿Dónde comer en Isla Lemuy?",
+         f'El mapa registra {n_rest} fogones, cafés y restaurantes. Revisa la lista en <a href="/restaurantes/">dónde comer</a> y confirma horarios con cada local.'),
+    ])
+    body = intro + body + faq_html
     emit("/que-hacer/", page("/que-hacer/", "Qué hacer en Isla Lemuy: iglesias, miradores y rutas | isladelemuy.cl",
          "Qué hacer en Isla Lemuy, Chiloé: iglesias Patrimonio de la Humanidad, miradores, playas, cultura y mitología, gastronomía y rutas recomendadas.",
-         "Qué hacer en Isla Lemuy", body, [("/que-hacer/", "Qué hacer")], ld=[item_list_ld("Lugares turísticos de Isla Lemuy", sort_places(tour_ps))],
+         "Qué hacer en Isla Lemuy", body, [("/que-hacer/", "Qué hacer")], ld=[item_list_ld("Lugares turísticos de Isla Lemuy", sort_places(tour_ps)), faq_ld],
          lead=f"{len(tour_ps)} lugares turísticos en el mapa, ordenados por tipo."))
 
     # Alojamientos / camping / restaurantes / miradores / iglesias
@@ -402,9 +464,25 @@ def theme_pages():
             f'<section><h2>Camping <a class="more" href="/camping/">Ver detalle</a></h2>{cards(camp)}</section>'
             f'<div class="actions">{map_btn(map_url(ver="dormir"), "Ver alojamientos en el mapa")}</div>'
             '<p class="muted">Precios y disponibilidad: consulta directamente con cada establecimiento.</p>')
-    emit("/alojamientos/", page("/alojamientos/", "Dónde dormir en Isla Lemuy: cabañas y camping | isladelemuy.cl",
-         f"Alojamiento en Isla Lemuy, Chiloé: {len(cab)} cabañas u hospedajes y {len(camp)} campings registrados, con ubicación en el mapa y contacto.",
-         "Dónde dormir en Isla Lemuy", body, [("/alojamientos/", "Alojamiento")], ld=[item_list_ld("Alojamiento en Isla Lemuy", cab + camp)]))
+    camp_secs = sectors_of(camp)
+    faq_html, faq_ld = faq([
+        ("¿Hay hoteles en Isla Lemuy?",
+         f'En el registro de este mapa no figuran hoteles. La oferta de alojamiento es de hospedajes, cabañas y lodge ({len(cab)} lugares) '
+         f'y de campings ({len(camp)} lugares).'),
+        ("¿Dónde acampar en Isla Lemuy?",
+         f'Hay {len(camp)} campings y agroturismos registrados' + (f', en {y_list([e(x) for x in camp_secs])}' if camp_secs else '') +
+         '. Ver <a href="/camping/">camping en Isla Lemuy</a>.'),
+        ("¿Cuánto cuesta alojar en Isla Lemuy?",
+         "No publicamos precios: cambian según temporada. Consulta valores y disponibilidad directamente con cada alojamiento."),
+        ("¿Cómo llego a mi alojamiento?",
+         'Cruzando en <a href="/horarios-barcaza-lemuy/">barcaza de Huicha a Chulchuy</a>. En el <a href="/">mapa interactivo</a> puedes calcular la ruta por camino hasta cada lugar.'),
+    ])
+    intro = ('<section><p>En Isla Lemuy se puede alojar en hospedajes, cabañas, un lodge y campings repartidos por la isla, '
+             'desde Puqueldón hasta Detif. Cada ficha muestra la ubicación en el mapa y el contacto cuando está disponible.</p></section>')
+    body = intro + body + faq_html
+    emit("/alojamientos/", page("/alojamientos/", "Alojamiento en Isla Lemuy: hospedajes, cabañas y camping | isladelemuy.cl",
+         f"Dónde alojar en Isla Lemuy, Chiloé: {len(cab)} hospedajes y cabañas y {len(camp)} campings registrados, con ubicación en el mapa y contacto.",
+         "Alojamiento en Isla Lemuy", body, [("/alojamientos/", "Alojamiento")], ld=[item_list_ld("Alojamiento en Isla Lemuy", cab + camp), faq_ld]))
     emit("/camping/", page("/camping/", "Camping en Isla Lemuy, Chiloé | isladelemuy.cl",
          f"Campings y agroturismo en Isla Lemuy: {len(camp)} lugares para acampar con ubicación, sector y contacto cuando está disponible.",
          "Camping en Isla Lemuy", cards(camp) + f'<div class="actions">{map_btn(map_url(ver="camping"), "Ver campings en el mapa")}</div>'

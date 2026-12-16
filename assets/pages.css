@@ -95,3 +95,5 @@ thead th { color: var(--ink-3); font-weight: 600; font-size: .85rem; }
 
 .foot { margin-top: 3rem; padding: 24px 0 calc(24px + env(safe-area-inset-bottom)); background: #f1ebdf; color: var(--ink-2); font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.faq h3 { margin-top: 1.1rem; }
+.faq p { margin: 0 0 .4rem; max-width: 70ch; color: var(--ink-2); }
