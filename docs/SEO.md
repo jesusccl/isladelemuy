@@ -52,6 +52,12 @@ GitHub Pages no permite redirecciones del servidor. Por eso cada alias es una p�
 - enlaces internos que no estén rotos;
 - que el sitemap solo tenga páginas existentes.
 
+### Texto visible y preguntas frecuentes
+
+- La portada (`index.html` y `mobile.html`) tiene un bloque visible «Sobre Isla de Lemuy» al final de la pestaña Inicio (escritorio) y del menú (celular), con enlaces a las páginas principales. En escritorio el único H1 es el del panel; `tools/build_seo.py` baja a H2 el título del bloque oculto de `index.html`.
+- `/que-hacer/`, `/alojamientos/` y `/horarios-barcaza-lemuy/` tienen texto introductorio y preguntas frecuentes (`faq()` en `tools/build_pages.py`, con JSON-LD `FAQPage`). Las respuestas se calculan desde los datos (salidas, tarifas, cantidades, sectores): al cambiar los datos, basta regenerar.
+- Solo se responden preguntas con información verificada; por ejemplo, «¿Hay hoteles?» dice que el registro no tiene hoteles, sin inventar oferta.
+
 ### Search Console
 
 1. Verifica la propiedad `isladelemuy.cl` (registro DNS TXT).

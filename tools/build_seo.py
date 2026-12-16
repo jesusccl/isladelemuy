@@ -152,12 +152,18 @@ body_block = (
     "<!-- SEO-BODY:END -->"
 )
 
+# index.html ya tiene un H1 visible ("Isla de Lemuy") en el panel lateral: ahí el
+# título del bloque oculto baja a H2 para que la página tenga un solo H1.
+H1_TXT = "Isla de Lemuy: mapa turístico de Puqueldón, Chiloé"
 for name in ("index.html", "mobile.html"):
     f = ROOT / name
     s = f.read_text(encoding="utf-8")
+    body = body_block
+    if name == "index.html":
+        body = body.replace(f"<h1>{H1_TXT}</h1>", f"<h2>{H1_TXT}</h2>", 1)
     for tag, block, anchor in (
         ("SEO-HEAD", head_block, "</head>"),
-        ("SEO-BODY", body_block, None),
+        ("SEO-BODY", body, None),
     ):
         pat = re.compile(rf"<!-- {tag}:START.*?<!-- {tag}:END -->", re.S)
         if pat.search(s):

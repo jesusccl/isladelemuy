@@ -536,7 +536,7 @@ LEMUY.places = /*JSON*/[
  {
   "id": "muni_14",
   "cat": "parques_miradores",
-  "name": "PARQUE AVENTURA EL CALEUCHE",
+  "name": "Parque Aventura El Caleuche",
   "lat": -42.610687,
   "lon": -73.699187,
   "sector": "Hueñoco / Pindal",
