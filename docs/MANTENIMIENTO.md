@@ -94,3 +94,10 @@ Recomendaciones:
 - Respeta `prefers-reduced-motion`.
 - No vuelvas a bloquear el zoom del navegador (`maximum-scale`).
 - Para auditar, usa axe DevTools o Lighthouse.
+
+## Versión móvil
+
+- `mobile.html` tiene el mapa y su lógica; `assets/mobile.css`, los estilos; `assets/js/mobile-ui.js`, la vista «Explorar» y el carrusel de resultados.
+- **Imperdibles** se arma solo: lugares turísticos con foto propia (no «del entorno») en `assets/data/photos.js`. Al agregar una foto con licencia, el lugar aparece ahí.
+- **Mi ubicación** se pide solo cuando la persona toca el botón. No se guarda ni se envía.
+- Si cambias alguno de estos archivos, sube su `?v=` en `mobile.html`.
