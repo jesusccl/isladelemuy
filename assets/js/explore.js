@@ -109,7 +109,13 @@
         c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = wOut; c.stroke();
         c.strokeStyle = a.color || '#7c3aed'; c.lineWidth = wIn; c.stroke();
       });
-      c.setLineDash([]);
+      c.restore();
+    },
+    // Números de parada: se dibujan después de los íconos para que nada los tape
+    drawStops(c, w2s, zoom) {
+      const a = this.active;
+      if (!a) return;
+      c.save();
       const r = zoom > 1.2 ? 13 : 11;
       a.stops.forEach((p, i) => {
         const s = w2s(p.x, p.y);
@@ -514,6 +520,6 @@
 
   S.on('app', () => setTimeout(() => checkBadges(true), 0));
 
-  L.explore = { QUICK, quickChipsHtml, bindQuick, runQuick, open, close, isOpen, refresh, toast, svg, toggleTrip, inTrip, onVisitedChange, applyUrl, shareLink, badgeProgress, passportPlaces, clearMap, fmtKm, fmtMin };
+  L.explore = { views: VIEWS, QUICK, quickChipsHtml, bindQuick, runQuick, open, close, isOpen, refresh, toast, svg, toggleTrip, inTrip, onVisitedChange, applyUrl, shareLink, badgeProgress, passportPlaces, clearMap, fmtKm, fmtMin };
   L.tourLayer = tourLayer;
 })();

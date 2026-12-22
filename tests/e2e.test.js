@@ -160,6 +160,44 @@ async function page(browser, base, size, file, q) {
     ok(/Compartir/.test(card), `${size.name}: la ficha tiene acción de compartir`);
     if (shots) await p.screenshot({ path: path.join(shots, `${size.name}-ficha.png`) });
 
+    if (size.mobile) {
+      // Barcaza y luego un lugar: los botones de la ficha vuelven a ser los del lugar
+      const btn = await p.evaluate(() => {
+        closeSheet(); openBoatSheet(getActiveFerryStates(performance.now())[0]);
+        LEMUY.app.select('c_plz1'); document.getElementById('sheetVisBtn').click();
+        return { vis: LEMUY.app.isVisited('c_plz1'), ferry: yalMobOpen, gmap: document.getElementById('sheetGmap').textContent };
+      });
+      ok(btn.vis && !btn.ferry && /Cómo llegar/.test(btn.gmap), `${size.name}: «Marcar visitado» funciona después de ver una barcaza`);
+
+      // Explorar -> tema -> carrusel de resultados -> quitar filtro
+      await p.evaluate(() => closeSheet());
+      await p.click('#bottomNav [data-nav=explorar]');
+      await p.waitForTimeout(300);
+      const ex = await p.evaluate(() => document.querySelector('.lm-panel').innerText);
+      ok(/Imperdibles/.test(ex) && /horario programado/i.test(ex), `${size.name}: Explorar muestra imperdibles y barcazas programadas`);
+      if (shots) await p.screenshot({ path: path.join(shots, `${size.name}-explorar.png`) });
+      await p.click('.lm-panel [data-quick=comer]');
+      await p.waitForTimeout(400);
+      const rail = await p.evaluate(() => ({ n: document.querySelectorAll('#rail [data-place]').length, m: LEMUY.app.pois().filter(x => x.cat === 'restaurantes').length }));
+      ok(rail.n > 0 && rail.n === rail.m, `${size.name}: el carrusel lista los resultados del mapa (${rail.n}/${rail.m})`);
+      if (shots) await p.screenshot({ path: path.join(shots, `${size.name}-carrusel.png`) });
+      await p.click('#rail .rail-x');
+      ok(await p.evaluate(() => document.getElementById('rail').hidden && !filtersActive()), `${size.name}: cerrar el carrusel quita el filtro`);
+
+      // Ubicación: con permiso ordena por cercanía
+      await ctx.grantPermissions(['geolocation']);
+      await ctx.setGeolocation({ latitude: -42.6, longitude: -73.67 });
+      await p.click('#locateBtn');
+      await p.waitForTimeout(700);
+      const me = await p.evaluate(() => { LEMUY.explore.open('explorar'); return { on: !!me && me.onIsland, near: document.querySelectorAll('.mx-list li').length }; });
+      ok(me.on && me.near === 5, `${size.name}: «Cerca de ti» usa la ubicación`);
+      await p.evaluate(() => LEMUY.explore.close());
+
+      // Barcaza y clima no se pisan
+      const strip = await p.evaluate(() => { const w = document.getElementById('wxMobPill'); w.innerHTML = '<span class="wx-temp">12°</span><span class="wx-wind">Ráfagas 88 km/h NO</span>'; w.hidden = false; const a = document.getElementById('yalMobSummary').getBoundingClientRect(), b = w.getBoundingClientRect(); return a.right <= b.left + 1; });
+      ok(strip, `${size.name}: el clima no tapa la barcaza`);
+    }
+
     ok(errs.length === 0, `${size.name}: sin errores de JavaScript ${errs.join(' | ')}`);
     await ctx.close();
   }
