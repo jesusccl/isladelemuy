@@ -121,7 +121,11 @@ El mapa calcula la distancia y el tiempo por camino. `build_pages.py` crea `/rut
 - `name`, `organizer` y `start` (AAAA-MM-DD); `end` solo si dura más de un día;
 - `place`: tal como lo informa la organización. Si no se sabe, déjalo vacío y la página dirá «Lugar por confirmar»;
 - `placeId` o `sector` (opcionales): enlazan la ficha o el sector;
-- `type`: `gastronomia`, `tradicion`, `musica` o `deporte`.
+- `type`: `gastronomia`, `tradicion`, `musica` o `deporte` (color y filtro);
+- imagen, en este orden de prioridad:
+  - `img` e `imgCredit`: foto propia. Guárdala en `assets/fotos/` como WebP de 960 px de ancho y agrega, por ejemplo, `"img": "/assets/fotos/minga-liucura.webp", "imgCredit": "Foto: Nombre"`. Reemplaza a la imagen anterior sin borrar nada más;
+  - `photo` y `caption`: una clave de `photos.js`. Es una foto del lugar, no de la fiesta, y el pie lo dice;
+  - `art`: una ilustración de `assets/ilustraciones/`.
 
 De ahí salen `/calendario-verano/`, el archivo `.ics` y el bloque «Próximas actividades» de la portada, que avanza solo según la fecha y desaparece al terminar la temporada. Cada año reemplaza los datos y **mantén la misma dirección**, para no perder la posición ganada en Google. `LEMUY.eclipse` alimenta `/eclipse-2027/`.
 

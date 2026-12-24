@@ -250,6 +250,17 @@ def main():
             err(f"{tag}: lugar desconocido {x['placeId']}")
         if x.get("sector") and x["sector"] not in sector_ids:
             err(f"{tag}: sector desconocido {x['sector']}")
+        if x.get("type") not in ("gastronomia", "tradicion", "musica", "deporte"):
+            err(f"{tag}: type desconocido {x.get('type')}")
+        root = Path(__file__).resolve().parent.parent
+        if x.get("img"):
+            if not (root / x["img"].lstrip("/")).is_file():
+                err(f"{tag}: no existe la imagen {x['img']}")
+        elif x.get("photo"):
+            if x["photo"] not in photos.get("pool", {}) or not x.get("caption"):
+                err(f"{tag}: photo debe existir en photos.js y llevar caption")
+        elif not x.get("art") or not (root / "assets" / "ilustraciones" / f"{x['art']}.svg").is_file():
+            err(f"{tag}: necesita img, photo o art (ilustración existente)")
         if not x.get("place"):
             pending.append(f"{x.get('name')}: lugar de la actividad")
 

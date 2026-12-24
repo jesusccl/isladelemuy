@@ -299,6 +299,16 @@ html { touch-action: manipulation; }
 .ev-t { min-width: 0; }
 .ev-t b { display: block; font-size: 13.5px; font-weight: 650; line-height: 1.3; }
 .ev-t small { font-size: 12.5px; color: var(--lm-ink-3); }
+.ev-cards { list-style: none; display: flex; gap: 12px; margin: 14px -16px 0; padding: 0 16px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; scrollbar-width: none; }
+.ev-cards::-webkit-scrollbar { display: none; }
+.ev-cards li { flex: 0 0 238px; scroll-snap-align: start; }
+.ev-cards a { position: relative; display: block; height: 100%; border: 1px solid var(--lm-line); border-radius: 16px; overflow: hidden; background: #fff; color: var(--lm-ink); text-decoration: none; }
+.ev-m { position: relative; display: block; aspect-ratio: 16 / 10; background: linear-gradient(145deg, #1f6f78, #14424a); overflow: hidden; }
+.ev-m img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ev-m .mc-credit { position: absolute; left: auto; right: 0; bottom: 0; max-width: 100%; padding: 2px 7px; background: rgba(8, 24, 28, .78); color: #fff; font-size: 10.5px; line-height: 1.35; border-radius: 8px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-cards .ev-d { position: absolute; left: 9px; top: 9px; width: 48px; padding: 5px 0; border-radius: 11px; background: #fffdf8; }
+.ev-cards .ev-t { display: block; padding: 10px 12px 13px; }
+.ev-cards a:focus-visible { outline: 2.5px solid var(--lm-accent); outline-offset: -2px; }
 .ev-all { display: inline-flex; align-items: center; min-height: 44px; color: var(--lm-accent); font-size: 13.5px; font-weight: 650; text-decoration: none; }
 .ev-all:hover { text-decoration: underline; }
 .ev-ecl:focus-visible, .ev-list a:focus-visible, .ev-all:focus-visible { outline: 2.5px solid var(--lm-accent); outline-offset: 2px; }

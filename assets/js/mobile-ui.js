@@ -56,7 +56,7 @@
     const located = km(pois[0]) !== null;
     const near = located ? sortPlaces(pois.filter(p => L.isTourism(p) && !p.sensitive)).slice(0, 5) : [];
     const tours = (L.tours || []).filter(t => t.featured);
-    const events = L.eventsUI.html(null, 3);
+    const events = L.eventsUI.html(null, 6, true);
     const html = `
       <button type="button" class="mx-ferry" data-go="ferry"><span class="mx-ferry-h">${L.explore.svg('ferry', 17)} Próximas barcazas <i>horario programado</i></span>
         <span class="mx-ferry-t">${dep(s.lemuy, 'Hacia Lemuy')}${dep(s.chiloe, 'Hacia Chiloé')}</span></button>

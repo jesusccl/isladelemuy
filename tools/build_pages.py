@@ -105,12 +105,12 @@ def map_url(**q):
 
 
 # ---------------------------------------------------------------- plantilla
-CSS_V = "3"
+CSS_V = "4"
 NAV = [("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
 
-def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=None, lead=""):
+def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=None, lead="", hero=None, scripts=()):
     url = SITE + path
     crumbs = [("/", "Mapa")] + crumbs
     bc_ld = {"@type": "BreadcrumbList", "itemListElement": [
@@ -122,6 +122,10 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
         f'<a href="{e(u)}">{e(n)}</a>' if i < len(crumbs) - 1 else f'<span aria-current="page">{e(n)}</span>'
         for i, (u, n) in enumerate(crumbs))
     nav = "".join(f'<a href="{u}"{" aria-current=\"page\"" if u == path else ""}>{e(n)}</a>' for u, n in NAV)
+    head = f"<h1>{e(h1)}</h1>\n  " + (f'<p class="lead">{lead}</p>' if lead else "")
+    if hero:  # portada a todo el ancho: fondo + título + contenido extra
+        head = f'<div class="hx {hero.get("cls", "")}">{hero["bg"]}<div class="hx-t"><h1>{e(h1)}</h1><p class="lead">{lead}</p>{hero.get("extra", "")}</div></div>'
+    js = "".join(f'<script src="{s}" defer></script>\n' for s in scripts)
     img = og_image or SITE + "/assets/og-image.jpg"
     return f"""<!DOCTYPE html>
 <html lang="es-CL">
@@ -158,8 +162,7 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
 </header>
 <main id="contenido" class="wrap">
   <nav class="crumbs" aria-label="Ruta de navegación">{crumbs_html}</nav>
-  <h1>{e(h1)}</h1>
-  {f'<p class="lead">{lead}</p>' if lead else ''}
+  {head}
   {body}
 </main>
 <footer class="foot">
@@ -169,7 +172,7 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
     <p><a href="/">Mapa interactivo</a> · <a href="/como-llegar/">Cómo llegar</a> · <a href="/horarios-barcaza-lemuy/">Horarios de la barcaza</a> · <a href="/servicios/">Servicios</a> · <a href="/sitemap.xml">Mapa del sitio</a></p>
   </div>
 </footer>
-</body>
+{js}</body>
 </html>
 """
 
@@ -569,6 +572,30 @@ def ev_when(x):
     return f"{DIAS[a.weekday()]} {a.day} y {DIAS[b.weekday()].lower()} {b.day} de {MESES[b.month - 1]}"
 
 
+EV_TYPES = {"gastronomia": "Gastronomía", "tradicion": "Tradición", "musica": "Música y festivales", "deporte": "Deporte"}
+
+
+def commons_thumb(url, w):
+    """Miniatura de Wikimedia. Los originales sin miniatura solo se piden a 330 px."""
+    import re as _re
+    if "/thumb/" in url:
+        return _re.sub(r"/\d+px-", f"/{w}px-", url)
+    m = _re.match(r"^https://upload\.wikimedia\.org/wikipedia/commons/(\w/\w\w)/([^/]+)$", url)
+    return f"https://thumb.wikimedia.org/wikipedia/commons/thumb/{m[1]}/{m[2]}/330px-{m[2]}" if m else url
+
+
+def ev_media(x):
+    """Foto propia (img), foto del lugar (photo) o ilustración (art), en ese orden."""
+    if x.get("img"):
+        return (f'<img src="{e(x["img"])}" alt="{e(x["name"])}" loading="lazy" decoding="async" width="640" height="400">'
+                + (f'<small class="cr">{e(x["imgCredit"])}</small>' if x.get("imgCredit") else ""))
+    if x.get("photo"):
+        author, lic, src = PHOTOS["credits"][x["photo"]]
+        return (f'<img src="{e(commons_thumb(PHOTOS["pool"][x["photo"]], 500))}" alt="{e(x["caption"])}" loading="lazy" decoding="async" width="640" height="400" '
+                f'referrerpolicy="no-referrer" onerror="this.remove()"><a class="cr" href="{e(src)}" rel="noopener">{e(x["caption"])} · {e(author)} · {e(lic)}</a>')
+    return f'<img src="/assets/ilustraciones/{e(x["art"])}.svg" alt="" loading="lazy" decoding="async" width="640" height="400">'
+
+
 def ev_li(x):
     a, b = ev_dates(x)
     place = e(x["place"]) if x.get("place") else "Lugar por confirmar con la organización"
@@ -578,8 +605,9 @@ def ev_li(x):
         place = f'<a href="/sectores/{SECTOR_BY_ID[x["sector"]]["slug"]}/">{place}</a>'
     days = f"{a.day}" if a == b else f"{a.day}–{b.day}"
     dow = DIAS[a.weekday()] if a == b else f"{DIAS[a.weekday()][:3]} y {DIAS[b.weekday()][:3].lower()}"
-    return (f'<li id="{e(x["id"])}" data-end="{b.isoformat()}"><div class="d">{dow}<b>{days}</b>{MESES[a.month - 1]}</div>'
-            f'<div><h3>{e(x["name"])}</h3><p>{place}</p><p>Organiza: {e(x["organizer"])}</p></div></li>')
+    return (f'<li id="{e(x["id"])}" class="evc t-{x["type"]}" data-type="{x["type"]}" data-start="{a.isoformat()}" data-end="{b.isoformat()}">'
+            f'<div class="evc-m">{ev_media(x)}<div class="d">{dow}<b>{days}</b>{MESES[a.month - 1]}</div></div>'
+            f'<div class="evc-b"><span class="ty">{EV_TYPES[x["type"]]}</span><h3>{e(x["name"])}</h3><p>{place}</p><p class="muted">Organiza: {e(x["organizer"])}</p></div></li>')
 
 
 def ev_ld(x):
@@ -593,7 +621,7 @@ def ev_ld(x):
     return {"@type": "Event", "@id": f"{SITE}{CAL_PATH}#{x['id']}", "name": x["name"], "url": f"{SITE}{CAL_PATH}#{x['id']}",
             "startDate": a.isoformat(), "endDate": b.isoformat(), "location": loc,
             "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-            "image": SITE + "/assets/og-calendario.jpg",
+            "image": SITE + (x.get("img") or "/assets/og-calendario.jpg"),
             "description": f"{x['name']}, {ev_when(x).lower()} de {a.year} en Isla Lemuy, Chiloé. Organiza: {x['organizer']}.",
             "organizer": {"@type": "Organization", "name": x["organizer"]}}
 
@@ -640,7 +668,7 @@ def event_pages():
     months = {}
     for x in items:
         months.setdefault(ev_dates(x)[0].month, []).append(x)
-    secs = "".join(f'<section><h2>{MESES[m - 1].capitalize()} {year}</h2><ul class="cal">{"".join(ev_li(x) for x in xs)}</ul></section>'
+    secs = "".join(f'<section class="mes"><h2>{MESES[m - 1].capitalize()} {year}</h2><ul class="cal">{"".join(ev_li(x) for x in xs)}</ul></section>'
                    for m, xs in months.items())
     minga = next(x for x in items if x["id"] == "minga-tiradura-de-casa-liucura")
     papa = next(x for x in items if x["id"] == "en-isla-lemuy-esta-la-papa")
@@ -661,23 +689,33 @@ def event_pages():
         ("¿Cómo llego a Isla Lemuy?",
          'En barcaza desde la rampa de Huicha, a 4 km de Chonchi. Revisa el <a href="/horarios-barcaza-lemuy/">horario programado</a> y <a href="/como-llegar/">cómo llegar</a>.'),
     ])
+    slides = ["paisaje_lemuy", "puqueldon_pan", "curanto_lemuy1", "sur_lemuy"]
+    bg = "".join(f'<img {"src" if i == 0 else "data-src"}="{e(PHOTOS["pool"][k])}" alt="" width="960" height="600" referrerpolicy="no-referrer" onerror="this.remove()"'
+                 f'{" class=on fetchpriority=high" if i == 0 else ""}>' for i, k in enumerate(slides))
+    cr = " · ".join(dict.fromkeys(f'<a href="{e(PHOTOS["credits"][k][2])}" rel="noopener">{e(PHOTOS["credits"][k][0])}</a> ({e(PHOTOS["credits"][k][1])})' for k in slides))
+    hero = {"bg": bg, "extra": '<p class="cd" id="cd" hidden></p>'}
+    types = [t for t in EV_TYPES if any(x["type"] == t for x in items)]
+    chips = ('<div class="fil" role="group" aria-label="Filtrar actividades" hidden><button type="button" data-f="" aria-pressed="true">Todas</button>'
+             + "".join(f'<button type="button" class="t-{t}" data-f="{t}" aria-pressed="false">{EV_TYPES[t]}</button>' for t in types) + "</div>")
     body = f"""
 <a class="ecl" href="{ECL_PATH}"><i aria-hidden="true"></i><span><b>6 de febrero: eclipse anillo de fuego</b><span>Se verá desde toda la isla, con el anillo de {ECL["ringStart"]} a {ECL["ringEnd"]}. Horarios y cómo mirarlo sin riesgo.</span></span></a>
 <div class="actions">{map_btn(ICS_PATH, "Agregar todo a mi calendario")}{map_btn("/horarios-barcaza-lemuy/", "Horario de la barcaza")}{map_btn("/alojamientos/", "Dónde alojar")}</div>
+{chips}
 {secs}
 <p class="muted">Horario general informado: {e(EVENTS["timeNote"].lower())}. Fuente: {e(EVENTS["source"])}. Revisado: {fecha(EVENTS["verifiedAt"])}. Las fechas pueden cambiar: confirma con la organización o con la Municipalidad de Puqueldón, {MUNI_TEL}.</p>
+<p class="muted">Las fotos muestran los lugares y la gastronomía de la zona, no las fiestas. Fotos de portada: {cr}.</p>
 <section><h2>Planifica el día</h2><ul class="plain">
 <li><a href="/como-llegar/">Cómo llegar a Isla Lemuy</a> y <a href="/barcazas/">tarifas de la barcaza</a></li>
 <li><a href="/restaurantes/">Dónde comer</a> y <a href="/camping/">dónde acampar</a></li>
 <li><a href="/rutas/lemuy-en-un-dia/">Ruta para conocer Lemuy en un día</a></li></ul></section>
-{faq_html}
-<script>(function(){{var d=new Intl.DateTimeFormat('en-CA',{{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}}).format(new Date());document.querySelectorAll('.cal li').forEach(function(x){{if(x.dataset.end<d)x.classList.add('past');}});}})();</script>"""
+{faq_html}"""
     emit(CAL_PATH, page(CAL_PATH, f"Fiestas costumbristas Isla Lemuy {EVENTS['season'].lower()}: calendario",
          f"Calendario {EVENTS['season'].lower()} de Isla Lemuy, Chiloé: {len(items)} fiestas costumbristas, mingas, peñas, trillas y festivales, con fecha, lugar y organizador.",
          f"Calendario de actividades en Isla Lemuy, {EVENTS['season'].lower()}", body,
          [("/que-hacer/", "Qué hacer"), (CAL_PATH, f"Calendario {EVENTS['season'].lower()}")],
          ld=[ev_ld(x) for x in items] + [faq_ld], og_image=SITE + "/assets/og-calendario.jpg",
-         lead=f"{len(items)} fiestas costumbristas, mingas, peñas y festivales en la comuna de Puqueldón, del {span}."))
+         lead=f"{len(items)} fiestas costumbristas, mingas, peñas y festivales en la comuna de Puqueldón, del {span}.",
+         hero=hero, scripts=["/assets/js/calendar.js?v=1"]))
 
     # Eclipse
     faq_html, faq_ld = faq([
@@ -696,6 +734,12 @@ def event_pages():
     views = [BY_ID[i] for i in ("osm_w1355909261", "c_cos1", "c_par8", "c_par7") if i in BY_ID]
     body = f"""
 <div class="warn"><b>Nunca mires al Sol sin protección, tampoco durante el anillo.</b> Usa lentes para eclipse con norma ISO 12312-2. Los lentes de sol no sirven.</div>
+<section class="sim" aria-labelledby="simH"><h2 id="simH">Mira cómo se verá desde Puqueldón</h2>
+<div class="sim-v"><canvas id="sim" width="640" height="400" role="img" aria-label="Simulación de la Luna pasando frente al Sol"></canvas>
+<p class="sim-r" aria-live="off"><b id="simT">{ECL["max"]}</b> <span id="simP">Anillo de fuego</span></p></div>
+<div class="sim-c"><button type="button" class="btn" id="simB">Reproducir</button><label class="sr" for="simS">Hora del eclipse</label><input type="range" id="simS" min="20" max="212" step="0.25" value="112"></div>
+<p class="muted">Mueve la barra para avanzar la hora. La posición del Sol y la Luna está calculada; los colores son una ilustración.</p>
+<script type="application/json" id="simD">{json.dumps({"path": ECL["path"], "ratio": ECL["ratio"], "ring": [ECL["ringStart"], ECL["ringEnd"]]}, separators=(",", ":"))}</script></section>
 <section><h2>Horario del eclipse en Isla Lemuy</h2>
 <table class="tar phases"><caption>Sábado 6 de febrero de 2027, hora de Chile continental</caption><tbody>
 <tr><th scope="row">Empieza la fase parcial</th><td>{ECL["partialStart"]}</td></tr>
@@ -709,6 +753,7 @@ def event_pages():
 <p>El anillo se ve desde todos los sectores, así que lo importante es tener cielo despejado hacia el <b>{e(ECL["direction"])}</b>. El Sol estará a unos {ECL["altitude"]}° de altura, algo más arriba de la mitad entre el horizonte y lo más alto del cielo. Elige un lugar abierto, sin árboles ni cerros cerca. En Chiloé puede estar nublado incluso en verano: revisa el pronóstico el día anterior.</p>
 {cards(views)}</section>
 <section><h2>Después del eclipse: la minga de Liucura</h2>
+<img class="wide" src="/assets/ilustraciones/minga-casa.svg" alt="Ilustración de una casa chilota trasladada sobre troncos y tirada con cuerdas" width="640" height="400" loading="lazy">
 <p>Ese mismo sábado se realiza la <a href="{CAL_PATH}#{minga["id"]}">{e(minga["name"])}</a>. En esta tradición chilota los vecinos se juntan para trasladar una casa entera. El domingo 7 siguen la aserradura a brazos en Lincay y la trilla a yegua suelta en San Agustín.</p>
 <div class="actions">{map_btn(CAL_PATH, "Ver el calendario completo")}{map_btn(ICS_PATH, "Agregar todo a mi calendario")}</div></section>
 <section><h2>Cómo mirarlo sin dañar la vista</h2><ul class="plain">
@@ -726,7 +771,10 @@ def event_pages():
          "Eclipse anillo de fuego en Isla Lemuy", body,
          [(CAL_PATH, f"Calendario {EVENTS['season'].lower()}"), (ECL_PATH, "Eclipse 2027")],
          ld=[faq_ld], og_image=SITE + "/assets/og-eclipse.jpg",
-         lead="El sábado 6 de febrero de 2027 un eclipse solar anular se verá desde toda la isla, cerca del mediodía."))
+         lead="El sábado 6 de febrero de 2027 un eclipse solar anular se verá desde toda la isla, cerca del mediodía.",
+         hero={"cls": "hx-e", "bg": '<img class="on" src="/assets/ilustraciones/eclipse-anular.svg" alt="" width="640" height="400">',
+               "extra": f'<p class="cd" id="cd" data-to="{ECL["date"]}T{ECL["ringStart"]}:00-03:00" hidden></p>'},
+         scripts=["/assets/js/calendar.js?v=1", "/assets/js/eclipse-sim.js?v=1"]))
 
 
 def tour_card(t):
