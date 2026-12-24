@@ -15,7 +15,7 @@
 
   // Misma prioridad que el calendario: foto propia, foto del lugar o ilustración.
   function media(x) {
-    if (x.img) return `<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async">${x.imgCredit ? `<span class="mc-credit">${esc(x.imgCredit)}</span>` : ''}`;
+    if (x.img) return `<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async"><span class="mc-credit">${esc([x.caption, x.imgCredit].filter(Boolean).join(' · '))}</span>`;
     if (x.photo && L.photos.pool[x.photo]) {
       const c = L.photos.credits[x.photo], url = L.photos.pool[x.photo];
       return `<img src="${esc(L.mobileUI ? L.mobileUI.thumb(url) : url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="mc-credit">${esc(x.caption)} · ${esc(c[0])} · ${esc(c[1])}</span>`;

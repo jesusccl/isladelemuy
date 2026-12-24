@@ -123,7 +123,7 @@ El mapa calcula la distancia y el tiempo por camino. `build_pages.py` crea `/rut
 - `placeId` o `sector` (opcionales): enlazan la ficha o el sector;
 - `type`: `gastronomia`, `tradicion`, `musica` o `deporte` (color y filtro);
 - imagen, en este orden de prioridad:
-  - `img` e `imgCredit`: foto propia. Guárdala en `assets/fotos/` como WebP de 960 px de ancho y agrega, por ejemplo, `"img": "/assets/fotos/minga-liucura.webp", "imgCredit": "Foto: Nombre"`. Reemplaza a la imagen anterior sin borrar nada más;
+  - `img` e `imgCredit`: foto propia. Guárdala en `assets/fotos/` como WebP de 960 px de ancho y agrega, por ejemplo, `"img": "/assets/fotos/minga-liucura.webp", "caption": "Lugar que se ve", "imgCredit": "Foto: Nombre"`. Quita antes los metadatos de la foto, que pueden incluir la ubicación GPS. Reemplaza a la imagen anterior sin borrar nada más;
   - `photo` y `caption`: una clave de `photos.js`. Es una foto del lugar, no de la fiesta, y el pie lo dice;
   - `art`: una ilustración de `assets/ilustraciones/`.
 

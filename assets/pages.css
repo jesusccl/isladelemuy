@@ -156,3 +156,13 @@ thead th { color: var(--ink-3); font-weight: 600; font-size: .85rem; }
 @media (max-width: 760px) { .hx-e { min-height: 480px; } .hx-e::after { background: linear-gradient(to top, #1b1f2e 40%, rgba(27, 31, 46, 0) 62%); } }
 @media (max-width: 480px) { .hx-t { padding: 20px; } .hx { min-height: 430px; } .ecl { padding: 16px; gap: 14px; } .ecl i { flex-basis: 48px; height: 48px; border-width: 6px; } }
 @media (prefers-reduced-motion: reduce) { .hx > img, .ecl i { animation: none !important; } }
+
+/* Galería de fotos propias (en el celular se desliza) */
+.gal { list-style: none; padding: 0; margin: 14px 0 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.gal li { position: relative; border-radius: 14px; overflow: hidden; }
+.gal img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.gal span { position: absolute; inset: auto 0 0; padding: 26px 12px 9px; color: #fff; font-weight: 600; font-size: .88rem; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); }
+@media (max-width: 640px) {
+  .gal { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .gal li { flex: 0 0 84%; scroll-snap-align: start; }
+}

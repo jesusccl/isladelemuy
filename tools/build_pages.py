@@ -105,7 +105,7 @@ def map_url(**q):
 
 
 # ---------------------------------------------------------------- plantilla
-CSS_V = "4"
+CSS_V = "5"
 NAV = [("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
@@ -587,8 +587,9 @@ def commons_thumb(url, w):
 def ev_media(x):
     """Foto propia (img), foto del lugar (photo) o ilustración (art), en ese orden."""
     if x.get("img"):
-        return (f'<img src="{e(x["img"])}" alt="{e(x["name"])}" loading="lazy" decoding="async" width="640" height="400">'
-                + (f'<small class="cr">{e(x["imgCredit"])}</small>' if x.get("imgCredit") else ""))
+        cr = " · ".join(x[k] for k in ("caption", "imgCredit") if x.get(k))
+        return (f'<img src="{e(x["img"])}" alt="{e(x.get("caption") or x["name"])}" loading="lazy" decoding="async" width="640" height="400">'
+                + (f'<small class="cr">{e(cr)}</small>' if cr else ""))
     if x.get("photo"):
         author, lic, src = PHOTOS["credits"][x["photo"]]
         return (f'<img src="{e(commons_thumb(PHOTOS["pool"][x["photo"]], 500))}" alt="{e(x["caption"])}" loading="lazy" decoding="async" width="640" height="400" '
@@ -689,10 +690,11 @@ def event_pages():
         ("¿Cómo llego a Isla Lemuy?",
          'En barcaza desde la rampa de Huicha, a 4 km de Chonchi. Revisa el <a href="/horarios-barcaza-lemuy/">horario programado</a> y <a href="/como-llegar/">cómo llegar</a>.'),
     ])
-    slides = ["paisaje_lemuy", "puqueldon_pan", "curanto_lemuy1", "sur_lemuy"]
-    bg = "".join(f'<img {"src" if i == 0 else "data-src"}="{e(PHOTOS["pool"][k])}" alt="" width="960" height="600" referrerpolicy="no-referrer" onerror="this.remove()"'
+    # Fotos propias (ruta local) o claves de photos.js.
+    slides = ["/assets/fotos/aldachildo-iglesia-1600.webp", "/assets/fotos/detif-playa-1600.webp", "curanto_lemuy1", "/assets/fotos/puqueldon-costa-1600.webp"]
+    bg = "".join(f'<img {"src" if i == 0 else "data-src"}="{e(PHOTOS["pool"].get(k, k))}" alt="" width="960" height="600" referrerpolicy="no-referrer" onerror="this.remove()"'
                  f'{" class=on fetchpriority=high" if i == 0 else ""}>' for i, k in enumerate(slides))
-    cr = " · ".join(dict.fromkeys(f'<a href="{e(PHOTOS["credits"][k][2])}" rel="noopener">{e(PHOTOS["credits"][k][0])}</a> ({e(PHOTOS["credits"][k][1])})' for k in slides))
+    cr = " · ".join(dict.fromkeys(f'<a href="{e(PHOTOS["credits"][k][2])}" rel="noopener">{e(PHOTOS["credits"][k][0])}</a> ({e(PHOTOS["credits"][k][1])})' for k in slides if k in PHOTOS["credits"]))
     hero = {"bg": bg, "extra": '<p class="cd" id="cd" hidden></p>'}
     types = [t for t in EV_TYPES if any(x["type"] == t for x in items)]
     chips = ('<div class="fil" role="group" aria-label="Filtrar actividades" hidden><button type="button" data-f="" aria-pressed="true">Todas</button>'
@@ -703,7 +705,7 @@ def event_pages():
 {chips}
 {secs}
 <p class="muted">Horario general informado: {e(EVENTS["timeNote"].lower())}. Fuente: {e(EVENTS["source"])}. Revisado: {fecha(EVENTS["verifiedAt"])}. Las fechas pueden cambiar: confirma con la organización o con la Municipalidad de Puqueldón, {MUNI_TEL}.</p>
-<p class="muted">Las fotos muestran los lugares y la gastronomía de la zona, no las fiestas. Fotos de portada: {cr}.</p>
+<p class="muted">Las fotos muestran los lugares y la gastronomía de la zona, no las fiestas. Fotos de portada: isladelemuy.cl y {cr}.</p>
 <section><h2>Planifica el día</h2><ul class="plain">
 <li><a href="/como-llegar/">Cómo llegar a Isla Lemuy</a> y <a href="/barcazas/">tarifas de la barcaza</a></li>
 <li><a href="/restaurantes/">Dónde comer</a> y <a href="/camping/">dónde acampar</a></li>
@@ -732,6 +734,8 @@ def event_pages():
          "No, aunque sean muy oscuros. Se necesitan lentes para eclipse que cumplan la norma ISO 12312-2."),
     ])
     views = [BY_ID[i] for i in ("osm_w1355909261", "c_cos1", "c_par8", "c_par7") if i in BY_ID]
+    gal = "".join(f'<li><img src="/assets/fotos/{f}.webp" alt="{e(t)}" width="960" height="600" loading="lazy" decoding="async"><span>{e(t)}</span></li>'
+                  for f, t in (("detif-playa", "Costa cerca de Detif"), ("puqueldon-campos", "Campos de Puqueldón"), ("aldachildo-costa", "Bahía de Aldachildo")))
     body = f"""
 <div class="warn"><b>Nunca mires al Sol sin protección, tampoco durante el anillo.</b> Usa lentes para eclipse con norma ISO 12312-2. Los lentes de sol no sirven.</div>
 <section class="sim" aria-labelledby="simH"><h2 id="simH">Mira cómo se verá desde Puqueldón</h2>
@@ -751,6 +755,8 @@ def event_pages():
 <p class="muted">Horas aproximadas al minuto, calculadas para los sectores de la isla. Coinciden con las que publica la <a href="{e(ECL["source"])}" rel="noopener">Municipalidad de Chonchi</a>, al otro lado del canal.</p></section>
 <section><h2>Dónde verlo en la isla</h2>
 <p>El anillo se ve desde todos los sectores, así que lo importante es tener cielo despejado hacia el <b>{e(ECL["direction"])}</b>. El Sol estará a unos {ECL["altitude"]}° de altura, algo más arriba de la mitad entre el horizonte y lo más alto del cielo. Elige un lugar abierto, sin árboles ni cerros cerca. En Chiloé puede estar nublado incluso en verano: revisa el pronóstico el día anterior.</p>
+<ul class="gal">{gal}</ul>
+<p class="muted">La isla desde el aire. Fotos: isladelemuy.cl.</p>
 {cards(views)}</section>
 <section><h2>Después del eclipse: la minga de Liucura</h2>
 <img class="wide" src="/assets/ilustraciones/minga-casa.svg" alt="Ilustración de una casa chilota trasladada sobre troncos y tirada con cuerdas" width="640" height="400" loading="lazy">
