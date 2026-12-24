@@ -74,6 +74,7 @@ parts = [
     "frecuentes durante el día. Este mapa muestra las próximas salidas según la hora de "
     "Chile (horario programado) y calcula rutas por los caminos de la isla.</p>",
     '<p>Más información: <a href="/como-llegar/">cómo llegar</a> · <a href="/horarios-barcaza-lemuy/">horario de la barcaza</a> · '
+    '<a href="/calendario-verano/">calendario de actividades</a> · <a href="/eclipse-2027/">eclipse del 6 de febrero de 2027</a> · '
     '<a href="/que-hacer/">qué hacer</a> · <a href="/iglesias-unesco/">iglesias UNESCO</a> · <a href="/alojamientos/">alojamiento</a> · '
     '<a href="/restaurantes/">dónde comer</a> · <a href="/rutas-turisticas/">rutas turísticas</a> · <a href="/servicios/">servicios</a> · '
     '<a href="/emergencias/">emergencias</a>.</p>',

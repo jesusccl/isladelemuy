@@ -1,0 +1,200 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//isladelemuy.cl//Calendario//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Isla Lemuy · Verano 2027
+BEGIN:VEVENT
+UID:minga-gastronomia-chulchuy-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:III Minga de Gastronomía y Folclore de Chulchuy
+LOCATION:Chulchuy\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Junta de Vecinos de Chulchuy. Confirma lugar y hora
+  antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#minga-gastronomia-chulchuy
+END:VEVENT
+BEGIN:VEVENT
+UID:encuentro-folclorico-renacer-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:V Encuentro Folclórico Renacer de Liucura
+LOCATION:Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: C. Folclórico Renacer de Liucura. Confirma lugar y
+  hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#encuentro-folclorico-renace
+ r
+END:VEVENT
+BEGIN:VEVENT
+UID:festival-tierra-de-maquis-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:II Festival Tierra de Maquis
+LOCATION:Parque Municipal Hueñoco\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Corporación Municipal de Puqueldón. Confirma luga
+ r y hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#festival-tierra-de-maquis
+END:VEVENT
+BEGIN:VEVENT
+UID:pena-el-cabildo-detif-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+SUMMARY:XIII Peña Folclórica El Cabildo de Detif
+LOCATION:Detif\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Conjunto Zorzalitos de Detif. Confirma lugar y hora
+  antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#pena-el-cabildo-detif
+END:VEVENT
+BEGIN:VEVENT
+UID:pena-tejiendo-redes-puchilco-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:XXI Peña Tejiendo Redes en Puchilco
+LOCATION:Sede del Club Deportivo Tricolor de Puchilco\, Isla Lemuy\, Puqu
+ eldón\, Chile
+DESCRIPTION:Organiza: Club Deportivo Tricolor de Puchilco. Confirma lugar
+  y hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#pena-tejiendo-redes-puchilc
+ o
+END:VEVENT
+BEGIN:VEVENT
+UID:fiesta-del-maleo-marico-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270201
+SUMMARY:Fiesta del Maleo en Marico
+LOCATION:Ruka Chiloé\, Marico\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Comunidad Indígena Mapu Tripantu. Confirma lugar y
+  hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#fiesta-del-maleo-marico
+END:VEVENT
+BEGIN:VEVENT
+UID:minga-tiradura-de-casa-liucura-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:XVI Muestra Minga Tiradura de Casa en Liucura
+LOCATION:Liucura\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Junta de Vecinos 27 de Abril de Liucura. Confirma l
+ ugar y hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#minga-tiradura-de-casa-liuc
+ ura
+END:VEVENT
+BEGIN:VEVENT
+UID:minga-aserradura-lincay-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:VII Muestra Minga Aserradura a Brazos en Lincay
+LOCATION:Lincay\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Junta de Vecinos Galvarino Riveros de Lincay. Confi
+ rma lugar y hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#minga-aserradura-lincay
+END:VEVENT
+BEGIN:VEVENT
+UID:trilla-a-yegua-suelta-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270207
+DTEND;VALUE=DATE:20270208
+SUMMARY:III Versión de Trilla a Yegua Suelta
+LOCATION:Cancha Los Pinos\, San Agustín\, Isla Lemuy\, Puqueldón\, Chil
+ e
+DESCRIPTION:Organiza: Club Ecuestre de San Agustín. Confirma lugar y hor
+ a antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#trilla-a-yegua-suelta
+END:VEVENT
+BEGIN:VEVENT
+UID:festival-embrujo-y-encanto-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:II Festival Embrujo y Encanto
+LOCATION:Parque Municipal Hueñoco\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Corporación Municipal de Puqueldón. Confirma luga
+ r y hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#festival-embrujo-y-encanto
+END:VEVENT
+BEGIN:VEVENT
+UID:made-in-puke-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:Made in Puke 9
+LOCATION:Plaza de Puqueldón\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Club de Skate de Puqueldón. Confirma lugar y hora 
+ antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#made-in-puke
+END:VEVENT
+BEGIN:VEVENT
+UID:festival-del-amor-ichuac-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270215
+SUMMARY:III Festival del Amor
+LOCATION:Costanera de Ichuac\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Corporación Municipal de Puqueldón. Confirma luga
+ r y hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#festival-del-amor-ichuac
+END:VEVENT
+BEGIN:VEVENT
+UID:maja-de-aldachildo-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270222
+SUMMARY:XXXIV Versión Maja de Aldachildo
+LOCATION:Parque Municipal de Aldachildo\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Junta de Vecinos de Aldachildo. Confirma lugar y ho
+ ra antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#maja-de-aldachildo
+END:VEVENT
+BEGIN:VEVENT
+UID:trilla-y-aventadura-san-agustin-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:XI Versión Fiesta de Trilla y Aventadura en San Agustín
+LOCATION:San Agustín\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Junta de Vecinos de San Agustín. Confirma lugar y 
+ hora antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#trilla-y-aventadura-san-agu
+ stin
+END:VEVENT
+BEGIN:VEVENT
+UID:fiesta-criolla-club-de-huasos-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:XVII Fiesta Criolla Club de Huasos de Puqueldón
+LOCATION:Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Club de Huasos de Puqueldón. Confirma lugar y hora
+  antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#fiesta-criolla-club-de-huas
+ os
+END:VEVENT
+BEGIN:VEVENT
+UID:en-isla-lemuy-esta-la-papa-2027@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270314
+DTEND;VALUE=DATE:20270315
+SUMMARY:Fiesta En Isla Lemuy está la Papa\, VII versión
+LOCATION:Parque Hueñoco\, Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Organiza: Municipalidad de Puqueldón. Confirma lugar y hora 
+ antes de viajar.
+URL:https://isladelemuy.cl/calendario-verano/#en-isla-lemuy-esta-la-papa
+END:VEVENT
+BEGIN:VEVENT
+UID:eclipse-20270206@isladelemuy.cl
+DTSTAMP:20261224T000000Z
+DTSTART:20270206T132000Z
+DTEND:20270206T163100Z
+SUMMARY:Eclipse solar anular en Isla Lemuy
+LOCATION:Isla Lemuy\, Puqueldón\, Chile
+DESCRIPTION:Anillo de fuego de 11:49 a 11:55. Nunca mires al Sol sin lent
+ es certificados ISO 12312-2.
+URL:https://isladelemuy.cl/eclipse-2027/
+END:VEVENT
+END:VCALENDAR

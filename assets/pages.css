@@ -97,3 +97,20 @@ thead th { color: var(--ink-3); font-weight: 600; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .faq h3 { margin-top: 1.1rem; }
 .faq p { margin: 0 0 .4rem; max-width: 70ch; color: var(--ink-2); }
+
+/* Calendario y eclipse */
+.cal { list-style: none; padding: 0; margin: 0; }
+.cal li { display: grid; grid-template-columns: 84px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+.cal li:target { background: #fff7e8; }
+.cal .d { text-align: center; color: var(--accent-2); font-weight: 600; font-size: .85rem; line-height: 1.25; }
+.cal .d b { display: block; white-space: nowrap; font: 700 1.6rem/1.1 var(--display); }
+.cal p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+.cal .past { opacity: .6; }
+.cal .past h3::after { content: " (ya se realizó)"; font: 500 .85rem var(--font); color: var(--ink-3); }
+.ecl { display: flex; align-items: center; gap: 18px; padding: 20px; border-radius: var(--radius); background: #1b1f2e; color: #fff; text-decoration: none; margin: 1.5rem 0; }
+.ecl i { flex: 0 0 64px; height: 64px; border-radius: 50%; border: 8px solid #ffb547; }
+.ecl b { display: block; font: 700 1.25rem/1.25 var(--display); }
+.ecl span span { color: #e5e1d6; }
+.phases { max-width: 560px; }
+.warn { background: #fff1f0; border: 1px solid #f3c4bf; border-radius: var(--radius); padding: 14px 16px; margin: 1rem 0; }
+@media (max-width: 480px) { .cal .d b { font-size: 1.3rem; } .cal li { grid-template-columns: 60px 1fr; gap: 12px; } .ecl { padding: 16px; gap: 14px; } .ecl i { flex-basis: 48px; height: 48px; border-width: 6px; } }

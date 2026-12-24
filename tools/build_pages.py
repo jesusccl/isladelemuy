@@ -4,7 +4,7 @@
 Crea (todas con título, descripción, H1, canonical, Open Graph, JSON-LD y migas):
   /como-llegar/  /barcazas/  /horarios-barcaza-lemuy/  /que-hacer/  /alojamientos/
   /restaurantes/  /camping/  /iglesias-unesco/  /miradores/  /rutas-turisticas/
-  /servicios/  /emergencias/
+  /servicios/  /emergencias/  /calendario-verano/ (con su .ics)  /eclipse-2027/
   /lugares/<slug>/   /sectores/<slug>/   /rutas/<slug>/
   /404.html  /sitemap.xml  /robots.txt  y redirecciones de alias (p. ej. /playas/).
 
@@ -105,8 +105,8 @@ def map_url(**q):
 
 
 # ---------------------------------------------------------------- plantilla
-CSS_V = "2"
-NAV = [("/que-hacer/", "Qué hacer"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
+CSS_V = "3"
+NAV = [("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
 
@@ -449,7 +449,10 @@ def theme_pages():
         ("¿Dónde comer en Isla Lemuy?",
          f'El mapa registra {n_rest} fogones, cafés y restaurantes. Revisa la lista en <a href="/restaurantes/">dónde comer</a> y confirma horarios con cada local.'),
     ])
-    body = intro + body + faq_html
+    cal = (f'<section><h2>Fiestas y actividades: {e(EVENTS["season"].lower())}</h2><p>{len(EVENTS["items"])} fiestas costumbristas, mingas, peñas y festivales, '
+           f'y el <a href="{ECL_PATH}">eclipse anillo de fuego del 6 de febrero</a>.</p>'
+           f'<div class="actions">{map_btn(CAL_PATH, "Ver el calendario")}</div></section>')
+    body = intro + cal + body + faq_html
     emit("/que-hacer/", page("/que-hacer/", "Qué hacer en Isla Lemuy: iglesias, miradores y rutas | isladelemuy.cl",
          "Qué hacer en Isla Lemuy, Chiloé: iglesias Patrimonio de la Humanidad, miradores, playas, cultura y mitología, gastronomía y rutas recomendadas.",
          "Qué hacer en Isla Lemuy", body, [("/que-hacer/", "Qué hacer")], ld=[item_list_ld("Lugares turísticos de Isla Lemuy", sort_places(tour_ps)), faq_ld],
@@ -542,6 +545,188 @@ def theme_pages():
     emit("/emergencias/", page("/emergencias/", "Emergencias en Isla Lemuy: teléfonos y centros de salud | isladelemuy.cl",
          "Teléfonos de emergencia (SAMU 131, Bomberos 132, Carabineros 133, Armada 137) y centros de salud de Isla Lemuy, con ubicación.",
          "Emergencias en Isla Lemuy", body, [("/emergencias/", "Emergencias")], ld=[item_list_ld("Salud en Isla Lemuy", salud)]))
+
+
+# ------------------------------------------------- calendario y eclipse
+EVENTS = D["events"]
+ECL = D["eclipse"]
+DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+CAL_PATH, ECL_PATH = "/calendario-verano/", "/eclipse-2027/"
+ICS_PATH = f"{CAL_PATH}isla-lemuy-{EVENTS['slug']}.ics"
+MUNI_TEL = '<a href="tel:+56652677200">(65) 267 7200</a>'
+
+
+def ev_dates(x):
+    """(inicio, fin) como date; fin es igual a inicio en actividades de un día."""
+    a = datetime.date.fromisoformat(x["start"])
+    return a, datetime.date.fromisoformat(x.get("end") or x["start"])
+
+
+def ev_when(x):
+    a, b = ev_dates(x)
+    if a == b:
+        return f"{DIAS[a.weekday()]} {a.day} de {MESES[a.month - 1]}"
+    return f"{DIAS[a.weekday()]} {a.day} y {DIAS[b.weekday()].lower()} {b.day} de {MESES[b.month - 1]}"
+
+
+def ev_li(x):
+    a, b = ev_dates(x)
+    place = e(x["place"]) if x.get("place") else "Lugar por confirmar con la organización"
+    if x.get("placeId"):
+        place = f'<a href="{place_url(BY_ID[x["placeId"]])}">{place}</a>'
+    elif x.get("sector"):
+        place = f'<a href="/sectores/{SECTOR_BY_ID[x["sector"]]["slug"]}/">{place}</a>'
+    days = f"{a.day}" if a == b else f"{a.day}–{b.day}"
+    dow = DIAS[a.weekday()] if a == b else f"{DIAS[a.weekday()][:3]} y {DIAS[b.weekday()][:3].lower()}"
+    return (f'<li id="{e(x["id"])}" data-end="{b.isoformat()}"><div class="d">{dow}<b>{days}</b>{MESES[a.month - 1]}</div>'
+            f'<div><h3>{e(x["name"])}</h3><p>{place}</p><p>Organiza: {e(x["organizer"])}</p></div></li>')
+
+
+def ev_ld(x):
+    # La hora «desde las 12» del afiche es general, así que se publica solo la fecha.
+    a, b = ev_dates(x)
+    loc = {"@type": "Place", "name": x.get("place") or "Isla Lemuy (lugar por confirmar)",
+           "address": {"@type": "PostalAddress", "addressLocality": "Puqueldón", "addressRegion": "Los Lagos", "addressCountry": "CL"}}
+    if x.get("placeId"):
+        p = BY_ID[x["placeId"]]
+        loc["geo"] = {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]}
+    return {"@type": "Event", "@id": f"{SITE}{CAL_PATH}#{x['id']}", "name": x["name"], "url": f"{SITE}{CAL_PATH}#{x['id']}",
+            "startDate": a.isoformat(), "endDate": b.isoformat(), "location": loc,
+            "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "image": SITE + "/assets/og-calendario.jpg",
+            "description": f"{x['name']}, {ev_when(x).lower()} de {a.year} en Isla Lemuy, Chiloé. Organiza: {x['organizer']}.",
+            "organizer": {"@type": "Organization", "name": x["organizer"]}}
+
+
+def ics_fold(line):
+    """RFC 5545: máximo 75 octetos por línea, sin cortar un carácter UTF-8."""
+    out, cur = [], ""
+    for ch in line:
+        if len((cur + ch).encode()) > 73:
+            out.append(cur)
+            cur = " "
+        cur += ch
+    return "\r\n".join(out + [cur])
+
+
+def ics():
+    def esc(t):
+        return t.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
+    stamp = EVENTS["verifiedAt"].replace("-", "") + "T000000Z"
+    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//isladelemuy.cl//Calendario//ES", "CALSCALE:GREGORIAN",
+         f"X-WR-CALNAME:Isla Lemuy · {EVENTS['season']}"]
+    for x in EVENTS["items"]:
+        a, b = ev_dates(x)
+        L += ["BEGIN:VEVENT", f"UID:{x['id']}-{a.year}@isladelemuy.cl", f"DTSTAMP:{stamp}",
+              f"DTSTART;VALUE=DATE:{a:%Y%m%d}", f"DTEND;VALUE=DATE:{b + datetime.timedelta(days=1):%Y%m%d}",
+              "SUMMARY:" + esc(x["name"]), "LOCATION:" + esc((x["place"] + ", " if x.get("place") else "") + "Isla Lemuy, Puqueldón, Chile"),
+              "DESCRIPTION:" + esc(f"Organiza: {x['organizer']}. Confirma lugar y hora antes de viajar."),
+              f"URL:{SITE}{CAL_PATH}#{x['id']}", "END:VEVENT"]
+    d = ECL["date"].replace("-", "")
+
+    def utc(hm):  # Chile continental en verano: UTC-3
+        t = datetime.datetime.fromisoformat(f"{ECL['date']}T{hm}") + datetime.timedelta(hours=3)
+        return t.strftime("%Y%m%dT%H%M%SZ")
+    L += ["BEGIN:VEVENT", f"UID:eclipse-{d}@isladelemuy.cl", f"DTSTAMP:{stamp}", f"DTSTART:{utc(ECL['partialStart'])}",
+          f"DTEND:{utc(ECL['partialEnd'])}", "SUMMARY:Eclipse solar anular en Isla Lemuy", "LOCATION:Isla Lemuy\\, Puqueldón\\, Chile",
+          "DESCRIPTION:" + esc(f"Anillo de fuego de {ECL['ringStart']} a {ECL['ringEnd']}. Nunca mires al Sol sin lentes certificados ISO 12312-2."),
+          f"URL:{SITE}{ECL_PATH}", "END:VEVENT", "END:VCALENDAR"]
+    return "\r\n".join(ics_fold(x) for x in L) + "\r\n"
+
+
+def event_pages():
+    items = EVENTS["items"]
+    year = items[-1]["start"][:4]
+    months = {}
+    for x in items:
+        months.setdefault(ev_dates(x)[0].month, []).append(x)
+    secs = "".join(f'<section><h2>{MESES[m - 1].capitalize()} {year}</h2><ul class="cal">{"".join(ev_li(x) for x in xs)}</ul></section>'
+                   for m, xs in months.items())
+    minga = next(x for x in items if x["id"] == "minga-tiradura-de-casa-liucura")
+    papa = next(x for x in items if x["id"] == "en-isla-lemuy-esta-la-papa")
+    maja = next(x for x in items if x["id"] == "maja-de-aldachildo")
+    first, last = ev_dates(items[0])[0], ev_dates(items[-1])[1]
+    span = f"{first.day} de {MESES[first.month - 1]} al {last.day} de {MESES[last.month - 1]} de {last.year}"
+    faq_html, faq_ld = faq([
+        (f"¿Cuándo son las fiestas costumbristas en Isla Lemuy el {EVENTS['season'].lower()}?",
+         f"Van del {span}, casi siempre en fin de semana. Son {len(items)} actividades repartidas por los sectores de la isla."),
+        ("¿Cuándo es la minga de tiradura de casa en Lemuy?",
+         f'El {ev_when(minga).lower()} de {year}, en Liucura, el mismo día del <a href="{ECL_PATH}">eclipse anular</a>. Organiza la {e(minga["organizer"])}.'),
+        ("¿Cuándo es la fiesta En Isla Lemuy está la Papa?",
+         f'El {ev_when(papa).lower()} de {year}, en el Parque Hueñoco. Es la actividad que cierra el calendario.'),
+        ("¿Cuándo es la Maja de Aldachildo?",
+         f'El {ev_when(maja).lower()} de {year}, en el {e(maja["place"])}.'),
+        ("¿A qué hora empiezan las actividades?",
+         f"El calendario municipal indica «{EVENTS['timeNote'].lower()}» para todas las actividades. Confirma la hora de cada una con su organización."),
+        ("¿Cómo llego a Isla Lemuy?",
+         'En barcaza desde la rampa de Huicha, a 4 km de Chonchi. Revisa el <a href="/horarios-barcaza-lemuy/">horario programado</a> y <a href="/como-llegar/">cómo llegar</a>.'),
+    ])
+    body = f"""
+<a class="ecl" href="{ECL_PATH}"><i aria-hidden="true"></i><span><b>6 de febrero: eclipse anillo de fuego</b><span>Se verá desde toda la isla, con el anillo de {ECL["ringStart"]} a {ECL["ringEnd"]}. Horarios y cómo mirarlo sin riesgo.</span></span></a>
+<div class="actions">{map_btn(ICS_PATH, "Agregar todo a mi calendario")}{map_btn("/horarios-barcaza-lemuy/", "Horario de la barcaza")}{map_btn("/alojamientos/", "Dónde alojar")}</div>
+{secs}
+<p class="muted">Horario general informado: {e(EVENTS["timeNote"].lower())}. Fuente: {e(EVENTS["source"])}. Revisado: {fecha(EVENTS["verifiedAt"])}. Las fechas pueden cambiar: confirma con la organización o con la Municipalidad de Puqueldón, {MUNI_TEL}.</p>
+<section><h2>Planifica el día</h2><ul class="plain">
+<li><a href="/como-llegar/">Cómo llegar a Isla Lemuy</a> y <a href="/barcazas/">tarifas de la barcaza</a></li>
+<li><a href="/restaurantes/">Dónde comer</a> y <a href="/camping/">dónde acampar</a></li>
+<li><a href="/rutas/lemuy-en-un-dia/">Ruta para conocer Lemuy en un día</a></li></ul></section>
+{faq_html}
+<script>(function(){{var d=new Intl.DateTimeFormat('en-CA',{{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}}).format(new Date());document.querySelectorAll('.cal li').forEach(function(x){{if(x.dataset.end<d)x.classList.add('past');}});}})();</script>"""
+    emit(CAL_PATH, page(CAL_PATH, f"Fiestas costumbristas Isla Lemuy {EVENTS['season'].lower()}: calendario",
+         f"Calendario {EVENTS['season'].lower()} de Isla Lemuy, Chiloé: {len(items)} fiestas costumbristas, mingas, peñas, trillas y festivales, con fecha, lugar y organizador.",
+         f"Calendario de actividades en Isla Lemuy, {EVENTS['season'].lower()}", body,
+         [("/que-hacer/", "Qué hacer"), (CAL_PATH, f"Calendario {EVENTS['season'].lower()}")],
+         ld=[ev_ld(x) for x in items] + [faq_ld], og_image=SITE + "/assets/og-calendario.jpg",
+         lead=f"{len(items)} fiestas costumbristas, mingas, peñas y festivales en la comuna de Puqueldón, del {span}."))
+
+    # Eclipse
+    faq_html, faq_ld = faq([
+        ("¿A qué hora es el eclipse del 6 de febrero de 2027 en Chiloé?",
+         f"En Isla Lemuy la fase parcial empieza a las {ECL['partialStart']}, el anillo se ve de {ECL['ringStart']} a {ECL['ringEnd']}, con el máximo a las {ECL['max']}, "
+         f"y todo termina a las {ECL['partialEnd']} (hora de Chile continental)."),
+        ("¿Se verá el anillo de fuego desde Isla Lemuy?",
+         "Sí. Toda la isla está dentro de la franja donde el eclipse es anular, siempre que el cielo esté despejado."),
+        ("¿Se hará de noche?",
+         f"No. La Luna tapará cerca del {ECL['coverage']} % del disco solar, así que la luz bajará, pero seguirá siendo de día."),
+        ("¿Puedo mirar el eclipse sin lentes durante el anillo?",
+         "No. En un eclipse anular el Sol nunca queda cubierto por completo, así que no hay ningún momento seguro para mirarlo sin protección."),
+        ("¿Sirven los lentes de sol?",
+         "No, aunque sean muy oscuros. Se necesitan lentes para eclipse que cumplan la norma ISO 12312-2."),
+    ])
+    views = [BY_ID[i] for i in ("osm_w1355909261", "c_cos1", "c_par8", "c_par7") if i in BY_ID]
+    body = f"""
+<div class="warn"><b>Nunca mires al Sol sin protección, tampoco durante el anillo.</b> Usa lentes para eclipse con norma ISO 12312-2. Los lentes de sol no sirven.</div>
+<section><h2>Horario del eclipse en Isla Lemuy</h2>
+<table class="tar phases"><caption>Sábado 6 de febrero de 2027, hora de Chile continental</caption><tbody>
+<tr><th scope="row">Empieza la fase parcial</th><td>{ECL["partialStart"]}</td></tr>
+<tr><th scope="row">Aparece el anillo de fuego</th><td>{ECL["ringStart"]}</td></tr>
+<tr><th scope="row">Máximo del eclipse</th><td>{ECL["max"]}</td></tr>
+<tr><th scope="row">Termina el anillo</th><td>{ECL["ringEnd"]}</td></tr>
+<tr><th scope="row">Termina el eclipse</th><td>{ECL["partialEnd"]}</td></tr></tbody></table>
+<p>El anillo dura {e(ECL["ringDuration"])}. En el máximo, la Luna tapa cerca del {ECL["coverage"]} % del disco solar.</p>
+<p class="muted">Horas aproximadas al minuto, calculadas para los sectores de la isla. Coinciden con las que publica la <a href="{e(ECL["source"])}" rel="noopener">Municipalidad de Chonchi</a>, al otro lado del canal.</p></section>
+<section><h2>Dónde verlo en la isla</h2>
+<p>El anillo se ve desde todos los sectores, así que lo importante es tener cielo despejado hacia el <b>{e(ECL["direction"])}</b>. El Sol estará a unos {ECL["altitude"]}° de altura, algo más arriba de la mitad entre el horizonte y lo más alto del cielo. Elige un lugar abierto, sin árboles ni cerros cerca. En Chiloé puede estar nublado incluso en verano: revisa el pronóstico el día anterior.</p>
+{cards(views)}</section>
+<section><h2>Después del eclipse: la minga de Liucura</h2>
+<p>Ese mismo sábado se realiza la <a href="{CAL_PATH}#{minga["id"]}">{e(minga["name"])}</a>. En esta tradición chilota los vecinos se juntan para trasladar una casa entera. El domingo 7 siguen la aserradura a brazos en Lincay y la trilla a yegua suelta en San Agustín.</p>
+<div class="actions">{map_btn(CAL_PATH, "Ver el calendario completo")}{map_btn(ICS_PATH, "Agregar todo a mi calendario")}</div></section>
+<section><h2>Cómo mirarlo sin dañar la vista</h2><ul class="plain">
+<li>Ponte los lentes antes de mirar al Sol y aparta la vista antes de sacártelos.</li>
+<li>Revisa que los lentes no estén rayados ni rotos, y acompaña siempre a niños y niñas.</li>
+<li>No mires por cámaras, binoculares ni telescopios sin un filtro solar puesto delante del lente. Los lentes para eclipse no reemplazan ese filtro.</li>
+<li>Sin lentes puedes verlo proyectado: de espaldas al Sol, deja pasar la luz por un agujero pequeño en un cartón y mira la imagen en el suelo o en una hoja.</li></ul>
+<p class="muted">Fuente: <a href="{e(ECL["safetySource"])}" rel="noopener">NASA, seguridad en eclipses</a> (en inglés).</p></section>
+<section><h2>Cómo llegar ese día</h2>
+<p>A la isla se cruza en barcaza desde Huicha, a 4 km de Chonchi. El eclipse empieza a las {ECL["partialStart"]}, así que conviene cruzar temprano o alojar la noche anterior.</p>
+<div class="actions">{map_btn("/horarios-barcaza-lemuy/", "Horario de la barcaza")}{map_btn("/alojamientos/", "Dónde alojar")}{map_btn("/como-llegar/", "Cómo llegar")}</div></section>
+{faq_html}"""
+    emit(ECL_PATH, page(ECL_PATH, "Eclipse 6 de febrero 2027 en Chiloé: horario en Isla Lemuy",
+         f"Eclipse solar anular en Isla Lemuy, Chiloé: anillo de fuego de {ECL['ringStart']} a {ECL['ringEnd']} el 6 de febrero de 2027. Horario, dónde verlo y cómo mirarlo sin riesgo.",
+         "Eclipse anillo de fuego en Isla Lemuy", body,
+         [(CAL_PATH, f"Calendario {EVENTS['season'].lower()}"), (ECL_PATH, "Eclipse 2027")],
+         ld=[faq_ld], og_image=SITE + "/assets/og-eclipse.jpg",
+         lead="El sábado 6 de febrero de 2027 un eclipse solar anular se verá desde toda la isla, cerca del mediodía."))
 
 
 def tour_card(t):
@@ -666,6 +851,9 @@ def tour_pages():
 
 
 REDIRECTS = {
+    "/eventos/": "/calendario-verano/",
+    "/fiestas-costumbristas/": "/calendario-verano/",
+    "/eclipse/": "/eclipse-2027/",
     "/playas/": "/miradores/#playas",
     "/horarios-barcaza/": "/horarios-barcaza-lemuy/",
     "/ferry/": "/barcazas/",
@@ -700,6 +888,7 @@ def not_found():
 
 def main():
     theme_pages()
+    event_pages()
     place_pages()
     sector_pages()
     tour_pages()
@@ -719,6 +908,7 @@ def main():
         f.parent.mkdir(parents=True, exist_ok=True)
         if src not in seen:
             f.write_text(redirect_html(to), encoding="utf-8")
+    (ROOT / ICS_PATH.strip("/")).write_bytes(ics().encode("utf-8"))
     (ROOT / "404.html").write_text(not_found(), encoding="utf-8")
 
     urls = [("/", "1.0", "weekly")] + [(p, "0.8" if p.count("/") == 2 else "0.6", "monthly") for p, _, ok in OUT if ok]

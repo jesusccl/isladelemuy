@@ -10,7 +10,7 @@ Es un sitio estático: no tiene servidor ni base de datos y no necesita compilac
 |---|---|
 | `index.html` | Mapa de escritorio (lienzo 3600 × 3288). Redirige los teléfonos a `mobile.html`; `?desktop=1` fuerza escritorio. |
 | `mobile.html` | Mapa para celular (lienzo 1800 × 1644): navegación inferior, ficha deslizable y menú de capas. |
-| `assets/data/*.js` | **Datos centralizados**: lugares, categorías y sectores, fotos y créditos, barcazas (horarios, tarifas, naves, avisos), sinónimos del buscador, rutas, insignias y contacto del sitio. |
+| `assets/data/*.js` | **Datos centralizados**: lugares, categorías y sectores, fotos y créditos, barcazas (horarios, tarifas, naves, avisos), sinónimos del buscador, rutas, insignias, calendario de actividades y contacto del sitio. |
 | `assets/js/*.js` | Módulos compartidos por ambos mapas: `core` (utilidades, almacenamiento, vista inicial), `search` y `search-ui` (buscador), `explore` (accesos rápidos, rutas, recorrido, pasaporte, emergencias, correcciones), `cards` (ficha de lugar), `ferry-ui` (panel de barcazas). |
 | `assets/app.css` | Estilos de los componentes compartidos. `assets/pages.css`: estilos de las páginas de contenido. |
 | `como-llegar/`, `barcazas/`, `lugares/…`, etc. | Páginas de contenido **generadas** por `tools/build_pages.py`. No se editan a mano. |

@@ -12,7 +12,7 @@ Inserta en `index.html` y `mobile.html` dos cosas:
 
 | Tipo | Rutas |
 |---|---|
-| Temas | `/como-llegar/`, `/barcazas/`, `/horarios-barcaza-lemuy/`, `/que-hacer/`, `/alojamientos/`, `/camping/`, `/restaurantes/`, `/iglesias-unesco/`, `/miradores/`, `/rutas-turisticas/`, `/servicios/`, `/emergencias/` |
+| Temas | `/como-llegar/`, `/barcazas/`, `/horarios-barcaza-lemuy/`, `/que-hacer/`, `/alojamientos/`, `/camping/`, `/restaurantes/`, `/iglesias-unesco/`, `/miradores/`, `/rutas-turisticas/`, `/servicios/`, `/emergencias/`, `/calendario-verano/`, `/eclipse-2027/` |
 | Lugares | `/lugares/<slug>/`: una por lugar (87) |
 | Sectores | `/sectores/<slug>/`: una por sector (11) |
 | Rutas | `/rutas/<slug>/`: una por ruta (10) |
@@ -57,6 +57,12 @@ GitHub Pages no permite redirecciones del servidor. Por eso cada alias es una p�
 - La portada (`index.html` y `mobile.html`) tiene un bloque visible «Sobre Isla de Lemuy» al final de la pestaña Inicio (escritorio) y del menú (celular), con enlaces a las páginas principales. En escritorio el único H1 es el del panel; `tools/build_seo.py` baja a H2 el título del bloque oculto de `index.html`.
 - `/que-hacer/`, `/alojamientos/` y `/horarios-barcaza-lemuy/` tienen texto introductorio y preguntas frecuentes (`faq()` en `tools/build_pages.py`, con JSON-LD `FAQPage`). Las respuestas se calculan desde los datos (salidas, tarifas, cantidades, sectores): al cambiar los datos, basta regenerar.
 - Solo se responden preguntas con información verificada; por ejemplo, «¿Hay hoteles?» dice que el registro no tiene hoteles, sin inventar oferta.
+
+### Calendario y eclipse
+
+- `/calendario-verano/` publica cada actividad como `Event` en JSON-LD. Solo lleva la fecha, porque el afiche municipal da una hora general («desde las 12 horas») y no una por actividad.
+- `/eclipse-2027/` responde a otra búsqueda (el eclipse en Chiloé), por eso es una página aparte.
+- Las imágenes para compartir son `assets/og-calendario.jpg` y `assets/og-eclipse.jpg`.
 
 ### Search Console
 

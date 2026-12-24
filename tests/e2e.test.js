@@ -82,6 +82,15 @@ async function page(browser, base, size, file, q) {
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(overflow <= 1, `${size.name}: sin desborde horizontal (${overflow}px)`);
 
+    // Próximas actividades: avanza con la fecha y desaparece al terminar la temporada
+    const ev = await p.evaluate(() => {
+      const t = s => { const d = document.createElement('div'); d.innerHTML = LEMUY.eventsUI.html(new Date(s), 3); return { txt: d.textContent, n: d.querySelectorAll('.ev-list li').length, ecl: !!d.querySelector('.ev-ecl') }; };
+      return { a: t('2027-01-10T15:00:00Z'), b: t('2027-02-21T15:00:00Z'), last: t('2027-03-15T02:00:00Z'), end: t('2027-03-15T04:00:00Z') };
+    });
+    ok(ev.a.n === 3 && ev.a.ecl && /Chulchuy/.test(ev.a.txt), `${size.name}: portada muestra las próximas actividades y el eclipse`);
+    ok(!ev.b.ecl && /Aldachildo.*Hoy/.test(ev.b.txt), `${size.name}: las actividades en curso dicen «Hoy» y el eclipse pasado no aparece`);
+    ok(ev.last.n === 1 && ev.end.txt === '', `${size.name}: el bloque desaparece al terminar la temporada (hora de Chile)`);
+
     // Buscador: casos críticos
     const res = await p.evaluate(() => {
       const eng = LEMUY.search.create({ sectors: LEMUY.sectors });
