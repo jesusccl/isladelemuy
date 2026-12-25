@@ -31,6 +31,9 @@ function serve() {
   });
 }
 
+// El ícono del eclipse solo existe hasta el 6 de febrero de 2027 (hora de Chile).
+const ECLIPSE_PAST = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date()) > '2027-02-06';
+
 let fails = 0, passes = 0;
 function ok(cond, msg) { if (cond) { passes++; } else { fails++; console.log('  ✗ ' + msg); } }
 
@@ -93,6 +96,18 @@ async function page(browser, base, size, file, q) {
     ok(ev.a.n === 3 && ev.a.ecl && /Chulchuy/.test(ev.a.txt), `${size.name}: portada muestra las próximas actividades y el eclipse`);
     ok(!ev.b.ecl && /Aldachildo.*Hoy/.test(ev.b.txt), `${size.name}: las actividades en curso dicen «Hoy» y el eclipse pasado no aparece`);
     ok(ev.last.n === 1 && ev.end.txt === '', `${size.name}: el bloque desaparece al terminar la temporada (hora de Chile)`);
+
+    // Ícono del eclipse: a la vista, sin tapar lugares, y se mueve con el mapa
+    const pin = await p.evaluate(m => {
+      const el = document.getElementById('eclipsePin'); if (!el) return null;
+      const r = el.getBoundingClientRect(), c = document.getElementById('mapCanvas').getBoundingClientRect(), f = m ? w2s : worldToScreen;
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      const over = LEMUY.app.pois().filter(q => { const s = f(q.x, q.y), x = s.x + c.x, y = s.y + c.y; return x > r.left && x < r.right && y > r.top && y < r.bottom; }).length;
+      const x0 = r.x; state.camX += 200; drawMap(); const moved = el.getBoundingClientRect().x < x0; state.camX -= 200; drawMap();
+      return { href: el.getAttribute('href'), top: el.contains(hit), over, moved, h: r.height };
+    }, size.mobile);
+    if (ECLIPSE_PAST) ok(!pin, `${size.name}: el ícono del eclipse desaparece pasada la fecha`);
+    else ok(pin && pin.href === '/eclipse-2027/' && pin.top && !pin.over && pin.moved && pin.h >= 44, `${size.name}: ícono del eclipse en el mapa (${JSON.stringify(pin)})`);
 
     // Buscador: casos críticos
     const res = await p.evaluate(() => {

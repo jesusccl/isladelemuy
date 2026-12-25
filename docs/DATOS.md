@@ -127,7 +127,7 @@ El mapa calcula la distancia y el tiempo por camino. `build_pages.py` crea `/rut
   - `photo` y `caption`: una clave de `photos.js`. Es una foto del lugar, no de la fiesta, y el pie lo dice;
   - `art`: una ilustración de `assets/ilustraciones/`.
 
-De ahí salen `/calendario-verano/`, el archivo `.ics` y el bloque «Próximas actividades» de la portada, que avanza solo según la fecha y desaparece al terminar la temporada. Cada año reemplaza los datos y **mantén la misma dirección**, para no perder la posición ganada en Google. `LEMUY.eclipse` alimenta `/eclipse-2027/`.
+De ahí salen `/calendario-verano/`, el archivo `.ics` y el bloque «Próximas actividades» de la portada, que avanza solo según la fecha y desaparece al terminar la temporada. Cada año reemplaza los datos y **mantén la misma dirección**, para no perder la posición ganada en Google. `LEMUY.eclipse` alimenta `/eclipse-2027/` y el ícono del eclipse en el mapa, que cuenta los días y desaparece solo después de la fecha.
 
 ## Insignias (`badges.js`)
 

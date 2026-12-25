@@ -38,7 +38,32 @@
       <ul class="${cards ? 'ev-cards' : 'ev-list'}">${list.slice(0, n || 3).map(li).join('')}</ul>
       <a class="ev-all" href="/calendario-verano/">Ver calendario ${esc(L.events.season.toLowerCase())}</a>`;
   }
-  L.eventsUI = { html, today, upcoming };
+
+  // Ícono del eclipse en el mapa. Va sobre el mar porque el eclipse se ve desde
+  // toda la isla, no desde un punto. x, y: coordenadas del lienzo de cada mapa.
+  // Devuelve la función que lo reubica en cada dibujo; pasada la fecha no lo crea.
+  function eclipsePin(canvas, x, y) {
+    const day = today(), e = L.eclipse;
+    if (!e || e.date < day) return () => {};
+    const d = new Date(e.date + 'T12:00:00Z');
+    const left = Math.round((d - new Date(day + 'T12:00:00Z')) / 864e5);
+    const when = left === 0 ? `Hoy, ${e.max} h` : left === 1 ? 'Es mañana' : `Faltan ${left} días`;
+    const a = document.createElement('a');
+    a.id = 'eclipsePin';
+    a.href = '/eclipse-2027/';
+    a.draggable = false;
+    a.innerHTML = `<i aria-hidden="true"></i><span><b>Eclipse ${d.getUTCDate()} ${MES[d.getUTCMonth()]}</b><small>${esc(when)}</small></span>`;
+    // La rueda del mouse sobre el ícono sigue acercando el mapa.
+    a.addEventListener('wheel', ev => { ev.preventDefault(); canvas.dispatchEvent(new WheelEvent('wheel', ev)); }, { passive: false });
+    canvas.after(a);
+    return toScreen => {
+      const p = toScreen(x, y);
+      const off = p.x < -80 || p.y < -40 || p.x > canvas.clientWidth + 80 || p.y > canvas.clientHeight + 40;
+      a.style.visibility = off ? 'hidden' : 'visible';
+      if (!off) a.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -50%)`;
+    };
+  }
+  L.eventsUI = { html, today, upcoming, eclipsePin };
 
   // Computador: bloque fijo en la pestaña Inicio.
   const box = document.getElementById('sbEvents');

@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=4" />
   <link rel="preload" as="image" href="./assets/terrain-1800.webp" fetchpriority="high" />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin-700-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/app.css?v=7" />
+  <link rel="stylesheet" href="./assets/app.css?v=8" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CL" />
   <meta property="og:image" content="https://isladelemuy.cl/assets/og-image.jpg" />
@@ -430,7 +430,7 @@
 <script src="./assets/js/search-ui.js?v=4"></script>
 <script src="./assets/js/explore.js?v=6"></script>
 <script src="./assets/js/cards.js?v=5"></script>
-<script src="./assets/js/events.js?v=2"></script>
+<script src="./assets/js/events.js?v=3"></script>
 <script src="./assets/js/ferry-ui.js?v=1"></script>
 <script src="./assets/js/mobile-ui.js?v=2"></script>
 <script>
@@ -474,6 +474,7 @@ const state = {
 };
 
 const canvas = document.getElementById('mapCanvas');
+const placeEclipse = LEMUY.eventsUI.eclipsePin(canvas, 800, 1360); // sobre el Canal de Yal
 const ctx = canvas.getContext('2d', { alpha: false });
 let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 let rafPending = false;
@@ -1670,6 +1671,7 @@ function drawMap() {
     if (spr) ctx.drawImage(spr, sp.x - h2, sp.y - h2, s2, s2);
   }
   ctx.restore();
+  placeEclipse(w2s);
 }
 
 function findPoiAt(sx, sy) {

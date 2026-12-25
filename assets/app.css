@@ -291,6 +291,14 @@ html { touch-action: manipulation; }
 .ev-ecl b, .ev-ecl small { display: block; }
 .ev-ecl b { font-size: 14.5px; font-weight: 700; }
 .ev-ecl small { font-size: 12.5px; color: #e5e1d6; line-height: 1.35; }
+/* Ícono del eclipse sobre el mapa (eclipsePin en assets/js/events.js) */
+#eclipsePin { position: absolute; left: 0; top: 0; z-index: 5; visibility: hidden; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 5px 14px 5px 6px; border-radius: 999px; background: #1b1f2e; border: 1.5px solid rgba(255, 181, 71, .75); box-shadow: 0 4px 14px rgba(8, 24, 28, .35); color: #fff; text-decoration: none; white-space: nowrap; user-select: none; -webkit-user-select: none; }
+#eclipsePin i { flex: 0 0 32px; height: 32px; border-radius: 50%; border: 4px solid #ffb547; background: #07080d; box-shadow: 0 0 10px 1px rgba(255, 160, 50, .8), inset 0 0 4px rgba(255, 160, 50, .6); }
+#eclipsePin b, #eclipsePin small { display: block; line-height: 1.25; }
+#eclipsePin b { font-size: 13px; font-weight: 700; }
+#eclipsePin small { font-size: 12px; color: #ffd796; }
+#eclipsePin:hover { background: #272d42; }
+#eclipsePin:focus-visible { outline: 2.5px solid #fff; outline-offset: 2px; }
 .ev-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .ev-list a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; color: var(--lm-ink); text-decoration: none; border-bottom: 1px solid var(--lm-line); }
 .ev-list a:hover .ev-t b { text-decoration: underline; }
