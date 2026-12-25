@@ -30,9 +30,8 @@
     return d === null ? '' : d < 1 ? `a ${Math.max(10, Math.round(d * 100) * 10)} m` : `a ${L.explore.fmtKm(d)} km`;
   }
   function media(p) {
-    const c = L.catMap[p.cat] || { color: '#64748b', svg: '' };
     const ph = photoOf(p);
-    return `<span class="mc-media" style="--c:${esc(c.color)}"><svg class="mc-ico" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c.svg}</svg>
+    return `<span class="mc-media">${L.illus.svg(L.illus.keyOf(p), 88)}
       ${ph ? `<img src="${esc(ph.url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('no-img')"><span class="mc-credit">${ph.around ? 'Entorno · ' : ''}${esc(ph.credit)}</span>` : ''}
       ${L.isUnesco(p) ? '<span class="mc-tag">UNESCO</span>' : ''}</span>`;
   }
@@ -62,13 +61,12 @@
         <span class="mx-ferry-t">${dep(s.lemuy, 'Hacia Lemuy')}${dep(s.chiloe, 'Hacia Chiloé')}</span></button>
       ${events ? `<h3 class="mx-h">Próximas actividades</h3>${events}` : ''}
       <h3 class="mx-h">Imperdibles</h3><ul class="mc-row">${sortPlaces(top).map(card).join('')}</ul>
-      <h3 class="mx-h">¿Qué buscas?</h3><div class="mx-grid">${L.explore.QUICK.filter(q => q.id !== 'barcazas' && q.id !== 'rutas').map(q =>
-        `<button type="button" data-quick="${q.id}"><span style="--c:${q.color}">${L.explore.svg(q.icon, 19, 2)}</span>${esc(q.label)}</button>`).join('')}</div>
+      <h3 class="mx-h">¿Qué buscas?</h3>${L.explore.quickHomeHtml()}
       <h3 class="mx-h">Cerca de ti</h3>
-      ${located ? `<ul class="mx-list">${near.map(p => { const c = L.catMap[p.cat] || {}; return `<li><button type="button" data-place="${esc(p.id)}"><i style="background:${esc(c.color)}"></i><span><b>${esc(p.name)}</b><small>${esc(p.sector)} · ${esc(c.short || '')}</small></span><em>${kmText(p)}</em></button></li>`; }).join('')}</ul><p class="lm-fine">Distancia en línea recta.</p>`
+      ${located ? `<ul class="mx-list">${near.map(p => { const c = L.catMap[p.cat] || {}; return `<li><button type="button" data-place="${esc(p.id)}">${L.illus.svg(L.illus.keyOf(p), 46)}<span><b>${esc(p.name)}</b><small>${esc(p.sector)} · ${esc(c.short || '')}</small></span><em>${kmText(p)}</em></button></li>`; }).join('')}</ul><p class="lm-fine">Distancia en línea recta.</p>`
         : `<button type="button" class="mx-loc" data-go="locate">${L.explore.svg('visit', 19)}<span><b>Usar mi ubicación</b><small>Se usa solo en tu teléfono, no se guarda ni se envía.</small></span></button>`}
       <div class="mx-hrow"><h3 class="mx-h">Rutas recomendadas</h3><button type="button" data-open="rutas">Ver las ${(L.tours || []).length}</button></div>
-      <ul class="lm-cards">${tours.map(t => `<li><button type="button" class="lm-card" data-open="ruta" data-arg="${esc(t.id)}"><span class="lm-card-ico" style="--c:${esc(t.color)}">${L.explore.svg(t.icon, 18)}</span><span><b>${esc(t.name)}</b><small>${esc(t.duration)} · ${t.stops.length} paradas</small></span></button></li>`).join('')}</ul>
+      <ul class="rt-list">${tours.map((t, i) => `<li>${L.explore.tourCardHtml(t, i > 0)}</li>`).join('')}</ul>
       <h3 class="mx-h">Sectores de la isla</h3><div class="mx-sectors">${(L.sectors || []).map(x => `<button type="button" data-sector="${esc(x.id)}">${esc(x.id)}</button>`).join('')}</div>
       <h3 class="mx-h">Planifica tu viaje</h3>
       <nav class="mx-links" aria-label="Guías"><a href="/como-llegar/">Cómo llegar</a><a href="/horarios-barcaza-lemuy/">Horario completo de la barcaza</a><a href="/alojamientos/">Dónde alojar</a><a href="/iglesias-unesco/">Iglesias UNESCO</a></nav>`;

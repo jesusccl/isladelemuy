@@ -217,6 +217,13 @@ def main():
         for k in ("id", "slug", "name", "summary", "stops"):
             if not t.get(k):
                 err(f"{tag}: falta '{k}'")
+        if t.get("img"):
+            if not (Path(__file__).resolve().parent.parent / t["img"].lstrip("/")).exists() or not t.get("imgCredit"):
+                err(f"{tag}: la foto propia no existe o falta 'imgCredit'")
+        elif t.get("photo") not in d.get("photos", {}).get("pool", {}):
+            err(f"{tag}: necesita 'img' o una clave 'photo' de photos.js")
+        if not t.get("caption"):
+            err(f"{tag}: falta 'caption' (qué muestra la foto)")
         if len(t.get("stops", [])) < 2:
             err(f"{tag}: necesita al menos 2 paradas")
         for pid in t.get("stops", []):

@@ -52,7 +52,9 @@ Todo se guarda en el navegador de cada visitante (`localStorage`). Las claves **
 | `isladelemuy_tours_v1` | Rutas marcadas como completadas, con fecha. |
 | `isladelemuy_stamps_v1` | Sellos del pasaporte, con fecha. |
 | `isladelemuy_badges_v1` | Insignias ya anunciadas (para no repetir el aviso). |
-| `isladelemuy_view_v1` / `isladelemuy_view_mobile_v1` | Última vista del mapa. |
+| `isladelemuy_view_v1` / `isladelemuy_view_mobile_v2` | Última vista del mapa. En el celular, la `v1` se migra solo si era una vista acercada. |
+| `isladelemuy_ambient_v1` / `isladelemuy_ambient_mobile_v1` | Luz del mapa elegida (según la hora, día o noche). |
+| `isladelemuy_fx_v1` | `off` si la persona apagó las animaciones del mapa. |
 
 Si algún día cambia el formato de una clave, crea una nueva (`_v2`) y migra los datos desde la anterior al cargar, sin borrarla.
 
@@ -74,7 +76,16 @@ Si algún día cambia el formato de una clave, crea una nueva (`_v2`) y migra lo
 | `?ver=barcazas` | Abre el panel de barcazas. |
 | `?ver=pasaporte`, `?ver=rutas`, `?ver=emergencias` | Abren esos paneles. |
 | `?ver=comer`, `?ver=dormir`, `?ver=camping`, … | Aplican un acceso rápido o una intención del buscador. |
+| `?hora=HH:MM` | Muestra el mapa con la luz y las barcazas de esa hora. Sirve para revisar el amanecer o la noche. |
 | `?desktop=1` | Fuerza la versión de escritorio en un teléfono. |
+
+## Mapa ilustrado
+
+- **Ilustraciones:** cada tipo de lugar es un dibujo SVG de `assets/data/map-art.js`; `assets/js/illustrations.js` elige cuál usa cada lugar y lo prepara para el mapa. Ichuac, Aldachildo, Detif y otros sitios tienen dibujo propio. Si cambias un dibujo o agregas un lugar, corre `node tools/export_illustrations.js` antes de `build_pages.py`.
+- **Relieve:** `python3 tools/build_terrain.py` vuelve a pintar `assets/terrain-*.webp` desde `tools/src/relieve-base-3600.webp`. No mueve la costa ni los caminos: las coordenadas del mapa dependen de ese calce.
+- **Efectos (`assets/js/map-fx.js`):** agrupación por zoom, vuelos de cámara, luz según la altura del sol en Lemuy, mar, reflejos y barcazas. Hay tres niveles: completo, reducido (la mitad de los cuadros) y quieto. Baja solo si el equipo va lento, y queda quieto con `prefers-reduced-motion` o si la persona apaga «Animaciones del mapa». Con ahorro de datos o conexión 2G parte en reducido y no descarga el relieve grande en el celular.
+- **Barcazas:** su lugar sale del horario programado. Mantén siempre el rótulo «posición estimada».
+- **Pasaporte (`assets/js/passport.js`):** libreta con una página por sector. Los sellos usan las mismas ilustraciones a una tinta.
 
 ## Rendimiento
 

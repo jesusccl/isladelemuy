@@ -2,7 +2,7 @@
 // Uso:  node tests/e2e.test.js            (requiere el paquete "playwright" y Chromium)
 //       SHOTS=dir node tests/e2e.test.js  (guarda capturas por tamaño de pantalla)
 //       SIZE=390x844 node tests/e2e.test.js  (solo ese tamaño de pantalla)
-//       PAGES=1 node tests/e2e.test.js  (solo enlaces compartidos, calendario y eclipse)
+//       PAGES=1 node tests/e2e.test.js  (solo enlaces compartidos, mapa ilustrado, calendario y eclipse)
 // Levanta un servidor estático propio; no necesita otras dependencias.
 'use strict';
 const http = require('http');
@@ -234,6 +234,9 @@ async function page(browser, base, size, file, q) {
     const size = SIZES[4];
     const a = await page(browser, base, size, 'index.html', '?ruta=miradores-playas');
     ok(await a.p.evaluate(() => LEMUY.explore.isOpen('ruta')), 'enlace ?ruta= abre la ruta');
+    await a.p.waitForTimeout(2500);
+    ok(await a.p.evaluate(() => { const cv = document.querySelector('canvas').getBoundingClientRect().left, edge = document.querySelector('.lm-panel').getBoundingClientRect().left - cv, ids = LEMUY.tourLayer.active.stops.map(p => p.id);
+      return LEMUY.markers.items.filter(i => i.g.all.some(p => ids.includes(p.id))).every(i => i.x > 0 && i.x < edge); }), 'la ruta completa se ve al lado del panel');
     await a.ctx.close();
     const b = await page(browser, base, size, 'index.html', '?lugar=c_igl2');
     await b.p.waitForTimeout(400);
@@ -243,6 +246,48 @@ async function page(browser, base, size, file, q) {
     await c.p.waitForTimeout(300);
     ok(await c.p.evaluate(() => LEMUY.explore.isOpen('recorrido') || (LEMUY.tourLayer.active && LEMUY.tourLayer.active.kind === 'trip')), 'enlace ?recorrido= carga el recorrido');
     await c.ctx.close();
+  }
+
+  // Mapa ilustrado: encuadre, agrupación, luz, movimiento reducido, pasaporte y recorrido guiado
+  for (const size of process.env.SIZE ? [] : [SIZES[0], SIZES[1], SIZES[4]]) {
+    const file = size.mobile ? 'mobile.html' : 'index.html';
+    const a = await page(browser, base, size, file, '?hora=13:00');
+    await a.p.waitForTimeout(900);
+    const m = await a.p.evaluate(async () => {
+      const M = LEMUY.markers, far = { n: M.items.length, all: M.items.reduce((s, i) => s + i.g.n, 0) };
+      const group = M.items.find(i => i.g.n > 4 && !i.g.unesco);
+      const wide = state.zoom;
+      activateHit({ poi: group.g.p, group: group.g, expand: true });
+      await new Promise(r => setTimeout(r, 2600));
+      return { far, wide, near: state.zoom };
+    });
+    ok(m.far.n < 50 && m.far.all > 60, `${size.name}: los lugares se agrupan de lejos sin perder ninguno (${JSON.stringify(m.far)})`);
+    ok(m.near > m.wide * 1.4, `${size.name}: tocar una agrupación acerca el mapa`);
+    const v = await a.p.evaluate(async () => { resetView(); await new Promise(r => setTimeout(r, 2600)); const cv = document.querySelector('canvas').getBoundingClientRect(), nav = document.querySelector('#bottomNav'), low = nav ? nav.getBoundingClientRect().top : innerHeight;
+      return ['c_igl1', 'c_igl2', 'c_igl3', 'c_fer_huicha'].map(id => { const it = LEMUY.markers.items.find(i => i.g.all.some(p => p.id === id)); return !!it && it.x > 0 && it.x < cv.width && it.y > 60 && it.y + cv.top < low; }); });
+    ok(v.every(Boolean), `${size.name}: se ve la isla completa, de Huicha a Detif (${v})`);
+    const light = await a.p.evaluate(() => ({ dia: JSON.stringify(LEMUY.ambient.get('dia')), noche: JSON.stringify(LEMUY.ambient.get('noche')), auto: JSON.stringify(LEMUY.ambient.get('auto')) }));
+    ok(light.dia !== light.noche && light.auto !== light.noche, `${size.name}: la luz cambia con la hora`);
+    const pb = await a.p.evaluate(async () => {
+      LEMUY.explore.open('pasaporte'); await new Promise(r => setTimeout(r, 300));
+      const q = s => document.querySelector('.lm-panel ' + s), sel = q('select'), pages = sel ? sel.options.length : 0;
+      let stamps = 0; for (let i = 0; i < pages - 1; i++) { q('[data-go="1"]').click(); await new Promise(r => setTimeout(r, 40)); stamps += document.querySelectorAll('.lm-panel .st').length; }
+      LEMUY.explore.close(); return { pages, stamps };
+    });
+    ok(pb.pages > 8 && pb.stamps >= 45, `${size.name}: la libreta del pasaporte tiene todas las páginas y sellos (${JSON.stringify(pb)})`);
+    await a.p.evaluate(() => { LEMUY.explore.open('ruta', 'tres-iglesias'); });
+    await a.p.waitForTimeout(400);
+    await a.p.evaluate(() => document.querySelector('.lm-panel [data-act=go]').click());
+    await a.p.waitForTimeout(400);
+    ok(await a.p.evaluate(() => /Parada 1 de 3/.test(document.querySelector('.gd').innerText)), `${size.name}: el recorrido guiado empieza en la primera parada`);
+    ok(a.errs.length === 0, `${size.name}: mapa ilustrado sin errores ${a.errs.join(' | ')}`);
+    await a.ctx.close();
+  }
+  if (!process.env.SIZE) {
+    const a = await page(browser, base, SIZES[1], 'mobile.html');
+    await a.p.emulateMedia({ reducedMotion: 'reduce' });
+    ok(await a.p.evaluate(() => LEMUY.motion.level === 0 && !LEMUY.motion.beat(1, false)), 'movimiento reducido: sin animación de fondo');
+    await a.ctx.close();
   }
 
   // Calendario y eclipse
