@@ -116,7 +116,7 @@ STAYS_NO_MAP = [
     {"name": "Rincón Mari-AnTu", "type": "Cabañas y hospedaje", "sector": "Ichuac", "phone": "+56 9 9218 2357",
      "web": "https://turismo.munipuqueldon.cl/local-comercial/rincon-mari-antu/"},
 ]
-CSS_V = "7"
+CSS_V = "8"
 NAV = [("/como-llegar/", "Cómo llegar"), ("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
@@ -155,12 +155,12 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
 <meta property="og:url" content="{e(url)}">
 <meta property="og:image" content="{e(img)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1f6f78">
+<meta name="theme-color" content="#fbf7ec">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
-<link rel="preload" href="/assets/fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sanchez-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/pages.css?v={CSS_V}">
 <script type="application/ld+json">{ld_json}</script>
 </head>
@@ -194,13 +194,16 @@ def cat_name(cid):
     return c["name"] if c else cid
 
 
+# Ilustración de cada lugar sin foto: tools/export_illustrations.js
+ART = json.loads((ROOT / "tools/src/ilustraciones.json").read_text(encoding="utf-8"))
+
+
 def ph_neutral(p, cls="ph"):
-    c = CATS.get(p["cat"], {})
-    color = c.get("color", "#75837a")
-    svg = c.get("svg", "")
-    return (f'<div class="{cls}" style="--c:{e(color)}" role="img" aria-label="Sin fotografía disponible de {e(p["name"])}">'
-            f'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" '
-            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{svg}</svg></div>')
+    key = ART.get(p["id"])
+    if not key:
+        raise SystemExit(f"{p['id']} no tiene ilustración: ejecuta node tools/export_illustrations.js")
+    return (f'<div class="{cls}"><img src="/assets/ilustraciones/lugares/{e(key)}.svg?v=1" alt="Ilustración, aún sin fotografía de {e(p["name"])}" '
+            f'width="160" height="160" loading="lazy" decoding="async"></div>')
 
 
 def card(p, show_sector=True):
@@ -677,7 +680,7 @@ def ev_media(x):
         author, lic, src = PHOTOS["credits"][x["photo"]]
         return (f'<img src="{e(commons_thumb(PHOTOS["pool"][x["photo"]], 500))}" alt="{e(x["caption"])}" loading="lazy" decoding="async" width="640" height="400" '
                 f'referrerpolicy="no-referrer" onerror="this.remove()"><a class="cr" href="{e(src)}" rel="noopener">{e(x["caption"])} · {e(author)} · {e(lic)}</a>')
-    return f'<img src="/assets/ilustraciones/{e(x["art"])}.svg" alt="" loading="lazy" decoding="async" width="640" height="400">'
+    return f'<img src="/assets/ilustraciones/lugares/{e(x["art"])}.svg" alt="" loading="lazy" decoding="async" width="640" height="400">'
 
 
 def ev_li(x):
@@ -868,11 +871,20 @@ def event_pages():
          scripts=["/assets/js/calendar.js?v=1", "/assets/js/eclipse-sim.js?v=2"]))
 
 
+def tour_media(t):
+    """(url, crédito, enlace del crédito, pie) de la panorámica de la ruta."""
+    if t.get("img"):
+        return t["img"], t["imgCredit"], "", t["caption"]
+    cr = PHOTOS["credits"].get(t["photo"]) or ["", "", ""]
+    return PHOTOS["pool"][t["photo"]], " · ".join(x for x in cr[:2] if x), cr[2], t["caption"]
+
+
 def tour_card(t):
     n = len(t["stops"])
-    return (f'<li class="card"><a href="/rutas/{e(t["slug"])}/"><div class="ph" style="--c:{e(t.get("color", "#1f6f78"))}" aria-hidden="true">'
-            f'<span class="ph-n">{n}</span></div><span class="card-b"><b>{e(t["name"])}</b><small>{e(t.get("duration", ""))} · {n} paradas</small>'
-            f'<span>{e(short(t.get("summary", ""), 140))}</span></span></a></li>')
+    url, credit, _, cap = tour_media(t)
+    return (f'<li class="card tour"><a href="/rutas/{e(t["slug"])}/"><img src="{e(url)}" alt="{e(cap)}" loading="lazy" decoding="async" width="480" height="270" referrerpolicy="no-referrer">'
+            f'<span class="card-b"><b>{e(t["name"])}</b><small>{e(t.get("duration", ""))} · {n} paradas</small>'
+            f'<span>{e(short(t.get("summary", ""), 140))}</span><small class="cr">{e(credit)}</small></span></a></li>')
 
 
 def place_pages():
@@ -973,9 +985,13 @@ def tour_pages():
             if d and d != last_day:
                 lis.append(f'<li class="day">Día {d}</li>')
                 last_day = d
-            lis.append(f'<li><span class="n">{k + 1}</span><a href="{place_url(p)}">{e(p["name"])}</a> <small>{e(p.get("sector", ""))}</small></li>')
+            lis.append(f'<li><span class="n">{k + 1}</span><img src="/assets/ilustraciones/lugares/{e(ART[p["id"]])}.svg?v=1" alt="" width="56" height="56" loading="lazy" decoding="async">'
+                       f'<span><a href="{place_url(p)}">{e(p["name"])}</a> <small>{e(p.get("sector", ""))}</small></span></li>')
         tips = "".join(f"<li>{e(x)}</li>" for x in t.get("tips", []))
+        url, credit, source, cap = tour_media(t)
+        credit_html = f'<a href="{e(source)}" rel="noopener">{e(credit)}</a>' if source else e(credit)
         body = f"""
+<figure class="hero pano"><img src="{e(url)}" alt="{e(cap)}" width="1080" height="460" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"><figcaption>{e(cap)} · {credit_html}</figcaption></figure>
 <dl class="facts"><dt>Duración sugerida</dt><dd>{e(t.get("duration", ""))}</dd><dt>Paradas</dt><dd>{len(stops)}</dd></dl>
 <div class="actions">{map_btn(map_url(ruta=t["slug"]), "Ver la ruta en el mapa (con distancia y tiempo)")}</div>
 <section><h2>Paradas</h2><ol class="stops">{"".join(lis)}</ol></section>

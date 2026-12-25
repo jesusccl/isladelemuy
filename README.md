@@ -11,7 +11,7 @@ Es un sitio estático: no tiene servidor ni base de datos y no necesita compilac
 | `index.html` | Mapa de escritorio (lienzo 3600 × 3288). Redirige los teléfonos a `mobile.html`; `?desktop=1` fuerza escritorio. |
 | `mobile.html` | Mapa para celular (lienzo 1800 × 1644): navegación inferior, ficha deslizable y menú de capas. |
 | `assets/data/*.js` | **Datos centralizados**: lugares, categorías y sectores, fotos y créditos, barcazas (horarios, tarifas, naves, avisos), sinónimos del buscador, rutas, insignias, calendario de actividades y contacto del sitio. |
-| `assets/js/*.js` | Módulos compartidos por ambos mapas: `core` (utilidades, almacenamiento, vista inicial), `search` y `search-ui` (buscador), `explore` (accesos rápidos, rutas, recorrido, pasaporte, emergencias, correcciones), `cards` (ficha de lugar), `ferry-ui` (panel de barcazas). |
+| `assets/js/*.js` | Módulos compartidos por ambos mapas: `core` (utilidades, almacenamiento, vista inicial), `search` y `search-ui` (buscador), `explore` (accesos rápidos, rutas, recorrido, pasaporte, emergencias, correcciones), `cards` (ficha de lugar), `ferry-ui` (panel de barcazas), `illustrations` (dibujos de los lugares), `map-fx` (agrupación, luz, mar y vuelos), `passport` (libreta de sellos). |
 | `assets/app.css` | Estilos de los componentes compartidos. `assets/pages.css`: estilos de las páginas de contenido. |
 | `como-llegar/`, `barcazas/`, `lugares/…`, etc. | Páginas de contenido **generadas** por `tools/build_pages.py`. No se editan a mano. |
 | `tools/` | Validación de datos y generadores (SEO, páginas). |
@@ -26,7 +26,7 @@ python3 tools/validate_data.py
 ```
 
 ```bash
-python3 tools/build_seo.py && python3 tools/build_pages.py && python3 tools/check_pages.py
+node tools/export_illustrations.js && python3 tools/build_seo.py && python3 tools/build_pages.py && python3 tools/check_pages.py
 ```
 
 ```bash
@@ -53,7 +53,7 @@ Para ver el sitio en local, sirve la carpeta (por ejemplo `python3 -m http.serve
 ## Reglas de contenido
 
 - No se inventan establecimientos, precios, teléfonos, horarios ni coordenadas. Si un dato no está confirmado, el campo queda vacío y la ficha no lo muestra.
-- Las fotos deben tener licencia compatible y conservar su atribución. Las fotos del entorno se rotulan como tales. Sin foto, se usa un recurso neutro según la categoría.
+- Las fotos deben tener licencia compatible y conservar su atribución. Las fotos del entorno se rotulan como tales. Sin foto, se usa la ilustración del lugar y se avisa que es una ilustración.
 - La barcaza muestra el **horario programado**. La posición de las naves en el mapa es una **estimación** según ese horario, no un seguimiento GPS. Solo se publican avisos de suspensión con fuente oficial verificable.
 
 ## Créditos y licencias
@@ -62,8 +62,8 @@ Para ver el sitio en local, sirve la carpeta (por ejemplo `python3 -m http.serve
   - Registro de Turismo de la Municipalidad de Puqueldón.
   - OpenStreetMap (© colaboradores de OSM, licencia ODbL).
   - Recopilación propia de isladelemuy.cl.
-- Fotografías: Wikimedia Commons (CC BY-SA y dominio público), con autor y licencia en cada ficha.
-- Tipografía: Outfit (SIL Open Font License, `assets/fonts/OFL-Outfit.txt`).
+- Fotografías propias: «Foto: isladelemuy.cl». Las demás: Wikimedia Commons (CC BY-SA y dominio público), con autor y licencia en cada ficha.
+- Tipografías: Outfit y Sanchez, de la fundición chilena Latinotype (SIL Open Font License, `assets/fonts/OFL-Outfit.txt` y `OFL-Sanchez.txt`).
 - Capa satelital: Sentinel-2 cloudless 2024 de EOX, uso no comercial con atribución.
 - Clima: Open-Meteo.
 

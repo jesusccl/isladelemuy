@@ -108,6 +108,7 @@ Cada ruta tiene:
 - `id` y `slug` estables;
 - `name`, `icon`, `color`, `duration` y `summary`;
 - `stops`: ids reales, en orden;
+- `img` e `imgCredit` (foto propia en `assets/fotos/`, horizontal) o `photo` (clave de `photos.js`), y `caption`: qué muestra la foto. No escribas un lugar que no puedas confirmar;
 - `featured` (opcional): aparece en el panel de inicio;
 - `days` (opcional): índice de la parada donde empieza cada día extra;
 - `tips`: consejos generales, sin inventar horarios ni precios.
