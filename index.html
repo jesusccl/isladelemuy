@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=4" />
   <link rel="preload" as="image" href="./assets/terrain-3600.webp" fetchpriority="high" />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin-700-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/app.css?v=7" />
+  <link rel="stylesheet" href="./assets/app.css?v=8" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CL" />
   <meta property="og:image" content="https://isladelemuy.cl/assets/og-image.jpg" />
@@ -847,7 +847,7 @@
 <script src="./assets/js/search-ui.js?v=4"></script>
 <script src="./assets/js/explore.js?v=6"></script>
 <script src="./assets/js/cards.js?v=5"></script>
-<script src="./assets/js/events.js?v=2"></script>
+<script src="./assets/js/events.js?v=3"></script>
 <script src="./assets/js/ferry-ui.js?v=1"></script>
 <script>
 // ============================================================================
@@ -2332,9 +2332,11 @@ function drawMap() {
 
   ctx.restore();
   updateScaleBar();
+  placeEclipse(worldToScreen);
 }
 
 const unescoTags = [];
+const placeEclipse = LEMUY.eventsUI.eclipsePin(canvas, 1600, 2720); // sobre el Canal de Yal
 function drawMarkerSprite(poi, sx, sy, size, visited, isSelected) {
   // Servicios, transporte y emergencias más pequeños; iglesias (sobre todo UNESCO) más grandes
   const k = LEMUY.markerScale(poi);
