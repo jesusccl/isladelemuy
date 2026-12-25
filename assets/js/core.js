@@ -34,44 +34,6 @@
   // Iglesias destacadas en el mapa: las tres UNESCO más grandes, con halo dorado y
   // etiqueta; las demás iglesias y capillas, algo más grandes que el resto.
   L.isUnesco = poi => !!(poi && poi.cat === 'iglesias' && /UNESCO/.test((poi.type || '') + ' ' + (poi.name || '')));
-  L.markerScale = poi => {
-    if (!poi || poi.isCustom) return 1;
-    if (L.isUnesco(poi)) return 1.5;
-    if (poi.cat === 'iglesias') return 1.18;
-    return L.isTourism(poi) ? 1 : 0.8;
-  };
-  // Dibuja el halo dorado (antes del ícono) de una iglesia UNESCO.
-  L.drawUnescoHalo = (ctx, x, y, size) => {
-    ctx.save();
-    const r = size * 0.62;
-    const g = ctx.createRadialGradient(x, y, r * 0.55, x, y, r * 1.35);
-    g.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
-    g.addColorStop(1, 'rgba(250, 204, 21, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, r * 1.35, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.lineWidth = Math.max(2, size * 0.07);
-    ctx.strokeStyle = '#facc15';
-    ctx.stroke();
-    ctx.restore();
-  };
-  // Etiqueta «UNESCO» a la derecha del ícono (se dibuja después de los nombres de pueblos).
-  L.drawUnescoTag = (ctx, x, y, size) => {
-    ctx.save();
-    const fs = Math.max(9, Math.min(11, size * 0.26));
-    ctx.font = `800 ${fs}px system-ui, -apple-system, sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const t = 'UNESCO', w = ctx.measureText(t).width + 8, h = fs + 5;
-    const tx = x + size * 0.62 + w / 2, ty = y + size * 0.18;
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = 'rgba(12, 20, 30, 0.85)'; ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(tx - w / 2, ty - h / 2, w, h, h / 2); else ctx.rect(tx - w / 2, ty - h / 2, w, h);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#1c1917';
-    ctx.fillText(t, tx, ty + 0.5);
-    ctx.restore();
-  };
 
   // ------------------------------------------------------------------- lugares
   // Convierte LEMUY.places al formato que usan los mapas (x/y desde lat/lon).
@@ -189,6 +151,12 @@
         if (q.get('ver')) out.panel = q.get('ver');
         return out;
       } catch (_) { return {}; }
+    },
+    // La última vista solo se recupera al volver atrás desde una página del sitio o al
+    // recargar; al entrar de nuevo siempre se ve la isla completa.
+    returning() {
+      try { const n = performance.getEntriesByType('navigation')[0]; return n.type === 'back_forward' || (!!document.referrer && new URL(document.referrer).origin === location.origin); }
+      catch (_) { return false; }
     },
     saved() { const v = load(KEYS.view, null); return v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z) ? v : null; },
     remember(x, y, z) { save(KEYS.view, { x: Math.round(x), y: Math.round(y), z: Math.round(z * 1000) / 1000 }); }

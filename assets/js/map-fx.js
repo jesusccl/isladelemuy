@@ -4,7 +4,6 @@
 //   LEMUY.motion    nivel de efectos: 2 completo, 1 liviano, 0 quieto. Baja solo si
 //                   el equipo no da abasto y respeta «reducir movimiento» y ahorro de datos.
 //   LEMUY.flight    vuelo de cámara suave entre dos encuadres
-//   LEMUY.markers   ilustraciones, agrupación por zoom y detección de toques
 //   LEMUY.mapFx     mar (oleaje costero, brillos), árboles, capa base en caché y barcazas
 // Cada mapa trabaja en su escala: K = MAP_W / 3600 (1 en escritorio, 0.5 en celular).
 // =============================================================================
@@ -122,137 +121,6 @@
       return at(S * (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2));
     };
   };
-
-  // -------------------------------------------------- marcadores ilustrados
-  const M = L.markers = {
-    items: [], born: new Map(), memo: null,
-    width(z) { return z < .16 ? 27 : z < .24 ? 31 : z < .4 ? 36 : z < .8 ? 43 : z < 1.7 ? 52 : 64; },
-    scale(p) { return L.isUnesco(p) ? 1.6 : p.cat === 'iglesias' ? 1.2 : p.isCustom ? .8 : L.isTourism(p) || p.id === 'c_fer1' || p.id === 'c_fer_huicha' ? 1 : .84; },
-    rank(p, keep) {
-      if (keep && keep.has(p.id)) return 0;
-      if (L.isUnesco(p)) return 1;
-      if (p.id === 'c_fer1' || p.id === 'c_fer_huicha' || p.isCustom) return 2;
-      if (p.cat === 'iglesias') return 3;
-      const own = L.photos && L.photos.byPlace[p.id];
-      return L.isTourism(p) && !p.sensitive ? (own && !own[2] ? 4 : 5) : p.cat === 'salud_emergencias' ? 6 : 7;
-    },
-    // Agrupa los lugares que se taparían a este zoom. Se calcula por escalones de zoom y
-    // en coordenadas del mapa: al arrastrar no cambia nada y al acercar se van separando.
-    group(pois, z, K, keep) {
-      const step = Math.round(Math.log2(z) * 3), sig = step + '|' + pois.length + '|' + (pois[0] || {}).id + '|' + [...keep].join();
-      if (M.memo && M.memo.sig === sig && M.memo.pois === pois) return M.memo.out;
-      const zq = Math.pow(2, step / 3), w = M.width(z), free = z > 5.5, out = [];
-      const ref = pois[0] ? pois.reduce((s, p) => ({ x: s.x + p.x, y: s.y + p.y }), { x: 0, y: 0 }) : null;
-      pois.map(p => ({ p, r: M.rank(p, keep) })).sort((a, b) => a.r - b.r || (ref ? a.p.y - b.p.y : 0)).forEach(({ p, r }) => {
-        let best = null, bd = Infinity;
-        if (!free && r > 1) for (const g of out) {
-          const reach = w * (L.isUnesco(g.p) ? .98 : .8) / zq * K, d = Math.hypot((p.x - g.p.x), (p.y - g.p.y) * 1.15);
-          if (d < reach && d < bd) { bd = d; best = g; }
-        }
-        if (best) best.all.push(p); else out.push({ p, all: [p] });
-      });
-      out.forEach(g => {
-        g.n = g.all.length; g.unesco = L.isUnesco(g.p); g.solo = g.n === 1 || keep.has(g.p.id);
-        g.key = g.unesco || g.n < 3 || keep.has(g.p.id) || g.all.every(q => q.cat === g.p.cat) ? L.illus.keyOf(g.p) : 'caserio';
-      });
-      out.sort((a, b) => a.p.y - b.p.y);
-      M.memo = { sig, pois, out };
-      return out;
-    },
-    // o: {pois, w2s, z, K, cw, ch, dpr, selected, hovered, focus, visited, now}
-    draw(c, o) {
-      const keep = new Set([o.selected, o.focus].filter(Boolean));
-      const tour = L.tourLayer && L.tourLayer.active; if (tour) tour.stops.forEach(p => keep.add(p.id));
-      const groups = M.group(o.pois, o.z, o.K, keep), base = M.width(o.z), seen = new Set(), live = L.motion.level > 0;
-      M.items = []; M.busy = false;
-      const paint = (g, big) => {
-        const s = o.w2s(g.p.x, g.p.y);
-        seen.add(g.p.id + g.n);
-        if (s.x < -90 || s.x > o.cw + 90 || s.y < -40 || s.y > o.ch + 110) return;
-        let w = base * M.scale(g.p) * (g.key === 'caserio' ? 1.35 : 1) * (big || 1);
-        let t = 1;
-        if (live) { const id = g.p.id + g.n; if (!M.born.has(id)) M.born.set(id, o.now); t = clamp((o.now - M.born.get(id)) / 260, 0, 1); if (t < 1) M.busy = true; t = 1 - (1 - t) * (1 - t); }
-        c.save();
-        c.globalAlpha = t;
-        if (g.p.id === o.selected || g.p.id === o.focus) ring(c, s, w * .62, '#fbf3df', '#a9472f');
-        else if (g.unesco) ring(c, s, w * .52, null, '#d9a441');
-        if (!L.illus.draw(c, g.key, s.x, s.y + (1 - t) * 5, w, o.dpr)) { c.beginPath(); c.arc(s.x, s.y - 4, 4, 0, TAU); c.fillStyle = '#fbf3df'; c.fill(); }
-        const item = { g, x: s.x, y: s.y, w };
-        if (!g.solo) item.badge = badge(c, s.x + w * .36, s.y + 3, g.n);
-        else if (o.visited.has(g.p.id)) seal(c, s.x + w * .36, s.y + 1, Math.max(6, w * .15));
-        c.restore();
-        M.items.push(item);
-      };
-      let sel = null, hov = null;
-      groups.forEach(g => { if (g.p.id === o.selected) sel = g; else if (g.p.id === o.hovered) hov = g; else paint(g); });
-      if (hov) paint(hov, 1.14);
-      if (sel) paint(sel, 1.28);
-      for (const id of M.born.keys()) if (!seen.has(id)) M.born.delete(id);
-    },
-    // Devuelve {poi, group, expand}: expand = el toque pide abrir la agrupación
-    hit(x, y, finger) {
-      let best = null, bd = Infinity;
-      for (let i = M.items.length - 1; i >= 0; i--) {
-        const it = M.items[i], min = finger ? 22 : 13;
-        if (it.badge && Math.hypot(x - it.badge.x, y - it.badge.y) < (finger ? 18 : 12)) return { poi: it.g.p, group: it.g, expand: true };
-        const rx = Math.max(min, it.w * .44), d = Math.hypot((x - it.x) / rx, (y - it.y + it.w * .3) / Math.max(min, it.w * .48));
-        if (d <= 1 && d < bd) { bd = d; best = it; }
-      }
-      return best && { poi: best.g.p, group: best.g, expand: !best.g.solo && !best.g.unesco };
-    },
-    label(g) { return g.n + ' lugares · acercar'; }
-  };
-  function ring(c, s, r, fill, line) {
-    c.beginPath(); c.ellipse(s.x, s.y, r, r * .5, 0, 0, TAU);
-    if (fill) { c.fillStyle = fill; c.globalAlpha *= .8; c.fill(); c.globalAlpha /= .8; }
-    c.lineWidth = 2.2; c.strokeStyle = line; c.stroke();
-  }
-  function badge(c, x, y, n) { // plaquita de madera con la cantidad
-    c.font = '600 11px ' + SANS; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const w = c.measureText(n).width + 10, h = 16;
-    c.fillStyle = '#4b3524'; c.strokeStyle = '#fbf3df'; c.lineWidth = 1.4;
-    c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - h / 2, w, h, 4) : c.rect(x - w / 2, y - h / 2, w, h); c.fill(); c.stroke();
-    c.fillStyle = '#fbf3df'; c.fillText(n, x, y + .8);
-    return { x, y };
-  }
-  function seal(c, x, y, r) { // timbre de visitado
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#a9472f'; c.fill(); c.lineWidth = 1.3; c.strokeStyle = '#fbf3df'; c.stroke();
-    c.beginPath(); c.moveTo(x - r * .42, y + r * .02); c.lineTo(x - r * .08, y + r * .36); c.lineTo(x + r * .46, y - r * .32); c.lineWidth = Math.max(1.4, r * .24); c.lineCap = 'round'; c.stroke();
-  }
-
-  // ------------------------------------------------------------------- rótulos
-  // Nombres de pueblos bajo la figura; aguas en cursiva espaciada, como en una carta.
-  L.mapLabels = function (c, labels, w2s, o) {
-    c.save(); c.textAlign = 'center'; c.lineJoin = 'round';
-    const spaced = 'letterSpacing' in c;
-    // Un nombre cuyo punto está a la vista no se corta en el borde
-    const inside = (x, txt) => { const h = c.measureText(txt).width / 2 + 6; return x > 0 && x < o.cw && h * 2 < o.cw ? clamp(x, h, o.cw - h) : x; };
-    labels.forEach(lb => {
-      if (o.z < lb.minZoom) return;
-      const s = w2s(lb.x, lb.y);
-      if (s.x < -140 || s.x > o.cw + 140 || s.y < -50 || s.y > o.ch + 50) return;
-      if (lb.kind === 'water') {
-        if (o.only === 'land') return;
-        c.font = `italic 400 ${o.small ? 11.5 : 13}px ${SERIF}`; c.fillStyle = 'rgba(226,240,236,.72)'; c.textBaseline = 'middle';
-        if (spaced) c.letterSpacing = o.small ? '1.5px' : '3px';
-        const nx = inside(s.x, cap1(lb.text));
-        if (Math.abs(nx - s.x) < o.cw * .07) c.fillText(cap1(lb.text), nx, s.y); if (spaced) c.letterSpacing = '0px';
-        return;
-      }
-      if (o.only === 'water') return;
-      const town = lb.kind === 'town', sz = town ? clamp((o.small ? 12.5 : 13) + o.z * 2.2, 12, 18) : 11.5; let y = s.y + (o.dy || 0);
-      c.font = `400 ${sz}px ${SERIF}`; c.textBaseline = 'top';
-      // Si una ilustración grande cae sobre el nombre, el nombre va a sus pies
-      let host = null; M.items.forEach(it => { if ((it.g.unesco || !it.g.solo) && Math.abs(it.x - s.x) < it.w * .8 && s.y > it.y - it.w && s.y < it.y + 14 && (!host || it.w > host.w)) host = it; });
-      if (host) { s.x = host.x; y = host.y + host.w * .16 + 5; }
-      s.x = inside(s.x, cap1(lb.text));
-      c.lineWidth = 3.4; c.strokeStyle = 'rgba(28,38,32,.82)'; c.fillStyle = town ? '#fffaf0' : '#efe8d6';
-      c.strokeText(cap1(lb.text), s.x, y); c.fillText(cap1(lb.text), s.x, y);
-    });
-    c.restore();
-  };
-  const MINOR = /^(De|Del|La|El|Y)$/;
-  const cap1 = t => t.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).split(' ').map((w, i) => i && MINOR.test(w) ? w.toLowerCase() : w).join(' ');
 
   // ---------------------------------------------------- mar, árboles y barcazas
   L.mapFx = function ({ K, coast }) {
@@ -424,6 +292,4 @@
     return { base, tint, trees, sea, lamps, boat, ferryNote, invalidate() { cacheKey = ''; } };
   };
   L.SEA = '#2d6377';
-  // Los rótulos del mapa se redibujan cuando llega su tipografía
-  if (document.fonts) Promise.all(['400 14px Sanchez', 'italic 400 14px Sanchez'].map(f => document.fonts.load(f))).then(() => L.app && L.app.redraw(), () => {});
 })();

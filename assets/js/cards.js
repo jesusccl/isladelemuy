@@ -78,7 +78,7 @@
       ${rows.length ? `<dl class="lm-cardx-facts">${rows.join('')}</dl>` : ''}
       <div class="lm-acts">${acts.join('')}</div>
       ${near.length ? `<div class="lm-near"><h3 class="lm-h3">Cerca de aquí</h3><ul>${near.map(({ p, km }) => {
-        return `<li><button type="button" data-near="${esc(p.id)}">${L.illus.svg(L.illus.keyOf(p), 42)}<span class="lm-near-name">${esc(p.name)}</span><span class="lm-near-d">${fmtDist(km)}</span></button></li>`;
+        return `<li><button type="button" data-near="${esc(p.id)}">${L.picto.svg(p, 42)}<span class="lm-near-name">${esc(p.name)}</span><span class="lm-near-d">${fmtDist(km)}</span></button></li>`;
       }).join('')}</ul><p class="lm-fine">Distancia en línea recta.</p></div>` : ''}
       ${!poi.isCustom ? `<p class="lm-cardx-src">${[source, verified, L.canSuggest ? '<button type="button" data-card="fix">Sugerir corrección</button>' : '', `<a href="/lugares/${esc(poi.slug || L.util.slugify(poi.name))}/">Ficha completa</a>`].filter(Boolean).join(' · ')}</p>` : ''}
     </div>`;

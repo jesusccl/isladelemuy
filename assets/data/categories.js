@@ -15,7 +15,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "municipalidad",
     "name": "Municipalidad y Servicios Públicos",
-    "color": "#2563eb",
+    "color": "#536571",
     "core": true,
     "svg": "<path d=\"M3 21h18M4 10h16M5 6l7-3 7 3M6 10v8M10 10v8M14 10v8M18 10v8\"/>",
     "short": "Municipalidad",
@@ -25,7 +25,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "salud_emergencias",
     "name": "CESFAM, Postas, Carabineros y Bomberos",
-    "color": "#e11d48",
+    "color": "#b33a3a",
     "core": true,
     "svg": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><path d=\"M12 8v8M8 12h8\"/>",
     "short": "Salud / 133",
@@ -35,7 +35,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "educacion",
     "name": "Escuelas y Jardines",
-    "color": "#475569",
+    "color": "#536571",
     "core": false,
     "svg": "<path d=\"M22 10v6M2 10l10-5 10 5-10 5z\"/><path d=\"M6 12v5c3 3 9 3 12 0v-5\"/>",
     "short": "Escuelas",
@@ -51,7 +51,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "bencineras",
     "name": "Bencinera / Combustible",
-    "color": "#ea580c",
+    "color": "#536571",
     "core": true,
     "svg": "<path d=\"M3 22V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16\"/><path d=\"M14 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3\"/><rect x=\"6\" y=\"7\" width=\"5\" height=\"4\" rx=\"0.5\"/><path d=\"M2 22h13\"/>",
     "short": "Bencinera",
@@ -61,7 +61,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "negocios",
     "name": "Supermercados y Almacenes",
-    "color": "#f97316",
+    "color": "#856344",
     "core": true,
     "svg": "<path d=\"M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6\"/>",
     "short": "Supermercados",
@@ -71,7 +71,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "restaurantes",
     "name": "Restaurantes, Fogones y Cafés",
-    "color": "#d97706",
+    "color": "#b65c38",
     "core": true,
     "svg": "<path d=\"M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z\"/>",
     "short": "Restaurantes",
@@ -81,7 +81,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "bancos_atm",
     "name": "Cajero ATM y Efectivo",
-    "color": "#dc2626",
+    "color": "#536571",
     "core": true,
     "svg": "<path d=\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>",
     "short": "Cajero ATM",
@@ -97,7 +97,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "cabanas",
     "name": "Cabañas, Hostales y Lodges",
-    "color": "#16a34a",
+    "color": "#285b70",
     "core": true,
     "svg": "<path d=\"M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z\"/>",
     "short": "Cabañas",
@@ -107,7 +107,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "campings",
     "name": "Campings y Agroturismo",
-    "color": "#15803d",
+    "color": "#285b70",
     "core": true,
     "svg": "<path d=\"M3 20L12 4l9 16H3z\"/><path d=\"M12 13v7\"/>",
     "short": "Campings",
@@ -123,7 +123,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "iglesias",
     "name": "Iglesias Patrimonio UNESCO y Capillas",
-    "color": "#0f766e",
+    "color": "#a77b35",
     "core": true,
     "svg": "<path d=\"M12 2v5M9.5 4.5h5M5 21V11l7-4 7 4v10M9 21v-5h6v5\"/>",
     "short": "Iglesias UNESCO",
@@ -133,7 +133,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "parques_miradores",
     "name": "Parques, Miradores y Playas",
-    "color": "#0891b2",
+    "color": "#346b46",
     "core": true,
     "svg": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><line x1=\"4\" y1=\"22\" x2=\"4\" y2=\"15\"/>",
     "short": "Miradores",
@@ -143,7 +143,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "cultura",
     "name": "Mitología, Patrimonio y Cultura",
-    "color": "#ca8a04",
+    "color": "#a77b35",
     "core": true,
     "svg": "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>",
     "short": "Cultura",
@@ -159,7 +159,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "ferry_muelles",
     "name": "Transbordador, Rampas y Muelles",
-    "color": "#0369a1",
+    "color": "#246e88",
     "core": true,
     "svg": "<path d=\"M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0\"/><path d=\"M4 17l-1-5h18l-1 5\"/><path d=\"M7 12V7h10v5M12 7V4\"/>",
     "short": "Ferry y Muelles",
@@ -169,7 +169,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "talleres",
     "name": "Talleres y Vulcanización",
-    "color": "#0284c7",
+    "color": "#536571",
     "core": true,
     "svg": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>",
     "short": "Talleres",
@@ -179,7 +179,7 @@ LEMUY.categoryGroups = /*JSON*/[
    {
     "id": "deporte",
     "name": "Gimnasio y Canchas",
-    "color": "#0d9488",
+    "color": "#536571",
     "core": false,
     "svg": "<path d=\"M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11\"/>",
     "short": "Deporte",
