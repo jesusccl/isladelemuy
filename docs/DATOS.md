@@ -55,11 +55,17 @@ Para quitar un lugar, borra su objeto. Los visitados guardados por los usuarios 
 
 - `LEMUY.categoryGroups` define los grupos del panel lateral. Cada categoría tiene:
   - `id`, `name`, `color` y un ícono `svg`.
-  - `core`: se muestra por defecto.
+  - `core`: entra en el botón «Lo esencial» de los filtros.
   - `kind`: `turismo`, `servicio`, `emergencia` o `transporte`.
 - Solo las categorías con `kind: "turismo"` cuentan para el pasaporte.
 - `LEMUY.sectors` define los sectores, con `id`, `name`, `slug`, `tagline`, `color` y `onIsland`.
 - Para un sector nuevo, agrega también su encuadre en `REGIONS` de `index.html` y `mobile.html` (centro y zoom).
+
+## Vista general del mapa (`map-levels.js`)
+
+- `emblems`: ids con ilustración grande; se ven siempre.
+- `highlights`: pocos lugares que también se ven con la isla completa.
+- `towns`: localidades que se pueden tocar en el mapa (`text` es el rótulo y `sector`, el id que abre).
 
 ## Fotos (`photos.js`)
 

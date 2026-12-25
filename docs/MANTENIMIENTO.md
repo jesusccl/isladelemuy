@@ -82,8 +82,12 @@ Si algún día cambia el formato de una clave, crea una nueva (`_v2`) y migra lo
 ## Mapa ilustrado
 
 - **Ilustraciones:** cada tipo de lugar es un dibujo SVG de `assets/data/map-art.js`; `assets/js/illustrations.js` elige cuál usa cada lugar y lo prepara para el mapa. Ichuac, Aldachildo, Detif y otros sitios tienen dibujo propio. Si cambias un dibujo o agregas un lugar, corre `node tools/export_illustrations.js` antes de `build_pages.py`.
+- **Marcadores (`assets/js/markers.js`):** decide qué se ve según el zoom (isla, territorio, local y pueblo), con qué prioridad y sin superponerse. Ahí están también los caminos, los rótulos y el encuadre de la isla. Una búsqueda o un filtro mandan siempre sobre el zoom.
+- **Qué aparece en la vista general:** lista corta en `assets/data/map-levels.js`. Si agregas uno, quita otro: la meta es entre 8 y 15 marcadores. Los demás lugares aparecen solos al acercarse, según su categoría.
+- **Pictogramas (`assets/js/pictograms.js`):** símbolos y colores por familia (gastronomía, alojamiento, naturaleza…). Las iglesias UNESCO, el Muelle de los Brujos y otros emblemas conservan su ilustración.
+- **Modos:** «Explorar Lemuy» y «Todos los lugares», en el menú de capas. Se recuerda en `isladelemuy_places_mode_v1`.
 - **Relieve:** `python3 tools/build_terrain.py` vuelve a pintar `assets/terrain-*.webp` desde `tools/src/relieve-base-3600.webp`. No mueve la costa ni los caminos: las coordenadas del mapa dependen de ese calce.
-- **Efectos (`assets/js/map-fx.js`):** agrupación por zoom, vuelos de cámara, luz según la altura del sol en Lemuy, mar, reflejos y barcazas. Hay tres niveles: completo, reducido (la mitad de los cuadros) y quieto. Baja solo si el equipo va lento, y queda quieto con `prefers-reduced-motion` o si la persona apaga «Animaciones del mapa». Con ahorro de datos o conexión 2G parte en reducido y no descarga el relieve grande en el celular.
+- **Efectos (`assets/js/map-fx.js`):** vuelos de cámara, luz según la altura del sol en Lemuy, mar, reflejos y barcazas. Hay tres niveles: completo, reducido (la mitad de los cuadros) y quieto. Baja solo si el equipo va lento, y queda quieto con `prefers-reduced-motion` o si la persona apaga «Animaciones del mapa». Con ahorro de datos o conexión 2G parte en reducido y no descarga el relieve grande en el celular.
 - **Barcazas:** su lugar sale del horario programado. Mantén siempre el rótulo «posición estimada».
 - **Pasaporte (`assets/js/passport.js`):** libreta con una página por sector. Los sellos usan las mismas ilustraciones a una tinta.
 

@@ -253,16 +253,38 @@ async function page(browser, base, size, file, q) {
     const file = size.mobile ? 'mobile.html' : 'index.html';
     const a = await page(browser, base, size, file, '?hora=13:00');
     await a.p.waitForTimeout(900);
-    const m = await a.p.evaluate(async () => {
-      const M = LEMUY.markers, far = { n: M.items.length, all: M.items.reduce((s, i) => s + i.g.n, 0) };
-      const group = M.items.find(i => i.g.n > 4 && !i.g.unesco);
-      const wide = state.zoom;
-      activateHit({ poi: group.g.p, group: group.g, expand: true });
-      await new Promise(r => setTimeout(r, 2600));
-      return { far, wide, near: state.zoom };
-    });
-    ok(m.far.n < 50 && m.far.all > 60, `${size.name}: los lugares se agrupan de lejos sin perder ninguno (${JSON.stringify(m.far)})`);
-    ok(m.near > m.wide * 1.4, `${size.name}: tocar una agrupación acerca el mapa`);
+    const wait = 'const wait = ms => new Promise(r => setTimeout(r, ms)); const M = LEMUY.markers, seen = () => M.items.filter(i => i.a === 1), K = window.LEMUY_COAST_FULL || /mobile/.test(location.pathname) ? 2 : 1;';
+    const m = await a.p.evaluate(`(async () => { ${wait}
+      const far = seen(), out = { n: far.length + 2, groups: far.filter(i => i.g.n > 1).length, unesco: far.filter(i => i.g.unesco).length, towns: M.towns.length, z0: state.zoom };
+      setPlacesMode('todos'); await wait(700);
+      out.all = seen().reduce((s, i) => s + i.g.n, 0) + M.hidden.length; out.dense = seen().length; out.unescoSolo = seen().filter(i => i.g.all.some(LEMUY.isUnesco)).every(i => i.g.n === 1); out.saved = localStorage.getItem('isladelemuy_places_mode_v1');
+      const group = seen().find(i => i.g.n > 2);
+      activateHit({ poi: group.g.p, group: group.g, expand: true }); await wait(2600); out.z1 = state.zoom;
+      setPlacesMode('explorar'); return out; })()`);
+    // Cuentan también las dos barcazas, que se dibujan aparte
+    ok(m.n >= 8 && m.n <= 15 && m.groups === 0 && m.unesco === 3, `${size.name}: la vista general es limpia, sin contadores y con las tres iglesias (${JSON.stringify(m)})`);
+    ok(m.towns >= 7, `${size.name}: las localidades principales están rotuladas (${m.towns})`);
+    ok(m.dense > m.n && m.all >= 75 && m.unescoSolo && m.saved === '"todos"', `${size.name}: «Todos los lugares» muestra o cuenta todo y se recuerda (${JSON.stringify(m)})`);
+    ok(m.z1 > m.z0 * 1.4, `${size.name}: tocar una agrupación acerca el mapa`);
+    // Ningún lugar se pierde: cada uno se ve, solo o en una agrupación, al acercarse a él
+    const lost = await a.p.evaluate(`(async () => { ${wait} const out = [];
+      (typeof POIS !== 'undefined' && K === 2 ? POIS : getAllPois()).forEach(p => {
+        state.camX = state.targetCamX = state.tCamX = p.x; state.camY = state.targetCamY = state.tCamY = p.y; state.zoom = state.targetZoom = state.tZoom = K === 2 ? 12 : 10;
+        const o = markerView(400, 700, performance.now(), false), P = M.layout(Object.assign(o, { pois: o.all, sig: 'prueba' }));
+        if (!P.items.some(e => e.g.all.some(q => q.id === p.id))) out.push(p.name);
+      }); resetView(); await wait(1500); return out; })()`);
+    ok(lost.length === 0, `${size.name}: de cerca se puede llegar a todos los lugares (faltan: ${lost.join(', ')})`);
+    const fl = await a.p.evaluate(`(async () => { ${wait}
+      const v0 = [state.camX, state.camY, state.zoom].map(n => Math.round(n * 100)); LEMUY.explore.runQuick('comer'); await wait(2200);
+      const cv = document.querySelector('canvas').getBoundingClientRect(), all = LEMUY.app.pois().filter(p => p.cat === 'restaurantes'), on = seen().filter(i => i.x > 0 && i.x < cv.width && i.y > 50 && i.y < cv.height);
+      const miss = all.filter(p => !on.some(i => i.g.all.some(q => q.id === p.id))).map(p => p.name), dim = on.filter(i => i.g.unesco).every(i => i.e.dim);
+      clearFilters(); await wait(2200); return { miss, dim, v0, v1: [state.camX, state.camY, state.zoom].map(n => Math.round(n * 100)) }; })()`);
+    ok(fl.miss.length === 0 && fl.dim, `${size.name}: el filtro muestra todos sus resultados y atenúa lo demás (${JSON.stringify(fl)})`);
+    ok(String(fl.v0) === String(fl.v1), `${size.name}: quitar el filtro vuelve a la vista anterior (${JSON.stringify(fl)})`);
+    const tw = await a.p.evaluate(`(async () => { ${wait}
+      const t = M.towns.find(t => t.town.sector === 'Aldachildo'), hit = findHitAt(t.x, t.y), z = state.zoom; activateHit(hit); await wait(2200);
+      const out = { hit: hit.name, region: state.activeRegion, zoom: state.zoom / z, n: seen().length }; clearFilters(); await wait(1800); return out; })()`);
+    ok(tw.hit === 'Aldachildo' && tw.region === 'Aldachildo' && tw.zoom > 3 && tw.n > 1, `${size.name}: tocar una localidad la acerca y muestra sus lugares (${JSON.stringify(tw)})`);
     const v = await a.p.evaluate(async () => { resetView(); await new Promise(r => setTimeout(r, 2600)); const cv = document.querySelector('canvas').getBoundingClientRect(), nav = document.querySelector('#bottomNav'), low = nav ? nav.getBoundingClientRect().top : innerHeight;
       return ['c_igl1', 'c_igl2', 'c_igl3', 'c_fer_huicha'].map(id => { const it = LEMUY.markers.items.find(i => i.g.all.some(p => p.id === id)); return !!it && it.x > 0 && it.x < cv.width && it.y > 60 && it.y + cv.top < low; }); });
     ok(v.every(Boolean), `${size.name}: se ve la isla completa, de Huicha a Detif (${v})`);

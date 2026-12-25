@@ -291,6 +291,15 @@ def main():
         if r.get("sector") and r["sector"] not in sector_ids:
             err(f"{tag}: sector desconocido {r['sector']}")
 
+    # ------------------------------------------------- vista general del mapa
+    levels = d.get("mapLevels", {})
+    for pid in levels.get("emblems", []) + levels.get("highlights", []):
+        if pid not in ids:
+            err(f"map-levels.js: lugar inexistente {pid}")
+    for s in levels.get("towns", []):
+        if s["sector"] not in sector_ids:
+            err(f"map-levels.js: sector desconocido {s['sector']}")
+
     print(f"Lugares: {len(places)} · Categorías: {len(cats)} · Sectores: {len(sectors)} · "
           f"Fotos: {len(pool)} · Rutas: {len(tours)} · Insignias: {len(badges)}")
     for w in warnings:
