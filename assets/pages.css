@@ -173,3 +173,9 @@ thead th { color: var(--ink-3); font-weight: 600; font-size: .85rem; }
   .gal { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
   .gal li { flex: 0 0 84%; scroll-snap-align: start; }
 }
+.stay { width: 100%; max-width: 720px; }
+.stay th { font-weight: 600; }
+.stay small { display: block; color: var(--ink-3); font-weight: 400; font-size: .85rem; }
+.stay td a { display: inline-block; padding: 8px 0; }
+.key td { white-space: normal; }
+.facts dd { min-width: 0; overflow-wrap: anywhere; }

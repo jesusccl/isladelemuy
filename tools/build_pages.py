@@ -105,8 +105,19 @@ def map_url(**q):
 
 
 # ---------------------------------------------------------------- plantilla
-CSS_V = "6"
-NAV = [("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
+# Página municipal con los horarios de buses Castro – Lemuy (se actualizan ahí)
+MUNI_BUSES = "https://turismo.munipuqueldon.cl/como-llegar/"
+# Alojamientos del registro municipal que no traen coordenadas exactas: van en la
+# lista de contactos de /alojamientos/, pero no en el mapa. Al tener la ubicación,
+# muévelos a assets/data/places.js.
+STAYS_NO_MAP = [
+    {"name": "Altos de Hueñoco", "type": "Cabañas y camping", "sector": "Hueñoco", "phone": "+56 9 4434 4510",
+     "web": "https://turismo.munipuqueldon.cl/local-comercial/altos-de-huenoco/"},
+    {"name": "Rincón Mari-AnTu", "type": "Cabañas y hospedaje", "sector": "Ichuac", "phone": "+56 9 9218 2357",
+     "web": "https://turismo.munipuqueldon.cl/local-comercial/rincon-mari-antu/"},
+]
+CSS_V = "7"
+NAV = [("/como-llegar/", "Cómo llegar"), ("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
 
@@ -252,6 +263,17 @@ def haversine(a, b):
     return 6371 * 2 * asin(sqrt(h))
 
 
+def tel(phone):
+    """Número para enlaces tel: (los móviles guardados como 569… llevan «+»)."""
+    t = "".join(ch for ch in phone if ch.isdigit() or ch == "+")
+    return "+" + t if t.startswith("569") and len(t) == 11 else t
+
+
+def phone_fmt(phone):
+    t = tel(phone)
+    return f"+56 9 {t[4:8]} {t[8:]}" if t.startswith("+569") and len(t) == 12 else phone
+
+
 def km(x):
     return f"{x:.1f}".replace(".", ",") + " km"
 
@@ -348,22 +370,62 @@ def theme_pages():
     gdir = f'https://www.google.com/maps/dir/?api=1&destination={T["huicha"]["lat"]},{T["huicha"]["lon"]}'
 
     # Cómo llegar
+    tar = {t["id"]: t for t in FERRY["tariffs"]["items"]}
+    auto, moto, bici = clp(tar["auto"]["price"]), clp(tar["moto"]["price"]), clp(tar["bicicleta"]["price"])
+    op = e(FERRY["operator"]["name"])
+    bencina, cajero = by_cats(["bencineras"])[0], by_cats(["bancos_atm"])[0]
+    faq_html, faq_ld = faq([
+        ("¿Dónde se toma la barcaza a Isla Lemuy?",
+         "En la rampa de Huicha, en la Ruta W-853, a 4 km de Chonchi. Desembarca en la rampa de Chulchuy, ya en la isla."),
+        ("¿Cómo llegar a Isla Lemuy desde Castro?",
+         "En auto, por la Ruta 5 hacia el sur, el desvío a Chonchi y la Ruta W-853 hasta Huicha. Sin auto, en los buses que salen del Terminal Municipal de Castro, "
+         f'pasan por Chonchi y cruzan en la barcaza. Revisa los <a href="{MUNI_BUSES}" rel="noopener">horarios de buses de la municipalidad</a>.'),
+        ("¿Cuánto cuesta cruzar a Isla Lemuy?",
+         f'A pie es gratis. Un auto, camioneta o furgón de hasta 5,5 m paga {auto} por cruce, una moto {moto} y una bicicleta {bici}, según las tarifas de {op}. '
+         'Ver <a href="/barcazas/">todas las tarifas</a>.'),
+        ("¿Se puede llegar a Isla Lemuy sin auto?",
+         "Sí. Hay buses desde Castro y Chonchi que cruzan en la barcaza, y los pasajeros a pie no pagan el cruce. Puqueldón, el pueblo principal, no está junto a la rampa: "
+         "si cruzas a pie, coordina antes cómo seguir."),
+        ("¿Hay barcaza de noche?",
+         f'{e(FERRY["service"])} De madrugada pasan una o dos horas entre salidas: revisa el <a href="/horarios-barcaza-lemuy/">horario</a> antes de salir.'),
+        ("¿Hay bencina y cajero en la isla?",
+         f'Sí: <a href="{place_url(bencina)}">{e(bencina["name"])}</a> y <a href="{place_url(cajero)}">{e(cajero["name"])}</a>.'),
+    ])
     body = f"""
-<section><h2>En barcaza por el Canal de Yal</h2>
-<p>A Isla Lemuy se llega cruzando el Canal de Yal en barcaza, desde la rampa de <b>Huicha</b> (Ruta W-853, a 4 km de Chonchi, Isla Grande de Chiloé) hasta la rampa de <b>Chulchuy</b> (Isla Lemuy). {e(FERRY["crossingNote"])} {e(FERRY["service"])}</p>
-<div class="actions">{map_btn(gdir, "Cómo llegar a la rampa de Huicha (Google Maps)")}{map_btn(map_url(ver="barcazas"), "Ver la barcaza en el mapa")}</div>
+<table class="tar key"><caption>Lo esencial</caption><tbody>
+<tr><th scope="row">Dónde se embarca</th><td>Rampa de Huicha, a 4 km de Chonchi</td></tr>
+<tr><th scope="row">Dónde se llega</th><td>Rampa de Chulchuy, Isla Lemuy</td></tr>
+<tr><th scope="row">Duración del cruce</th><td>7 a 10 minutos</td></tr>
+<tr><th scope="row">Horario</th><td>Las 24 horas, más frecuente de día</td></tr>
+<tr><th scope="row">A pie</th><td>Gratis</td></tr>
+<tr><th scope="row">Auto o camioneta</th><td>{auto} por cruce</td></tr>
+</tbody></table>
+<div class="actions">{map_btn(gdir, "Ir a la rampa de Huicha (Google Maps)")}{map_btn("/horarios-barcaza-lemuy/", "Ver horario de la barcaza")}</div>
+<section><h2>En auto desde Castro o Chonchi</h2>
+<ol class="plain">
+<li>Desde Castro, toma la Ruta 5 hacia el sur y el desvío a Chonchi y Queilen.</li>
+<li>Desde Chonchi, sigue 4 km por la Ruta W-853 hasta la rampa de <b>Huicha</b>.</li>
+<li>Embarca en la barcaza de {op}. {e(FERRY["crossingNote"])}</li>
+<li>Desembarcas en <b>Chulchuy</b>, la entrada a la isla. Desde ahí los caminos llevan a Puqueldón, Ichuac, Aldachildo y Detif.</li>
+</ol></section>
+<section><h2>En bus desde Castro</h2>
+<p>Los buses a Isla Lemuy salen del Terminal Municipal de Castro, pasan por Chonchi y cruzan el Canal de Yal en la barcaza, así que no necesitas auto. La Municipalidad de Puqueldón publica los horarios de ida y de regreso.</p>
+<div class="actions">{map_btn(MUNI_BUSES, "Ver horarios de buses (municipalidad)")}</div></section>
+<section><h2>A pie o en bicicleta</h2>
+<p>Cruzar a pie es gratis y con bicicleta cuesta {bici}. Puqueldón no está junto a la rampa de Chulchuy: si cruzas a pie, coordina antes un bus o taxi. La <a href="{MUNI_BUSES}" rel="noopener">página municipal</a> también informa sobre los recorridos dentro de la isla.</p></section>
 {ferry_notice()}
-<ul class="links">
-<li><a href="/horarios-barcaza-lemuy/">Horario completo de la barcaza Huicha – Chulchuy</a></li>
-<li><a href="/barcazas/">Tarifas, naves y rampas</a></li>
-</ul></section>
 <section><h2>Rampas de embarque</h2>{cards([x for x in [huicha, chul] if x])}</section>
-<section><h2>Moverse dentro de la isla</h2>
-<p>La isla tiene caminos rurales que conectan Chulchuy con Puqueldón, Ichuac, Aldachildo, Detif y los demás sectores. En el <a href="/">mapa interactivo</a> puedes calcular la ruta por camino entre dos lugares.</p></section>"""
-    emit("/como-llegar/", page("/como-llegar/", "Cómo llegar a Isla Lemuy (Chiloé) en barcaza | isladelemuy.cl",
-         "Cómo llegar a Isla Lemuy: cruce en barcaza de Huicha a Chulchuy por el Canal de Yal, horarios programados, tarifas y rampas de embarque.",
-         "Cómo llegar a Isla Lemuy", body, [("/como-llegar/", "Cómo llegar")],
-         lead="La isla se encuentra frente a la costa oriente de Chiloé, en la comuna de Puqueldón. El acceso es por barcaza."))
+<section><h2>Ya en la isla</h2>
+<ul class="links">
+<li><a href="/">Mapa de Isla Lemuy</a>: calcula la ruta por camino entre dos lugares</li>
+<li><a href="/que-hacer/">Qué hacer en Isla Lemuy</a></li>
+<li><a href="/alojamientos/">Cabañas, hospedajes y camping</a></li>
+<li><a href="/restaurantes/">Dónde comer</a></li>
+</ul></section>""" + faq_html
+    emit("/como-llegar/", page("/como-llegar/", "Cómo llegar a Isla Lemuy desde Castro y Chonchi: auto y bus",
+         f"La barcaza a Isla Lemuy sale de Huicha, a 4 km de Chonchi, las 24 horas. Cruza en 10 minutos: gratis a pie y {auto} por auto. Ruta en auto y en bus.",
+         "Cómo llegar a Isla Lemuy", body, [("/como-llegar/", "Cómo llegar")], ld=[faq_ld],
+         lead="Se llega en barcaza desde Huicha, a 4 km de Chonchi. Funciona las 24 horas y cruza en unos 10 minutos."))
 
     # Barcazas
     boats = "".join(f'<li><b>{e(b["name"])}</b><br><small>{e(b["capacity"])}</small></li>' for b in FERRY["boats"])
@@ -395,8 +457,14 @@ def theme_pages():
 <li>{e(FERRY["crossingNote"])}</li>
 <li>El horario puede cambiar por clima, mantención o demanda. Confírmalo con el operador.</li>
 <li><a href="/barcazas/">Tarifas y naves</a> · <a href="/como-llegar/">Cómo llegar a Huicha</a></li></ul></section>"""
+    body += """
+<section><h2>Planifica tu visita</h2><ul class="links">
+<li><a href="/como-llegar/">Cómo llegar a Isla Lemuy desde Castro y Chonchi</a></li>
+<li><a href="/alojamientos/">Cabañas, hospedajes y camping en Isla Lemuy</a></li>
+<li><a href="/que-hacer/">Qué hacer en Isla Lemuy</a></li>
+<li><a href="/">Mapa de Isla Lemuy</a></li>
+</ul></section>"""
     n_lem, n_chi = len(all_departures("lemuy")), len(all_departures("chiloe"))
-    tar = {t["id"]: t for t in FERRY["tariffs"]["items"]}
     st = "vigentes" if FERRY["tariffs"]["status"] == "vigente" else "referenciales"
     O = FERRY["operator"]
     faq_html, faq_ld = faq([
@@ -462,31 +530,46 @@ def theme_pages():
          lead=f"{len(tour_ps)} lugares turísticos en el mapa, ordenados por tipo."))
 
     # Alojamientos / camping / restaurantes / miradores / iglesias
-    cab = by_cats(["cabanas"])
-    camp = by_cats(["campings"])
-    body = (f'<section><h2>Cabañas y hospedajes</h2>{cards(cab)}</section>'
-            f'<section><h2>Camping <a class="more" href="/camping/">Ver detalle</a></h2>{cards(camp)}</section>'
-            f'<div class="actions">{map_btn(map_url(ver="dormir"), "Ver alojamientos en el mapa")}</div>'
-            '<p class="muted">Precios y disponibilidad: consulta directamente con cada establecimiento.</p>')
+    # Un parque o camping con cabañas también cuenta como alojamiento (campo services)
+    cab = sort_places([p for p in PLACES if p["cat"] == "cabanas" or "Cabañas" in p.get("services", [])])
+    camp = sort_places([p for p in PLACES if p["cat"] == "campings" or "Camping" in p.get("services", [])])
+    stays = cab + [p for p in camp if p not in cab]
+    rows = [{"name": p["name"], "url": place_url(p), "type": p.get("type", ""), "sector": p.get("sector", ""), "phone": p["phone"]}
+            for p in stays if p.get("phone")] + [{**x, "url": x["web"]} for x in STAYS_NO_MAP]
+    rows.sort(key=lambda r: lemuy_data.slugify(r["name"]))
+    tel_rows = "".join(f'<tr><th scope="row"><a href="{e(r["url"])}">{e(r["name"])}</a><small>{e(r["type"])} · {e(r["sector"])}</small></th>'
+                       f'<td><a href="tel:{tel(r["phone"])}">{e(phone_fmt(r["phone"]))}</a></td></tr>' for r in rows)
     camp_secs = sectors_of(camp)
     faq_html, faq_ld = faq([
         ("¿Hay hoteles en Isla Lemuy?",
-         f'En el registro de este mapa no figuran hoteles. La oferta de alojamiento es de hospedajes, cabañas y lodge ({len(cab)} lugares) '
-         f'y de campings ({len(camp)} lugares).'),
+         "El registro municipal de turismo no incluye hoteles. Se aloja en cabañas, hospedajes, alojamientos rurales tipo B&amp;B y campings."),
         ("¿Dónde acampar en Isla Lemuy?",
-         f'Hay {len(camp)} campings y agroturismos registrados' + (f', en {y_list([e(x) for x in camp_secs])}' if camp_secs else '') +
-         '. Ver <a href="/camping/">camping en Isla Lemuy</a>.'),
+         f'Hay {len(camp)} campings en este mapa, en {y_list([e(x) for x in camp_secs])}. '
+         'Ver <a href="/camping/">camping en Isla Lemuy</a>.'),
+        ("¿En qué sector conviene alojar?",
+         "En Puqueldón quedas cerca de la plaza, el cajero, el centro de salud y la costanera. Hueñoco, Pindal y Lincay son sectores rurales, y Detif queda en el extremo sur, "
+         "cerca de playas, miradores y su iglesia Patrimonio de la Humanidad."),
         ("¿Cuánto cuesta alojar en Isla Lemuy?",
-         "No publicamos precios: cambian según temporada. Consulta valores y disponibilidad directamente con cada alojamiento."),
+         "No publicamos precios porque cambian según la temporada. Consulta valores y disponibilidad directamente con cada alojamiento."),
+        ("¿Hay que reservar en verano?",
+         f'Conviene llamar antes de viajar, porque la oferta es pequeña. Desde mediados de enero y durante febrero hay <a href="{CAL_PATH}">fiestas costumbristas</a> todas las semanas, '
+         f'y el 6 de febrero de 2027 se verá el <a href="{ECL_PATH}">eclipse anular</a> desde la isla.'),
         ("¿Cómo llego a mi alojamiento?",
-         'Cruzando en <a href="/horarios-barcaza-lemuy/">barcaza de Huicha a Chulchuy</a>. En el <a href="/">mapa interactivo</a> puedes calcular la ruta por camino hasta cada lugar.'),
+         'Cruzando en <a href="/horarios-barcaza-lemuy/">barcaza de Huicha a Chulchuy</a>. Revisa <a href="/como-llegar/">cómo llegar a Isla Lemuy</a> en auto o en bus.'),
     ])
-    intro = ('<section><p>En Isla Lemuy se puede alojar en hospedajes, cabañas, un lodge y campings repartidos por la isla, '
-             'desde Puqueldón hasta Detif. Cada ficha muestra la ubicación en el mapa y el contacto cuando está disponible.</p></section>')
-    body = intro + body + faq_html
-    emit("/alojamientos/", page("/alojamientos/", "Alojamiento en Isla Lemuy: hospedajes, cabañas y camping | isladelemuy.cl",
-         f"Dónde alojar en Isla Lemuy, Chiloé: {len(cab)} hospedajes y cabañas y {len(camp)} campings registrados, con ubicación en el mapa y contacto.",
-         "Alojamiento en Isla Lemuy", body, [("/alojamientos/", "Alojamiento")], ld=[item_list_ld("Alojamiento en Isla Lemuy", cab + camp), faq_ld]))
+    body = (f'<section><h2>Teléfonos para reservar</h2>'
+            f'<table class="tar stay"><caption class="sr">Alojamientos de Isla Lemuy con teléfono</caption><tbody>{tel_rows}</tbody></table>'
+            '<p class="muted">Contactos del registro de turismo de la <a href="https://turismo.munipuqueldon.cl/donde-dormir/" rel="noopener">Municipalidad de Puqueldón</a>. '
+            'Consulta precios y disponibilidad directamente con cada alojamiento.</p></section>'
+            f'<div class="actions">{map_btn(map_url(ver="dormir"), "Ver alojamientos en el mapa")}{map_btn("/como-llegar/", "Cómo llegar a la isla")}</div>'
+            f'<section><h2>Cabañas y hospedajes en Isla Lemuy</h2>{cards(cab)}</section>'
+            f'<section><h2>Camping en Isla Lemuy <a class="more" href="/camping/">Ver detalle</a></h2>{cards(camp)}</section>')
+    body += faq_html
+    n_stays = len(stays) + len(STAYS_NO_MAP)
+    emit("/alojamientos/", page("/alojamientos/", "Alojamiento en Isla Lemuy, Chiloé: cabañas, hospedajes y camping",
+         f"{n_stays} lugares donde alojar en Isla Lemuy, Chiloé: cabañas, hospedajes y campings en Puqueldón, Pindal, Lincay y Detif, con teléfono para reservar.",
+         "Alojamiento en Isla Lemuy", body, [("/alojamientos/", "Alojamiento")], ld=[item_list_ld("Alojamiento en Isla Lemuy", stays), faq_ld],
+         lead="Cabañas, hospedajes y campings de la isla, con su teléfono y su sector. Llama directo, sin intermediarios."))
     emit("/camping/", page("/camping/", "Camping en Isla Lemuy, Chiloé | isladelemuy.cl",
          f"Campings y agroturismo en Isla Lemuy: {len(camp)} lugares para acampar con ubicación, sector y contacto cuando está disponible.",
          "Camping en Isla Lemuy", cards(camp) + f'<div class="actions">{map_btn(map_url(ver="camping"), "Ver campings en el mapa")}</div>'

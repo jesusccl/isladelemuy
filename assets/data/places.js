@@ -485,11 +485,13 @@ LEMUY.places = /*JSON*/[
   "lon": -73.683312,
   "sector": "Puqueldón",
   "type": "Hospedaje / Cabañas",
-  "desc": "Local registrado en Turismo Municipalidad de Puqueldón.",
+  "desc": "Hospedaje para 22 personas en total: 7 habitaciones con espacios comunes tipo hostal, dos departamentos y dos cabañas. Recibe todo el año con reserva previa.",
   "phone": "56982676881",
   "address": "",
   "gmap": "https://www.google.com/maps/place/\"Don+Vicente\"/@-42.6037445,-73.6843489,400m/data=!3m1!1e3!4m15!1m8!3m7!1s0x9621f8305dad63bb:0x90e428eb0f245798!2sPuqueldon,+Puqueldón,+Los+Lagos!3b1!8m2!3d-42.5994861!4d-73.6759637!16s/m/0478ytv!3m5!1s0x96221d628173bb7d:0xfa48b119f89c1f79!8m2!3d-42.6034375!4d-73.6833125!16s/g/11v5tq9j6l?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw==",
-  "source": "Registro de Turismo, Municipalidad de Puqueldón"
+  "source": "Registro de Turismo, Municipalidad de Puqueldón",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/hospedaje-huenoco/",
+  "verifiedAt": "2026-12"
  },
  {
   "id": "muni_4",
@@ -611,11 +613,13 @@ LEMUY.places = /*JSON*/[
   "lon": -73.569937,
   "sector": "Detif",
   "type": "Camping / Agroturismo",
-  "desc": "Local registrado en Turismo Municipalidad de Puqueldón.",
+  "desc": "Sitios de camping en un entorno natural camino a Detif, con sendero a la playa, miradores, kayak y arriendo de bicicletas.",
   "phone": "56997093298",
   "address": "Camino Detif 100M antes del desvío Punta Lima",
   "gmap": "https://www.google.com/maps/place/8C8J+W2,+Puqueldon,+Puqueldón,+Los+Lagos/@-42.6826835,-73.5725124,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f8305dad63bb:0xa4ab6082591a9f13!8m2!3d-42.6826875!4d-73.5699375?entry=ttu",
-  "source": "Registro de Turismo, Municipalidad de Puqueldón"
+  "source": "Registro de Turismo, Municipalidad de Puqueldón",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/camping-silva/",
+  "verifiedAt": "2026-12"
  },
  {
   "id": "muni_24",
@@ -625,11 +629,18 @@ LEMUY.places = /*JSON*/[
   "lon": -73.708812,
   "sector": "Chulchuy",
   "type": "Camping / Agroturismo",
-  "desc": "Local registrado en Turismo Municipalidad de Puqueldón.",
+  "desc": "Agroturismo atendido por sus dueños cerca de la rampa de Chulchuy, con alojamiento en cabaña y alojamiento familiar. Su fogón para 80 personas ofrece gastronomía chilota con reserva previa.",
   "phone": "56984214811",
   "address": "Chulchuy",
   "gmap": "https://www.google.com/maps/place/976R+XF,+Chulchuy,+Puqueldón,+Los+Lagos/@-42.6375585,-73.7113874,17z/data=!3m1!4b1!4m5!3m4!1s0x9621f610611461a7:0x2cfedd4d9b52d72a!8m2!3d-42.6375625!4d-73.7088125?entry=ttu",
-  "source": "Registro de Turismo, Municipalidad de Puqueldón"
+  "source": "Registro de Turismo, Municipalidad de Puqueldón",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/agroturismo-el-tambito/",
+  "services": [
+   "Alojamiento familiar",
+   "Cabaña",
+   "Fogón con reserva"
+  ],
+  "verifiedAt": "2026-12"
  },
  {
   "id": "muni_25",
@@ -681,11 +692,19 @@ LEMUY.places = /*JSON*/[
   "lon": -73.521479,
   "sector": "Detif",
   "type": "Camping",
-  "desc": "",
-  "phone": "",
-  "address": "",
+  "desc": "Camping ecológico con 15 a 20 sitios, baños y duchas con agua caliente. Tiene dos miradores, un sendero de unas dos horas entre bosque y playa, y un quincho para hasta 50 personas.",
+  "phone": "+56 9 7533 7212",
+  "address": "Sector Apahuén, Detif",
   "gmap": "",
-  "source": "OpenStreetMap (© colaboradores de OSM, ODbL)"
+  "source": "OpenStreetMap (© colaboradores de OSM, ODbL) y Registro de Turismo, Municipalidad de Puqueldón",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/eco-camping-apahuen/",
+  "services": [
+   "Baños",
+   "Duchas con agua caliente",
+   "Quincho",
+   "Sendero"
+  ],
+  "verifiedAt": "2026-12"
  },
  {
   "id": "osm_n5294736822",
@@ -1220,5 +1239,105 @@ LEMUY.places = /*JSON*/[
   "address": "",
   "gmap": "",
   "source": "OpenStreetMap (© colaboradores de OSM, ODbL)"
+ },
+ {
+  "id": "muni_30",
+  "cat": "parques_miradores",
+  "name": "Parque Yayanes",
+  "lat": -42.612206,
+  "lon": -73.668502,
+  "sector": "Hueñoco / Pindal",
+  "type": "Parque, cabañas y restaurante",
+  "desc": "Reserva natural privada de bosque nativo con senderos autoguiados, atendida por sus dueños. El recorrido de 30 a 40 minutos llega a un puente colgante de 30 metros y a una caída de agua. También tiene cabañas equipadas, comedor panorámico y cafetería.",
+  "phone": "+56 9 8861 6462",
+  "address": "Camino a Lincay s/n",
+  "gmap": "",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/parque-yayanes/",
+  "services": [
+   "Cabañas",
+   "Restaurante",
+   "Cafetería",
+   "Sendero autoguiado"
+  ],
+  "source": "Registro de Turismo, Municipalidad de Puqueldón",
+  "verifiedAt": "2026-12"
+ },
+ {
+  "id": "muni_31",
+  "cat": "cabanas",
+  "name": "Casa Pindal",
+  "lat": -42.609938,
+  "lon": -73.666188,
+  "sector": "Hueñoco / Pindal",
+  "type": "Alojamiento rural B&B",
+  "desc": "Alojamiento rural tipo B&B atendido por sus dueños, con un sendero de bosque nativo para baños de bosque, con audioguía o guiado.",
+  "phone": "+56 9 9385 4601",
+  "address": "Pindal s/n",
+  "gmap": "",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/casa-pindal/",
+  "services": [
+   "Alojamiento",
+   "Sendero"
+  ],
+  "source": "Registro de Turismo, Municipalidad de Puqueldón",
+  "verifiedAt": "2026-12"
+ },
+ {
+  "id": "muni_32",
+  "cat": "cabanas",
+  "name": "Camping y cabañas La Laguna",
+  "lat": -42.603063,
+  "lon": -73.675313,
+  "sector": "Puqueldón",
+  "type": "Cabañas y camping",
+  "desc": "Cabañas y sitios de camping en el pueblo de Puqueldón, con vista a la laguna.",
+  "phone": "+56 9 8223 6037",
+  "address": "Pasaje Colo-Colo, sector La Laguna, Puqueldón",
+  "gmap": "",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/camping-y-cabanas-la-laguna/",
+  "services": [
+   "Cabañas",
+   "Camping"
+  ],
+  "source": "Registro de Turismo, Municipalidad de Puqueldón",
+  "verifiedAt": "2026-12"
+ },
+ {
+  "id": "muni_33",
+  "cat": "cabanas",
+  "name": "Cabañas Las Rosas",
+  "lat": -42.600063,
+  "lon": -73.659313,
+  "sector": "Puqueldón",
+  "type": "Cabañas",
+  "desc": "Cabañas equipadas para grupos familiares en el sector Acheuque.",
+  "phone": "+56 9 9644 9924",
+  "address": "Sector Acheuque s/n",
+  "gmap": "",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/cabanas-las-rosas/",
+  "services": [
+   "Cabañas"
+  ],
+  "source": "Registro de Turismo, Municipalidad de Puqueldón",
+  "verifiedAt": "2026-12"
+ },
+ {
+  "id": "muni_34",
+  "cat": "cabanas",
+  "name": "Aromos de Hueñay",
+  "lat": -42.698063,
+  "lon": -73.550938,
+  "sector": "Detif",
+  "type": "Cabañas",
+  "desc": "Cabañas en el sector Hueñay, en la península de Detif.",
+  "phone": "+56 9 8441 2260",
+  "address": "Hueñay s/n",
+  "gmap": "",
+  "web": "https://turismo.munipuqueldon.cl/local-comercial/aromos-de-huenay/",
+  "services": [
+   "Cabañas"
+  ],
+  "source": "Registro de Turismo, Municipalidad de Puqueldón",
+  "verifiedAt": "2026-12"
  }
 ]/*FIN*/;
