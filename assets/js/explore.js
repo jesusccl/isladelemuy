@@ -293,6 +293,9 @@
     if (panel.hidden) lastFocus = document.activeElement;
     const v = VIEWS[view];
     if (!v) return;
+    // El panel se muestra antes de armar la vista: el encuadre del mapa descuenta su ancho
+    panel.dataset.view = view;
+    panel.hidden = false;
     const res = v(arg) || {};
     current = { view, arg, back: res.back || null };
     panel.querySelector('#lmPanelTitle').textContent = res.title || '';
@@ -300,9 +303,7 @@
     const body = panel.querySelector('.lm-panel-body');
     body.innerHTML = res.html || '';
     body.scrollTop = 0;
-    panel.hidden = false;
     setMin(false);
-    panel.dataset.view = view;
     document.body.classList.add('lm-panel-open');
     if (res.bind) res.bind(body);
     body.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open, b.dataset.arg)));

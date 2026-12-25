@@ -1494,7 +1494,7 @@ function flyTo(wx, wy, z) {
 
 // Encuadre de la isla completa: de Huicha a Punta Yelqui y de Aldachildo a Detif, en el espacio
 // que dejan libre el buscador y los filtros (arriba) y la barra inferior con los botones (abajo).
-const ISLE = { x0: 78, y0: 172, x1: 1650, y1: 1504 };
+const ISLE = { x0: 78, y0: 172, x1: 1680, y1: 1504 };
 function isleView() {
   const cw = canvas.width / dpr, ch = canvas.height / dpr, box = id => { const e = document.getElementById(id), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; };
   const chips = box('quickBar'), nav = box('bottomNav');

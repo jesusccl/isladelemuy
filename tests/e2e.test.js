@@ -234,6 +234,9 @@ async function page(browser, base, size, file, q) {
     const size = SIZES[4];
     const a = await page(browser, base, size, 'index.html', '?ruta=miradores-playas');
     ok(await a.p.evaluate(() => LEMUY.explore.isOpen('ruta')), 'enlace ?ruta= abre la ruta');
+    await a.p.waitForTimeout(2500);
+    ok(await a.p.evaluate(() => { const cv = document.querySelector('canvas').getBoundingClientRect().left, edge = document.querySelector('.lm-panel').getBoundingClientRect().left - cv, ids = LEMUY.tourLayer.active.stops.map(p => p.id);
+      return LEMUY.markers.items.filter(i => i.g.all.some(p => ids.includes(p.id))).every(i => i.x > 0 && i.x < edge); }), 'la ruta completa se ve al lado del panel');
     await a.ctx.close();
     const b = await page(browser, base, size, 'index.html', '?lugar=c_igl2');
     await b.p.waitForTimeout(400);

@@ -1096,8 +1096,8 @@ function fitPois(pois, maxZoom = 2.4, minZoom = 0) {
   const cw = canvas.width / dpr, ch = canvas.height / dpr;
   // Zona libre: bajo la barra superior y a la izquierda del panel o la ficha abiertos
   const panel = document.querySelector('.lm-panel:not([hidden])'), card = document.querySelector('.detail-card:not(.hidden-card)');
-  const right = cw > 760 ? Math.max(panel ? panel.offsetWidth + 80 : 90, card ? card.offsetWidth + 40 : 90) : 60, left = cw > 760 ? 90 : 60, top = 120, low = 80;
-  const z = Math.max(minZoom, Math.min(maxZoom, Math.max(80, cw - left - right) / Math.max(60, x1 - x0), Math.max(80, ch - top - low) / Math.max(60, y1 - y0)));
+  const right = cw > 760 ? Math.max(panel ? panel.offsetWidth + 60 : 90, card ? card.offsetWidth + 40 : 90) : 60, left = cw > 760 ? (panel ? 44 : 90) : 60, top = 120, low = 80;
+  const z = Math.max(minZoom, getMinZoom(), Math.min(maxZoom, Math.max(80, cw - left - right) / Math.max(60, x1 - x0), Math.max(80, ch - top - low) / Math.max(60, y1 - y0)));
   flyTo((x0 + x1) / 2 + (right - left) / 2 / z, (y0 + y1) / 2 - (top - low) / 2 / z, z);
 }
 
