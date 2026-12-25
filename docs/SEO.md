@@ -13,7 +13,7 @@ Inserta en `index.html` y `mobile.html` dos cosas:
 | Tipo | Rutas |
 |---|---|
 | Temas | `/como-llegar/`, `/barcazas/`, `/horarios-barcaza-lemuy/`, `/que-hacer/`, `/alojamientos/`, `/camping/`, `/restaurantes/`, `/iglesias-unesco/`, `/miradores/`, `/rutas-turisticas/`, `/servicios/`, `/emergencias/`, `/calendario-verano/`, `/eclipse-2027/` |
-| Lugares | `/lugares/<slug>/`: una por lugar (87) |
+| Lugares | `/lugares/<slug>/`: una por lugar |
 | Sectores | `/sectores/<slug>/`: una por sector (11) |
 | Rutas | `/rutas/<slug>/`: una por ruta (10) |
 | Otros | `/404.html`, `/sitemap.xml`, `/robots.txt` |
@@ -54,9 +54,12 @@ GitHub Pages no permite redirecciones del servidor. Por eso cada alias es una p�
 
 ### Texto visible y preguntas frecuentes
 
-- La portada (`index.html` y `mobile.html`) tiene un bloque visible «Sobre Isla de Lemuy» al final de la pestaña Inicio (escritorio) y del menú (celular), con enlaces a las páginas principales. En escritorio el único H1 es el del panel; `tools/build_seo.py` baja a H2 el título del bloque oculto de `index.html`.
-- `/que-hacer/`, `/alojamientos/` y `/horarios-barcaza-lemuy/` tienen texto introductorio y preguntas frecuentes (`faq()` en `tools/build_pages.py`, con JSON-LD `FAQPage`). Las respuestas se calculan desde los datos (salidas, tarifas, cantidades, sectores): al cambiar los datos, basta regenerar.
+- La portada (`index.html` y `mobile.html`) tiene un bloque visible «Sobre Isla Lemuy», generado por `tools/build_seo.py` entre los marcadores `SEO-ABOUT`, al final de la pestaña Inicio (escritorio) y del menú (celular), con enlaces a las páginas principales. En escritorio el único H1 es el del panel; `tools/build_seo.py` baja a H2 el título del bloque oculto de `index.html`.
+- `/como-llegar/`, `/que-hacer/`, `/alojamientos/` y `/horarios-barcaza-lemuy/` tienen texto introductorio y preguntas frecuentes (`faq()` en `tools/build_pages.py`, con JSON-LD `FAQPage`). Las respuestas se calculan desde los datos (salidas, tarifas, cantidades, sectores): al cambiar los datos, basta regenerar.
 - Solo se responden preguntas con información verificada; por ejemplo, «¿Hay hoteles?» dice que el registro no tiene hoteles, sin inventar oferta.
+- Los títulos usan «Isla Lemuy», que es como la gente la busca («Isla de Lemuy» casi no aparece en Search Console), y no llevan el nombre del sitio en las páginas más importantes para que quepan completos en el celular.
+- `/alojamientos/` suma los lugares con «Cabañas» o «Camping» en `services` y los de `STAYS_NO_MAP` (`tools/build_pages.py`), que tienen teléfono pero no coordenadas exactas.
+- Los horarios de buses no se copian: `/como-llegar/` enlaza la página de la municipalidad, que los mantiene al día.
 
 ### Calendario y eclipse
 

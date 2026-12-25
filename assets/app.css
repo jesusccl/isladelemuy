@@ -281,6 +281,8 @@ html { touch-action: manipulation; }
 /* Bloque "Sobre Isla de Lemuy" en la portada (texto visible para visitantes y buscadores) */
 .lm-about { border-top: 1px solid var(--sb-line, rgba(0,0,0,.08)); padding-top: 14px; }
 .lm-about-p { font-size: 12.5px; line-height: 1.55; color: var(--sb-ink-2, #44515e); margin: 0 0 8px; }
+.lm-about-h { font-size: 12.5px; font-weight: 700; color: var(--sb-ink, #26221d); margin: 10px 0 3px; }
+.lm-about-p a { color: var(--sb-sea, #0e7490); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .lm-about-links { font-size: 12.5px; line-height: 1.7; color: var(--sb-ink-3, #6b7785); margin: 0; }
 .lm-about-links a { color: var(--sb-sea, #0e7490); font-weight: 600; text-decoration: none; }
 .lm-about-links a:hover, .lm-about-links a:focus-visible { text-decoration: underline; }
