@@ -105,7 +105,7 @@ def map_url(**q):
 
 
 # ---------------------------------------------------------------- plantilla
-CSS_V = "5"
+CSS_V = "6"
 NAV = [("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
@@ -691,7 +691,7 @@ def event_pages():
          'En barcaza desde la rampa de Huicha, a 4 km de Chonchi. Revisa el <a href="/horarios-barcaza-lemuy/">horario programado</a> y <a href="/como-llegar/">cómo llegar</a>.'),
     ])
     # Fotos propias (ruta local) o claves de photos.js.
-    slides = ["/assets/fotos/aldachildo-iglesia-1600.webp", "/assets/fotos/detif-playa-1600.webp", "curanto_lemuy1", "/assets/fotos/puqueldon-costa-1600.webp"]
+    slides = ["/assets/fotos/puqueldon-bahia-1600.webp", "/assets/fotos/aldachildo-iglesia-1600.webp", "/assets/fotos/detif-playa-1600.webp", "curanto_lemuy1", "/assets/fotos/puqueldon-costa-1600.webp"]
     bg = "".join(f'<img {"src" if i == 0 else "data-src"}="{e(PHOTOS["pool"].get(k, k))}" alt="" width="960" height="600" referrerpolicy="no-referrer" onerror="this.remove()"'
                  f'{" class=on fetchpriority=high" if i == 0 else ""}>' for i, k in enumerate(slides))
     cr = " · ".join(dict.fromkeys(f'<a href="{e(PHOTOS["credits"][k][2])}" rel="noopener">{e(PHOTOS["credits"][k][0])}</a> ({e(PHOTOS["credits"][k][1])})' for k in slides if k in PHOTOS["credits"]))
@@ -737,12 +737,14 @@ def event_pages():
     gal = "".join(f'<li><img src="/assets/fotos/{f}.webp" alt="{e(t)}" width="960" height="600" loading="lazy" decoding="async"><span>{e(t)}</span></li>'
                   for f, t in (("detif-playa", "Costa cerca de Detif"), ("puqueldon-campos", "Campos de Puqueldón"), ("aldachildo-costa", "Bahía de Aldachildo")))
     body = f"""
+<p class="muted cap">Imagen de portada: fotomontaje sobre una foto de la costa cerca de Detif. El Sol se verá mucho más pequeño y no se puede mirar sin protección.</p>
 <div class="warn"><b>Nunca mires al Sol sin protección, tampoco durante el anillo.</b> Usa lentes para eclipse con norma ISO 12312-2. Los lentes de sol no sirven.</div>
 <section class="sim" aria-labelledby="simH"><h2 id="simH">Mira cómo se verá desde Puqueldón</h2>
-<div class="sim-v"><canvas id="sim" width="640" height="400" role="img" aria-label="Simulación de la Luna pasando frente al Sol"></canvas>
+<div class="sim-g"><div class="sim-v"><canvas id="sim" width="640" height="400" role="img" aria-label="Simulación de la Luna pasando frente al Sol, visto con filtro solar"></canvas>
 <p class="sim-r" aria-live="off"><b id="simT">{ECL["max"]}</b> <span id="simP">Anillo de fuego</span></p></div>
+<figure class="sim-l"><img id="simL" src="/assets/fotos/puqueldon-bahia.webp" alt="Puqueldón y su bahía desde el aire" width="960" height="600" decoding="async"><figcaption>La luz en la isla</figcaption></figure></div>
 <div class="sim-c"><button type="button" class="btn" id="simB">Reproducir</button><label class="sr" for="simS">Hora del eclipse</label><input type="range" id="simS" min="20" max="212" step="0.25" value="112"></div>
-<p class="muted">Mueve la barra para avanzar la hora. La posición del Sol y la Luna está calculada; los colores son una ilustración.</p>
+<p class="muted">Así se ve el Sol con lentes para eclipse o filtro solar. Mueve la barra para avanzar la hora. La posición de la Luna está calculada; las manchas del Sol y la baja de luz son una aproximación. Foto: isladelemuy.cl.</p>
 <script type="application/json" id="simD">{json.dumps({"path": ECL["path"], "ratio": ECL["ratio"], "ring": [ECL["ringStart"], ECL["ringEnd"]]}, separators=(",", ":"))}</script></section>
 <section><h2>Horario del eclipse en Isla Lemuy</h2>
 <table class="tar phases"><caption>Sábado 6 de febrero de 2027, hora de Chile continental</caption><tbody>
@@ -778,9 +780,9 @@ def event_pages():
          [(CAL_PATH, f"Calendario {EVENTS['season'].lower()}"), (ECL_PATH, "Eclipse 2027")],
          ld=[faq_ld], og_image=SITE + "/assets/og-eclipse.jpg",
          lead="El sábado 6 de febrero de 2027 un eclipse solar anular se verá desde toda la isla, cerca del mediodía.",
-         hero={"cls": "hx-e", "bg": '<img class="on" src="/assets/ilustraciones/eclipse-anular.svg" alt="" width="640" height="400">',
+         hero={"cls": "hx-e", "bg": '<img class="on" src="/assets/fotos/eclipse-montaje-1600.webp" alt="" width="1600" height="1000" fetchpriority="high">',
                "extra": f'<p class="cd" id="cd" data-to="{ECL["date"]}T{ECL["ringStart"]}:00-03:00" hidden></p>'},
-         scripts=["/assets/js/calendar.js?v=1", "/assets/js/eclipse-sim.js?v=1"]))
+         scripts=["/assets/js/calendar.js?v=1", "/assets/js/eclipse-sim.js?v=2"]))
 
 
 def tour_card(t):

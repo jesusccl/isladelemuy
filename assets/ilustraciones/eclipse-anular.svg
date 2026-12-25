@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Ilustración: el anillo de fuego sobre la silueta de Isla Lemuy">
-<defs><radialGradient id="a"><stop offset=".35" stop-color="#ffb547" stop-opacity=".75"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient></defs>
-<style>@keyframes p{0%,100%{opacity:.55}50%{opacity:1}}.p{animation:p 5s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.p{animation:none}}</style>
-<rect width="640" height="400" fill="#1b1f2e"/><circle class="p" cx="320" cy="150" r="170" fill="url(#a)"/><circle cx="320" cy="150" r="82" fill="#ffcf70"/><circle cx="320" cy="150" r="74" fill="#141724"/>
-<path d="M0 316Q90 262 190 298T380 286T560 292T640 278V400H0Z" fill="#0f2a30"/><rect y="336" width="640" height="64" fill="#153b45"/><path d="M270 350h100M288 364h64M300 378h40" stroke="#ffb547" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
-<path d="M150 312v-46h14v-22l10-16 10 16v22h34v46z" fill="#081519"/>
-</svg>

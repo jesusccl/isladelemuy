@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="preload" href="/assets/fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/pages.css?v=5">
+<link rel="stylesheet" href="/assets/pages.css?v=6">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://isladelemuy.cl/eclipse-2027/#pagina","url":"https://isladelemuy.cl/eclipse-2027/","name":"Eclipse 6 de febrero 2027 en Chiloé: horario en Isla Lemuy","description":"Eclipse solar anular en Isla Lemuy, Chiloé: anillo de fuego de 11:49 a 11:55 el 6 de febrero de 2027. Horario, dónde verlo y cómo mirarlo sin riesgo.","inLanguage":"es-CL","isPartOf":{"@id":"https://isladelemuy.cl/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Mapa","item":"https://isladelemuy.cl/"},{"@type":"ListItem","position":2,"name":"Calendario verano 2027","item":"https://isladelemuy.cl/calendario-verano/"},{"@type":"ListItem","position":3,"name":"Eclipse 2027","item":"https://isladelemuy.cl/eclipse-2027/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿A qué hora es el eclipse del 6 de febrero de 2027 en Chiloé?","acceptedAnswer":{"@type":"Answer","text":"En Isla Lemuy la fase parcial empieza a las 10:20, el anillo se ve de 11:49 a 11:55, con el máximo a las 11:52, y todo termina a las 13:31 (hora de Chile continental)."}},{"@type":"Question","name":"¿Se verá el anillo de fuego desde Isla Lemuy?","acceptedAnswer":{"@type":"Answer","text":"Sí. Toda la isla está dentro de la franja donde el eclipse es anular, siempre que el cielo esté despejado."}},{"@type":"Question","name":"¿Se hará de noche?","acceptedAnswer":{"@type":"Answer","text":"No. La Luna tapará cerca del 86 % del disco solar, así que la luz bajará, pero seguirá siendo de día."}},{"@type":"Question","name":"¿Puedo mirar el eclipse sin lentes durante el anillo?","acceptedAnswer":{"@type":"Answer","text":"No. En un eclipse anular el Sol nunca queda cubierto por completo, así que no hay ningún momento seguro para mirarlo sin protección."}},{"@type":"Question","name":"¿Sirven los lentes de sol?","acceptedAnswer":{"@type":"Answer","text":"No, aunque sean muy oscuros. Se necesitan lentes para eclipse que cumplan la norma ISO 12312-2."}}]}]}</script>
 </head>
 <body>
@@ -33,14 +33,16 @@
 </header>
 <main id="contenido" class="wrap">
   <nav class="crumbs" aria-label="Ruta de navegación"><a href="/">Mapa</a> <span aria-hidden="true">›</span> <a href="/calendario-verano/">Calendario verano 2027</a> <span aria-hidden="true">›</span> <span aria-current="page">Eclipse 2027</span></nav>
-  <div class="hx hx-e"><img class="on" src="/assets/ilustraciones/eclipse-anular.svg" alt="" width="640" height="400"><div class="hx-t"><h1>Eclipse anillo de fuego en Isla Lemuy</h1><p class="lead">El sábado 6 de febrero de 2027 un eclipse solar anular se verá desde toda la isla, cerca del mediodía.</p><p class="cd" id="cd" data-to="2027-02-06T11:49:00-03:00" hidden></p></div></div>
+  <div class="hx hx-e"><img class="on" src="/assets/fotos/eclipse-montaje-1600.webp" alt="" width="1600" height="1000" fetchpriority="high"><div class="hx-t"><h1>Eclipse anillo de fuego en Isla Lemuy</h1><p class="lead">El sábado 6 de febrero de 2027 un eclipse solar anular se verá desde toda la isla, cerca del mediodía.</p><p class="cd" id="cd" data-to="2027-02-06T11:49:00-03:00" hidden></p></div></div>
   
+<p class="muted cap">Imagen de portada: fotomontaje sobre una foto de la costa cerca de Detif. El Sol se verá mucho más pequeño y no se puede mirar sin protección.</p>
 <div class="warn"><b>Nunca mires al Sol sin protección, tampoco durante el anillo.</b> Usa lentes para eclipse con norma ISO 12312-2. Los lentes de sol no sirven.</div>
 <section class="sim" aria-labelledby="simH"><h2 id="simH">Mira cómo se verá desde Puqueldón</h2>
-<div class="sim-v"><canvas id="sim" width="640" height="400" role="img" aria-label="Simulación de la Luna pasando frente al Sol"></canvas>
+<div class="sim-g"><div class="sim-v"><canvas id="sim" width="640" height="400" role="img" aria-label="Simulación de la Luna pasando frente al Sol, visto con filtro solar"></canvas>
 <p class="sim-r" aria-live="off"><b id="simT">11:52</b> <span id="simP">Anillo de fuego</span></p></div>
+<figure class="sim-l"><img id="simL" src="/assets/fotos/puqueldon-bahia.webp" alt="Puqueldón y su bahía desde el aire" width="960" height="600" decoding="async"><figcaption>La luz en la isla</figcaption></figure></div>
 <div class="sim-c"><button type="button" class="btn" id="simB">Reproducir</button><label class="sr" for="simS">Hora del eclipse</label><input type="range" id="simS" min="20" max="212" step="0.25" value="112"></div>
-<p class="muted">Mueve la barra para avanzar la hora. La posición del Sol y la Luna está calculada; los colores son una ilustración.</p>
+<p class="muted">Así se ve el Sol con lentes para eclipse o filtro solar. Mueve la barra para avanzar la hora. La posición de la Luna está calculada; las manchas del Sol y la baja de luz son una aproximación. Foto: isladelemuy.cl.</p>
 <script type="application/json" id="simD">{"path":[[20,-0.445,1.875],[25,-0.418,1.768],[30,-0.392,1.662],[35,-0.367,1.556],[40,-0.341,1.451],[45,-0.317,1.347],[50,-0.292,1.243],[55,-0.267,1.141],[60,-0.243,1.038],[65,-0.218,0.937],[70,-0.193,0.836],[75,-0.167,0.736],[80,-0.141,0.637],[85,-0.115,0.538],[90,-0.087,0.44],[95,-0.058,0.344],[100,-0.029,0.248],[105,0.002,0.153],[109,0.028,0.078],[110,0.035,0.059],[112,0.048,0.022],[114.5,0.066,-0.024],[115,0.069,-0.034],[120,0.105,-0.125],[125,0.144,-0.215],[130,0.184,-0.304],[135,0.227,-0.391],[140,0.273,-0.477],[145,0.322,-0.561],[150,0.373,-0.643],[155,0.428,-0.722],[160,0.487,-0.799],[165,0.549,-0.873],[170,0.616,-0.945],[175,0.686,-1.013],[180,0.76,-1.077],[185,0.839,-1.138],[190,0.922,-1.195],[195,1.01,-1.246],[200,1.102,-1.293],[205,1.198,-1.335],[210,1.299,-1.371]],"ratio":0.929,"ring":["11:49","11:55"]}</script></section>
 <section><h2>Horario del eclipse en Isla Lemuy</h2>
 <table class="tar phases"><caption>Sábado 6 de febrero de 2027, hora de Chile continental</caption><tbody>
@@ -79,6 +81,6 @@
   </div>
 </footer>
 <script src="/assets/js/calendar.js?v=1" defer></script>
-<script src="/assets/js/eclipse-sim.js?v=1" defer></script>
+<script src="/assets/js/eclipse-sim.js?v=2" defer></script>
 </body>
 </html>

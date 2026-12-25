@@ -8,9 +8,47 @@
   const S = document.getElementById('simS'), B = document.getElementById('simB');
   const T = document.getElementById('simT'), P = document.getElementById('simP');
   const g = cv.getContext('2d');
-  const W = 640, H = 400, R = 92, CX = W / 2, CY = 178;
+  const L = document.getElementById('simL');
+  const W = 640, H = 400, R = 122, CX = W / 2, CY = 172;
   const k = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
   cv.width = W * k; cv.height = H * k; g.scale(k, k);
+
+  const layer = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  // Disco del Sol como se ve en una foto con filtro solar: borde más oscuro,
+  // superficie granulada y algunas manchas (de ejemplo). Semilla fija.
+  const sun = (() => {
+    const n = Math.round(2 * R * k), c = layer(n, n), q = c.getContext('2d'), im = q.createImageData(n, n), px = im.data;
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const noise = m => {
+      const v = Array.from({ length: (m + 1) * (m + 1) }, rnd);
+      return (x, y) => {
+        const X = x * m, Y = y * m, i = Math.floor(X), j = Math.floor(Y), s = X - i, u = Y - j;
+        const a = v[j * (m + 1) + i], b = v[j * (m + 1) + Math.min(m, i + 1)], o = Math.min(m, j + 1) * (m + 1);
+        return (a + (b - a) * s) * (1 - u) + (v[o + i] + (v[o + Math.min(m, i + 1)] - v[o + i]) * s) * u;
+      };
+    };
+    const n1 = noise(90), n2 = noise(34), n3 = noise(9);
+    const spots = [[-.34, .3, .03], [-.27, .27, .017], [-.4, .33, .011], [.42, -.24, .024], [.48, -.21, .012], [.1, .5, .012]];
+    for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i += 4) {
+      const u = (x + .5) / n * 2 - 1, v = (y + .5) / n * 2 - 1, r2 = u * u + v * v;
+      if (r2 >= 1) continue;
+      const mu = Math.sqrt(1 - r2), a = x / n, b = y / n;
+      let l = .46 + .54 * Math.pow(mu, .62);
+      l *= 1 + (n1(a, b) - .5) * .1 + (n2(a, b) - .5) * .08 + (n3(a, b) - .5) * .05;
+      for (const [sx, sy, sr] of spots) {
+        const d = Math.hypot((u - sx) / Math.max(.4, Math.sqrt(1 - sx * sx)), v - sy) / sr + (n1(b, a) - .5) * .5;
+        if (d < 2.2) l *= d < 1 ? .3 : .3 + .7 * Math.min(1, (d - 1) / 1.2 * .5 + (d > 1.9 ? .5 : .15));
+      }
+      px[i] = Math.min(255, 262 * Math.pow(l, .55)); px[i + 1] = 186 * Math.pow(l, 1.15); px[i + 2] = 74 * Math.pow(l, 2.1);
+      px[i + 3] = 255 * Math.min(1, (1 - Math.sqrt(r2)) * n / 2);
+    }
+    q.putImageData(im, 0, 0);
+    return c;
+  })();
+  // Capa con lo que queda visible del Sol, y copias reducidas para el resplandor.
+  const vis = layer(W * k, H * k), vg = vis.getContext('2d'); vg.scale(k, k);
+  const halos = [[80, 50, .5], [20, 13, .55]].map(([w, h, o]) => { const c = layer(w, h); return [c, c.getContext('2d'), o]; });
 
   const at = t => {
     const p = D.path;
@@ -27,23 +65,28 @@
     const a = Math.acos((d * d + 1 - r * r) / (2 * d)), b = Math.acos((d * d + r * r - 1) / (2 * d * r));
     return (a + r * r * b - .5 * Math.sqrt((1 + r - d) * (d + 1 - r) * (d - 1 + r) * (d + 1 + r))) / Math.PI;
   };
-  const mix = (a, b, f) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * f)).join()})`;
 
   function draw() {
-    const t = +S.value, [x, y] = at(t), d = Math.hypot(x, y), c = covered(d), f = Math.pow(c, 2.2);
-    const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, mix([70, 140, 190], [26, 44, 78], f)); sky.addColorStop(1, mix([170, 212, 228], [92, 116, 140], f));
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    const glow = g.createRadialGradient(CX, CY, R * .9, CX, CY, R * 2.1);
-    glow.addColorStop(0, `rgba(255,214,130,${.75 - .3 * f})`); glow.addColorStop(1, 'rgba(255,214,130,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, W, H);
-    // Luna recortada al disco solar: fuera del Sol no se ve, como en la realidad.
-    g.save(); g.beginPath(); g.arc(CX, CY, R, 0, 7); g.clip();
-    g.fillStyle = '#ffc24d'; g.fillRect(CX - R, CY - R, 2 * R, 2 * R);
-    g.fillStyle = mix([52, 78, 104], [18, 26, 44], f);
+    const t = +S.value, [x, y] = at(t), d = Math.hypot(x, y), c = covered(d);
+    vg.globalCompositeOperation = 'source-over'; vg.clearRect(0, 0, W, H);
+    vg.drawImage(sun, CX - R, CY - R, 2 * R, 2 * R);
+    // La Luna solo se nota donde tapa al Sol, como en la realidad.
+    vg.globalCompositeOperation = 'destination-out';
+    vg.beginPath(); vg.arc(CX + x * R, CY - y * R, R * D.ratio, 0, 7); vg.fill();
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.fillStyle = '#050406'; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter'; g.imageSmoothingQuality = 'high';
+    for (const [h, q, o] of halos) {
+      q.clearRect(0, 0, h.width, h.height); q.imageSmoothingQuality = 'high'; q.drawImage(vis, 0, 0, h.width, h.height);
+      g.globalAlpha = o; g.drawImage(h, 0, 0, W, H);
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    // El disco de la Luna tapa también el resplandor dentro del Sol.
+    g.save(); g.beginPath(); g.arc(CX, CY, R, 0, 7); g.clip(); g.globalAlpha = .7; g.fillStyle = '#050406';
     g.beginPath(); g.arc(CX + x * R, CY - y * R, R * D.ratio, 0, 7); g.fill(); g.restore();
-    g.fillStyle = mix([47, 106, 84], [16, 40, 44], f);
-    g.beginPath(); g.moveTo(0, 352); g.bezierCurveTo(130, 304, 230, 362, 350, 334); g.bezierCurveTo(460, 310, 560, 346, W, 322); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    g.drawImage(vis, 0, 0, W, H);
+    // Luz del paisaje: baja con la parte tapada; la vista se adapta, por eso no es proporcional.
+    if (L) L.style.filter = `brightness(${Math.pow(1 - c, .27).toFixed(3)}) saturate(${(1 - .35 * c).toFixed(3)}) contrast(${(1 + .1 * c).toFixed(3)})`;
     const m = Math.floor(t + 1e-6), hm = `${10 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
     T.textContent = hm;
     const ring = d <= 1 - D.ratio;

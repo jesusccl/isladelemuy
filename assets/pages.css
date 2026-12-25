@@ -109,8 +109,10 @@ thead th { color: var(--ink-3); font-weight: 600; font-size: .85rem; }
 .hx .lead { color: #f1ece0; margin: 0; }
 .hx h1 { text-wrap: balance; }
 .hx-e { background: #1b1f2e; }
-.hx-e > img { height: 62%; bottom: auto; }
-@media (min-width: 761px) { .hx-e > img { inset: 0 0 0 auto; width: 60%; height: 100%; } .hx-e::after { background: linear-gradient(to right, #1b1f2e 42%, rgba(27, 31, 46, 0) 70%); } .hx-e .hx-t { max-width: 480px; } }
+.hx-e > img { object-position: 84% 0; transform-origin: 68% 24%; }
+.hx-e::after { background: linear-gradient(to top, rgba(6, 9, 16, .92) 30%, rgba(6, 9, 16, 0) 72%); }
+@media (min-width: 761px) { .hx-e { min-height: 460px; } .hx-e::after { background: linear-gradient(to right, rgba(6, 9, 16, .82) 25%, rgba(6, 9, 16, 0) 62%); } .hx-e .hx-t { max-width: 480px; } }
+.cap { font-size: .85rem; margin: -.6rem 0 1.2rem; }
 .cd { display: inline-block; margin: 16px 0 0; padding: 10px 16px; border-radius: 12px; background: #ffd79a; color: #2a1c08; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cd[hidden] { display: none; }
 .cd b { font: 700 1.25rem var(--display); }
@@ -146,14 +148,19 @@ thead th { color: var(--ink-3); font-weight: 600; font-size: .85rem; }
 .warn { background: #fff1f0; border: 1px solid #f3c4bf; border-radius: var(--radius); padding: 14px 16px; margin: 1.4rem 0; }
 .wide { width: 100%; max-width: 640px; border-radius: 18px; }
 
-.sim-v { position: relative; max-width: 760px; border-radius: 18px; overflow: hidden; background: #6fb1d6; }
+.sim-g { display: grid; gap: 12px; }
+.sim-v { position: relative; border-radius: 18px; overflow: hidden; background: #050406; }
+.sim-l { position: relative; margin: 0; border-radius: 18px; overflow: hidden; background: #0b1013; }
+.sim-l img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 80%; }
+.sim-l figcaption { position: absolute; left: 14px; bottom: 12px; padding: 5px 12px; border-radius: 10px; background: rgba(8, 16, 28, .82); color: #fff; font-size: .88rem; }
+@media (min-width: 761px) { .sim-g { grid-template-columns: 1.7fr 1fr; } .sim-l img { position: absolute; inset: 0; aspect-ratio: auto; } }
 .sim-v canvas { display: block; width: 100%; height: auto; }
 .sim-r { position: absolute; left: 14px; bottom: 12px; margin: 0; padding: 7px 14px; border-radius: 12px; background: rgba(8, 16, 28, .82); color: #fff; font-variant-numeric: tabular-nums; }
 .sim-r b { font: 700 1.35rem var(--display); margin-right: 6px; }
-.sim-c { display: flex; align-items: center; gap: 14px; max-width: 760px; margin: 12px 0 6px; }
+.sim-c { display: flex; align-items: center; gap: 14px; margin: 12px 0 6px; }
 .sim-c .btn { flex: 0 0 auto; min-width: 118px; justify-content: center; font-family: var(--font); cursor: pointer; }
 .sim-c input { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent); }
-@media (max-width: 760px) { .hx-e { min-height: 480px; } .hx-e::after { background: linear-gradient(to top, #1b1f2e 40%, rgba(27, 31, 46, 0) 62%); } }
+@media (max-width: 760px) { .hx-e { min-height: 480px; } }
 @media (max-width: 480px) { .hx-t { padding: 20px; } .hx { min-height: 430px; } .ecl { padding: 16px; gap: 14px; } .ecl i { flex-basis: 48px; height: 48px; border-width: 6px; } }
 @media (prefers-reduced-motion: reduce) { .hx > img, .ecl i { animation: none !important; } }
 
