@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Ilustración: escenario de un festival de noche entre cerros">
+<style>@keyframes k{0%,100%{opacity:.25}50%{opacity:1}}@keyframes l{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}.k{animation:k 3s infinite}.k2{animation-delay:1.5s}.l{transform-origin:230px 170px;animation:l 6s ease-in-out infinite}.r{transform-origin:410px 170px;animation:l 6s ease-in-out infinite reverse}@media (prefers-reduced-motion:reduce){.k,.l,.r{animation:none}}</style>
+<rect width="640" height="400" fill="#16324a"/><circle cx="520" cy="82" r="38" fill="#ffe2b0"/><circle cx="504" cy="74" r="34" fill="#16324a"/>
+<g fill="#fff"><g class="k"><circle cx="80" cy="60" r="3"/><circle cx="210" cy="40" r="2.5"/><circle cx="400" cy="70" r="3"/></g><g class="k k2"><circle cx="140" cy="110" r="2.5"/><circle cx="320" cy="50" r="3"/><circle cx="590" cy="150" r="2.5"/></g></g>
+<path d="M0 260 Q120 170 260 236 T520 210 T640 240 V400 H0Z" fill="#20584f"/>
+<path class="l" d="M230 170L120 400H270Z" fill="#ffb547" opacity=".35"/><path class="r" d="M410 170L370 400H520Z" fill="#e58bb0" opacity=".35"/>
+<path d="M190 176h260v18H190z" fill="#3a2211"/><path d="M190 176h14v150h-14zM436 176h14v150h-14z" fill="#3a2211"/><path d="M170 318h300v30H170z" fill="#8a5a3a"/><path d="M204 194h232v124H204z" fill="#d9573f"/><path d="M204 194q30 60 0 124zM436 194q-30 60 0 124z" fill="#a83a27"/>
+<path d="M320 224v94M306 318h28" stroke="#fbf8f2" stroke-width="4"/><circle cx="320" cy="218" r="9" fill="#fbf8f2"/>
+<path d="M0 400v-34q20-26 40 0 20-30 42 0 20-24 40 0 22-30 42 0 20-26 40 0 20-30 42 0 20-24 40 0 22-30 42 0 20-26 40 0 20-30 42 0 20-24 40 0 22-30 42 0 20-26 40 0 20-30 42 0 20-24 40 0 22-30 66 0v34z" fill="#0d1f2e"/>
+</svg>

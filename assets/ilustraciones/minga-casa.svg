@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Ilustración: una casa chilota de tejuelas se traslada sobre troncos, tirada con cuerdas">
+<style>
+@keyframes t{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+
+@keyframes n{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.h{animation:t 7s ease-in-out infinite}.n{animation:n 16s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.h,.g,.n{animation:none}}
+</style>
+<rect width="640" height="400" fill="#bfe0e3"/>
+<g class="n" fill="#fff" opacity=".85"><ellipse cx="130" cy="72" rx="58" ry="15"/><ellipse cx="172" cy="60" rx="40" ry="15"/><ellipse cx="500" cy="98" rx="62" ry="14"/><ellipse cx="462" cy="86" rx="36" ry="13"/></g>
+<path d="M0 206 Q110 150 220 196 T440 182 T640 200 V260 H0Z" fill="#5f9a7a"/>
+<rect y="226" width="640" height="50" fill="#2f8f9d"/><path d="M0 240h640M0 256h640" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-dasharray="46 30"/>
+<path d="M0 274 Q320 252 640 274 V400 H0Z" fill="#8fb35c"/><path d="M0 338 Q320 322 640 338 V400 H0Z" fill="#7a9e4b"/>
+<g class="h">
+<path d="M428 300 C500 296 570 306 670 296M428 312 C500 314 570 322 670 316" stroke="#6b4423" stroke-width="5" fill="none"/>
+<rect x="176" y="308" width="262" height="14" rx="5" fill="#6b4423"/>
+<rect x="196" y="176" width="222" height="132" fill="#e3b04b"/>
+<g stroke="#c48f2f" stroke-width="2.5" fill="none"><path d="M196 198h222M196 220h222M196 242h222M196 264h222M196 286h222"/><path d="M214 176v22M250 176v22M286 176v22M322 176v22M358 176v22M394 176v22M232 198v22M268 198v22M304 198v22M340 198v22M376 198v22M214 220v22M250 220v22M286 220v22M322 220v22M358 220v22M394 220v22M232 242v22M268 242v22M304 242v22M340 242v22M376 242v22M214 264v22M250 264v22M286 264v22M322 264v22M358 264v22M394 264v22M232 286v22M268 286v22M304 286v22M340 286v22M376 286v22"/></g>
+<path d="M176 180 L250 96 H364 L438 180Z" fill="#3e4a52"/><path d="M250 96h114l12 14H238Z" fill="#54636c"/>
+<rect x="334" y="78" width="20" height="34" fill="#8a5a3a"/>
+<rect x="286" y="236" width="44" height="72" fill="#fbf8f2"/><rect x="292" y="243" width="32" height="65" fill="#1f6f78"/><circle cx="317" cy="278" r="3" fill="#ffd79a"/>
+<g fill="#fbf8f2"><rect x="218" y="212" width="46" height="46"/><rect x="352" y="212" width="46" height="46"/></g><g fill="#ffd79a"><path d="M223 217h16v16h-16zM243 217h16v16h-16zM223 237h16v16h-16zM243 237h16v16h-16zM357 217h16v16h-16zM377 217h16v16h-16zM357 237h16v16h-16zM377 237h16v16h-16z"/></g>
+</g>
+<g stroke="#5e3a1c" stroke-width="5" fill="#c99561"><g class="g"><circle cx="206" cy="336" r="14"/></g><g class="g"><circle cx="272" cy="336" r="14"/></g><g class="g"><circle cx="340" cy="336" r="14"/></g><g class="g"><circle cx="406" cy="336" r="14"/></g></g>
+</svg>

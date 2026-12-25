@@ -6,13 +6,15 @@ Revisa:
     dentro del mapa, enlaces y teléfonos con formato válido, fechas AAAA-MM-DD;
   - fotos: referencias a lugares y fotos existentes, atribución de cada foto;
   - barcazas: horarios (HH:MM, rangos), naves, tarifas y avisos con fuente;
-  - buscador, rutas turísticas e insignias: referencias a categorías/lugares.
+  - buscador, rutas turísticas e insignias: referencias a categorías/lugares;
+  - calendario: fechas válidas y en orden, lugares y sectores existentes.
 
 Sale con código 1 si hay errores. Las "advertencias" no bloquean y sirven como
 lista de datos turísticos pendientes de verificar.
 
 Uso:  python3 tools/validate_data.py [--pendientes]
 """
+import datetime
 import re
 import sys
 from pathlib import Path
@@ -222,6 +224,45 @@ def main():
                 err(f"{tag}: parada inexistente {pid}")
             elif ids[pid].get("sensitive"):
                 warn(f"{tag}: incluye un lugar sensible ({pid})")
+
+    # -------------------------------------------------- calendario de actividades
+    ev_ids, prev = set(), ""
+    for x in d.get("events", {}).get("items", []):
+        tag = f"actividad {x.get('id')}"
+        if x.get("id") in ev_ids:
+            err(f"{tag}: id duplicado")
+        ev_ids.add(x.get("id"))
+        for k in ("id", "name", "start", "organizer"):
+            if not x.get(k):
+                err(f"{tag}: falta '{k}'")
+        for k in ("start", "end"):
+            if x.get(k):
+                try:
+                    datetime.date.fromisoformat(x[k])
+                except ValueError:
+                    err(f"{tag}: {k} debe ser AAAA-MM-DD")
+        if x.get("end") and x["end"] <= x.get("start", ""):
+            err(f"{tag}: end debe ser posterior a start")
+        if x.get("start", "") < prev:
+            err(f"{tag}: las actividades van ordenadas por fecha")
+        prev = x.get("start", "")
+        if x.get("placeId") and x["placeId"] not in ids:
+            err(f"{tag}: lugar desconocido {x['placeId']}")
+        if x.get("sector") and x["sector"] not in sector_ids:
+            err(f"{tag}: sector desconocido {x['sector']}")
+        if x.get("type") not in ("gastronomia", "tradicion", "musica", "deporte"):
+            err(f"{tag}: type desconocido {x.get('type')}")
+        root = Path(__file__).resolve().parent.parent
+        if x.get("img"):
+            if not (root / x["img"].lstrip("/")).is_file():
+                err(f"{tag}: no existe la imagen {x['img']}")
+        elif x.get("photo"):
+            if x["photo"] not in photos.get("pool", {}) or not x.get("caption"):
+                err(f"{tag}: photo debe existir en photos.js y llevar caption")
+        elif not x.get("art") or not (root / "assets" / "ilustraciones" / f"{x['art']}.svg").is_file():
+            err(f"{tag}: necesita img, photo o art (ilustración existente)")
+        if not x.get("place"):
+            pending.append(f"{x.get('name')}: lugar de la actividad")
 
     # --------------------------------------------------------------- insignias
     for b in badges:

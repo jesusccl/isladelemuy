@@ -284,3 +284,32 @@ html { touch-action: manipulation; }
 .lm-about-links { font-size: 12.5px; line-height: 1.7; color: var(--sb-ink-3, #6b7785); margin: 0; }
 .lm-about-links a { color: var(--sb-sea, #0e7490); font-weight: 600; text-decoration: none; }
 .lm-about-links a:hover, .lm-about-links a:focus-visible { text-decoration: underline; }
+
+/* Próximas actividades (assets/js/events.js) */
+.ev-ecl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #1b1f2e; color: #fff; text-decoration: none; }
+.ev-ecl i { flex: 0 0 34px; height: 34px; border-radius: 50%; border: 4px solid #ffb547; }
+.ev-ecl b, .ev-ecl small { display: block; }
+.ev-ecl b { font-size: 14.5px; font-weight: 700; }
+.ev-ecl small { font-size: 12.5px; color: #e5e1d6; line-height: 1.35; }
+.ev-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.ev-list a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; color: var(--lm-ink); text-decoration: none; border-bottom: 1px solid var(--lm-line); }
+.ev-list a:hover .ev-t b { text-decoration: underline; }
+.ev-d { flex: 0 0 38px; text-align: center; font-size: 12px; line-height: 1.1; color: var(--lm-wood); font-weight: 600; }
+.ev-d b { display: block; font-size: 20px; font-weight: 700; }
+.ev-t { min-width: 0; }
+.ev-t b { display: block; font-size: 13.5px; font-weight: 650; line-height: 1.3; }
+.ev-t small { font-size: 12.5px; color: var(--lm-ink-3); }
+.ev-cards { list-style: none; display: flex; gap: 12px; margin: 14px -16px 0; padding: 0 16px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; scrollbar-width: none; }
+.ev-cards::-webkit-scrollbar { display: none; }
+.ev-cards li { flex: 0 0 238px; scroll-snap-align: start; }
+.ev-cards a { position: relative; display: block; height: 100%; border: 1px solid var(--lm-line); border-radius: 16px; overflow: hidden; background: #fff; color: var(--lm-ink); text-decoration: none; }
+.ev-m { position: relative; display: block; aspect-ratio: 16 / 10; background: linear-gradient(145deg, #1f6f78, #14424a); overflow: hidden; }
+.ev-m img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ev-m .mc-credit { position: absolute; left: auto; right: 0; bottom: 0; max-width: 100%; padding: 2px 7px; background: rgba(8, 24, 28, .78); color: #fff; font-size: 10.5px; line-height: 1.35; border-radius: 8px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-cards .ev-d { position: absolute; left: 9px; top: 9px; width: 48px; padding: 5px 0; border-radius: 11px; background: #fffdf8; }
+.ev-cards .ev-t { display: block; padding: 10px 12px 13px; }
+.ev-cards a:focus-visible { outline: 2.5px solid var(--lm-accent); outline-offset: -2px; }
+.ev-all { display: inline-flex; align-items: center; min-height: 44px; color: var(--lm-accent); font-size: 13.5px; font-weight: 650; text-decoration: none; }
+.ev-all:hover { text-decoration: underline; }
+.ev-ecl:focus-visible, .ev-list a:focus-visible, .ev-all:focus-visible { outline: 2.5px solid var(--lm-accent); outline-offset: 2px; }
+.ev-body:empty { min-height: 290px; }

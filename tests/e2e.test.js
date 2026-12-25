@@ -1,6 +1,8 @@
 // Pruebas de punta a punta del mapa (escritorio y celular).
 // Uso:  node tests/e2e.test.js            (requiere el paquete "playwright" y Chromium)
 //       SHOTS=dir node tests/e2e.test.js  (guarda capturas por tamaño de pantalla)
+//       SIZE=390x844 node tests/e2e.test.js  (solo ese tamaño de pantalla)
+//       PAGES=1 node tests/e2e.test.js  (solo enlaces compartidos, calendario y eclipse)
 // Levanta un servidor estático propio; no necesita otras dependencias.
 'use strict';
 const http = require('http');
@@ -56,7 +58,7 @@ async function page(browser, base, size, file, q) {
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load|ERR_/.test(m.text())) errs.push(m.text()); });
   await p.goto(`${base}/${file}${q || ''}`);
-  await p.waitForFunction(() => window.LEMUY && LEMUY.app, null, { timeout: 15000 });
+  if (/\.html$/.test(file)) await p.waitForFunction(() => window.LEMUY && LEMUY.app, null, { timeout: 15000 });
   await p.waitForTimeout(600);
   return { p, ctx, errs };
 }
@@ -68,6 +70,7 @@ async function page(browser, base, size, file, q) {
   const shots = process.env.SHOTS;
 
   for (const size of SIZES) {
+    if (process.env.PAGES || (process.env.SIZE && process.env.SIZE !== size.name)) continue;
     // index.html redirige a mobile.html en pantallas chicas; probamos la página que corresponde.
     const file = size.mobile ? 'mobile.html' : 'index.html';
     console.log(`· ${size.name} (${file})`);
@@ -81,6 +84,15 @@ async function page(browser, base, size, file, q) {
     // Sin desbordes horizontales
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(overflow <= 1, `${size.name}: sin desborde horizontal (${overflow}px)`);
+
+    // Próximas actividades: avanza con la fecha y desaparece al terminar la temporada
+    const ev = await p.evaluate(() => {
+      const t = s => { const d = document.createElement('div'); d.innerHTML = LEMUY.eventsUI.html(new Date(s), 3); return { txt: d.textContent, n: d.querySelectorAll('.ev-list li').length, ecl: !!d.querySelector('.ev-ecl') }; };
+      return { a: t('2027-01-10T15:00:00Z'), b: t('2027-02-21T15:00:00Z'), last: t('2027-03-15T02:00:00Z'), end: t('2027-03-15T04:00:00Z') };
+    });
+    ok(ev.a.n === 3 && ev.a.ecl && /Chulchuy/.test(ev.a.txt), `${size.name}: portada muestra las próximas actividades y el eclipse`);
+    ok(!ev.b.ecl && /Aldachildo.*Hoy/.test(ev.b.txt), `${size.name}: las actividades en curso dicen «Hoy» y el eclipse pasado no aparece`);
+    ok(ev.last.n === 1 && ev.end.txt === '', `${size.name}: el bloque desaparece al terminar la temporada (hora de Chile)`);
 
     // Buscador: casos críticos
     const res = await p.evaluate(() => {
@@ -203,7 +215,7 @@ async function page(browser, base, size, file, q) {
   }
 
   // Enlaces compartidos
-  {
+  if (!process.env.SIZE) {
     const size = SIZES[4];
     const a = await page(browser, base, size, 'index.html', '?ruta=miradores-playas');
     ok(await a.p.evaluate(() => LEMUY.explore.isOpen('ruta')), 'enlace ?ruta= abre la ruta');
@@ -216,6 +228,27 @@ async function page(browser, base, size, file, q) {
     await c.p.waitForTimeout(300);
     ok(await c.p.evaluate(() => LEMUY.explore.isOpen('recorrido') || (LEMUY.tourLayer.active && LEMUY.tourLayer.active.kind === 'trip')), 'enlace ?recorrido= carga el recorrido');
     await c.ctx.close();
+  }
+
+  // Calendario y eclipse
+  for (const size of process.env.SIZE ? [] : [SIZES[1], SIZES[4]]) {
+    const a = await page(browser, base, size, 'calendario-verano/', '');
+    const n = await a.p.evaluate(() => ({ all: document.querySelectorAll('.evc').length, over: document.documentElement.scrollWidth - innerWidth }));
+    await a.p.click('.fil [data-f=deporte]');
+    const f = await a.p.evaluate(() => [...document.querySelectorAll('.evc')].filter(x => x.offsetParent).map(x => x.dataset.type));
+    ok(n.all === 16 && n.over <= 1 && f.length === 1 && f[0] === 'deporte', `${size.name}: el calendario muestra 16 actividades y filtra por tipo`);
+    ok(a.errs.length === 0, `${size.name}: calendario sin errores ${a.errs.join(' | ')}`);
+    await a.ctx.close();
+    const b = await page(browser, base, size, 'eclipse-2027/', '');
+    const sim = await b.p.evaluate(() => {
+      const s = document.getElementById('simS'), out = {};
+      for (const t of [20, 60, 108.5, 112, 115.5, 211.9]) { s.value = t; s.dispatchEvent(new Event('input')); out[t] = document.getElementById('simP').textContent; }
+      return { out, over: document.documentElement.scrollWidth - innerWidth };
+    });
+    ok(sim.out[112] === 'Anillo de fuego' && /%/.test(sim.out[60]) && /%/.test(sim.out[108.5]) && /%/.test(sim.out[115.5]) && sim.out[211.9] === 'Terminó' && sim.over <= 1,
+      `${size.name}: la simulación muestra el anillo solo entre 11:49 y 11:55 (${JSON.stringify(sim.out)})`);
+    ok(b.errs.length === 0, `${size.name}: eclipse sin errores ${b.errs.join(' | ')}`);
+    await b.ctx.close();
   }
 
   await browser.close();
