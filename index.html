@@ -16,7 +16,7 @@
   <link rel="preload" as="image" href="./assets/terrain-3600.webp?v=2" fetchpriority="high" />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin-700-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/sanchez-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/app.css?v=10" />
+  <link rel="stylesheet" href="./assets/app.css?v=11" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CL" />
   <meta property="og:image" content="https://isladelemuy.cl/assets/og-image.jpg" />
@@ -590,6 +590,8 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="opacity-65"><path d="M6 9l6 6 6-6"/></svg>
           </button>
 
+          <div id="filterPill" class="glass-pill filter-pill rounded-xl shadow-lg text-xs" role="status" hidden><span id="filterPillText"></span><button type="button" onclick="clearFilters()" title="Quitar el filtro y volver a la vista anterior">Quitar</button></div>
+
           <div id="wxPill" class="glass-pill wx-pill rounded-xl shadow-lg text-xs" role="status" hidden></div>
         </div>
 
@@ -609,6 +611,12 @@
               <span class="lm-vh">Capas<span id="layersBtnMode"> · Según la hora</span></span>
             </button>
             <div id="layersMenu" class="lm-menu" role="menu" aria-label="Capas del mapa" hidden>
+              <p class="lm-menu-h" id="pmH">Lugares en el mapa</p>
+              <div role="group" aria-labelledby="pmH">
+              <button type="button" role="menuitemradio" class="lm-menu-item" data-places="explorar" aria-checked="true" onclick="setPlacesMode('explorar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/></svg><span>Explorar Lemuy<small>Más detalle al acercarte</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              <button type="button" role="menuitemradio" class="lm-menu-item" data-places="todos" aria-checked="false" onclick="setPlacesMode('todos')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="19" cy="10" r="1.6"/><circle cx="8" cy="15" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><span>Todos los lugares<small>Todo a la vista, en símbolos compactos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+              </div>
+              <div class="lm-menu-sep"></div>
               <button type="button" role="menuitemradio" id="modeBtn-auto" class="lm-menu-item" onclick="setMapMode('auto')"><span class="lm-swatch" style="background:linear-gradient(135deg,#e2a874 50%,#2d6377 50%)"></span><span>Según la hora<small>Luz real de la isla ahora</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               <button type="button" role="menuitemradio" id="modeBtn-official" class="lm-menu-item" onclick="setMapMode('official')"><span class="lm-swatch" style="background:linear-gradient(135deg,#8aa06a 50%,#3b7286 50%)"></span><span>Día<small>Relieve y caminos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               <button type="button" role="menuitemradio" id="modeBtn-vivid" class="lm-menu-item" onclick="setMapMode('vivid')"><span class="lm-swatch" style="background:linear-gradient(135deg,#7fd08a,#1e9bc0)"></span><span>Vívido<small>Colores intensos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -779,7 +787,7 @@
 
 <script src="./assets/live.js?v=2"></script>
 <script src="./assets/data/places.js?v=7"></script>
-<script src="./assets/data/categories.js?v=5"></script>
+<script src="./assets/data/categories.js?v=6"></script>
 <script src="./assets/data/photos.js?v=4"></script>
 <script src="./assets/data/ferry.js?v=4"></script>
 <script src="./assets/data/search-synonyms.js?v=5"></script>
@@ -787,16 +795,19 @@
 <script src="./assets/data/badges.js?v=4"></script>
 <script src="./assets/data/site.js?v=5"></script>
 <script src="./assets/data/events.js?v=2"></script>
-<script src="./assets/js/core.js?v=7"></script>
+<script src="./assets/js/core.js?v=8"></script>
 <script src="./assets/js/search.js?v=4"></script>
 <script src="./assets/js/search-ui.js?v=4"></script>
-<script src="./assets/js/explore.js?v=7"></script>
-<script src="./assets/js/cards.js?v=6"></script>
+<script src="./assets/js/explore.js?v=8"></script>
+<script src="./assets/js/cards.js?v=7"></script>
 <script src="./assets/js/events.js?v=3"></script>
 <script src="./assets/js/ferry-ui.js?v=2"></script>
 <script src="./assets/data/map-art.js?v=1"></script>
 <script src="./assets/js/illustrations.js?v=1"></script>
-<script src="./assets/js/map-fx.js?v=1"></script>
+<script src="./assets/js/map-fx.js?v=2"></script>
+<script src="./assets/data/map-levels.js?v=1"></script>
+<script src="./assets/js/pictograms.js?v=1"></script>
+<script src="./assets/js/markers.js?v=1"></script>
 <script src="./assets/js/passport.js?v=1"></script>
 <script>
 // ============================================================================
@@ -905,7 +916,7 @@ const state = {
   animating: false,
   mapMode: 'official',
   fogOfWar: false,
-  activeCategories: new Set(CORE_CAT_IDS),
+  activeCategories: new Set(CATEGORIES.map(c => c.id)), // el zoom ya decide cuánto se muestra
   activeRegion: 'all',
   searchQuery: '',
   selectedPoiId: null,
@@ -922,7 +933,9 @@ const state = {
   dragMoved: false,
   lastPointerX: 0,
   lastPointerY: 0,
-  collapsedGroups: new Set()
+  collapsedGroups: new Set(),
+  // Filtro explícito: manda sobre la visibilidad por zoom y atenúa lo demás
+  intentLabel: '', forced: new Set(), back: null, filterRev: 0, hoverTown: null
 };
 
 // ============================================================================
@@ -1019,14 +1032,7 @@ function bakeBaseLayer() {
   bctx.strokeStyle = '#f0efe9'; bctx.lineWidth = 3.4; bctx.stroke(PATH_PIERS);
   bctx.fillStyle = '#d2d7d2'; bctx.fill(PATH_BLDGS);
   bctx.strokeStyle = '#657068'; bctx.lineWidth = 1.1; bctx.stroke(PATH_BLDGS);
-  bctx.strokeStyle = 'rgba(55,66,58,0.45)'; bctx.lineWidth = 2.8; bctx.stroke(PATH_ROADS[3]);
-  bctx.strokeStyle = '#dce0cb'; bctx.lineWidth = 1.6; bctx.stroke(PATH_ROADS[3]);
-  bctx.strokeStyle = '#323c36'; bctx.lineWidth = 4.6; bctx.stroke(PATH_ROADS[2]);
-  bctx.strokeStyle = '#e4e8dc'; bctx.lineWidth = 2.7; bctx.stroke(PATH_ROADS[2]);
-  bctx.strokeStyle = '#323c36'; bctx.lineWidth = 7.6; bctx.stroke(PATH_ROADS[1]);
-  bctx.strokeStyle = '#f4f6f0'; bctx.lineWidth = 4.6; bctx.stroke(PATH_ROADS[1]);
-  bctx.strokeStyle = '#262f29'; bctx.lineWidth = 11.4; bctx.stroke(PATH_ROADS[0]);
-  bctx.strokeStyle = '#ffffff'; bctx.lineWidth = 7.0; bctx.stroke(PATH_ROADS[0]);
+  LEMUY.roads(bctx, PATH_ROADS, 0.6, 0.6);
   drawMainlandFog(bctx, SEA);
   bctx.beginPath(); bctx.moveTo(VEC.ferry[0], VEC.ferry[1]); bctx.lineTo(VEC.ferry[2], VEC.ferry[3]);
   bctx.strokeStyle = 'rgba(235, 248, 255, 0.82)'; bctx.lineWidth = 3.6; bctx.setLineDash([14, 12]); bctx.stroke();
@@ -1065,7 +1071,29 @@ function isHiddenByFilters(poi) {
   return false;
 }
 
+// ¿Hay un filtro pedido por la persona? (búsqueda, tema, sector o categoría encendida a mano)
+function filterFocus() { return !!(state.searchQuery.trim() || state.intentLabel || state.activeRegion !== 'all' || state.forced.size); }
+function isFilterResult(p) { return state.searchQuery.trim() || state.intentLabel || state.activeRegion !== 'all' ? true : state.forced.has(p.cat); }
+// Guarda la vista antes de filtrar, para poder volver a ella
+function rememberBack() { if (!state.back) state.back = { x: state.camX, y: state.camY, z: state.zoom, cats: new Set(state.activeCategories) }; }
+function clearFilters() {
+  const b = state.back;
+  state.intentLabel = ''; state.forced.clear(); state.back = null; state.activeRegion = 'all'; state.searchQuery = '';
+  state.activeCategories = b ? b.cats : new Set(CATEGORIES.map(c => c.id));
+  const inp = document.getElementById('searchInput'); if (inp) inp.value = '';
+  const hv = document.getElementById('hideVisitedToggle'); if (hv) hv.checked = false;
+  updateRegionBanner(REGIONS[0]); refreshFilters();
+  if (b) flyTo(b.x, b.y, b.z);
+}
+function updateFilterPill() {
+  const el = document.getElementById('filterPill'), on = filterFocus(); if (!el) return;
+  el.hidden = !on; if (!on) return;
+  const q = state.searchQuery.trim(), name = q ? `«${q}»` : [state.intentLabel || (state.forced.size ? CATEGORIES.filter(c => state.forced.has(c.id)).map(c => c.short).slice(0, 2).join(', ') : ''), state.activeRegion !== 'all' ? state.activeRegion : ''].filter(Boolean).join(' · ');
+  document.getElementById('filterPillText').textContent = `${name} · ${filteredPois.filter(isFilterResult).length}`;
+}
+
 function computeFilteredPois() {
+  state.filterRev++;
   const q = state.searchQuery.trim();
   if (q) {
     const res = SEARCH.search(q, getAllPois());
@@ -1080,7 +1108,7 @@ function computeFilteredPois() {
 
 // Quita filtros de sector y de visitados (y muestra todas las categorías).
 function resetAllFilters() {
-  state.activeRegion = 'all';
+  state.activeRegion = 'all'; state.intentLabel = ''; state.forced.clear(); state.back = null;
   const hv = document.getElementById('hideVisitedToggle'); if (hv) hv.checked = false;
   state.activeCategories = new Set(CATEGORIES.map(c => c.id));
   updateRegionBanner(REGIONS[0]);
@@ -1096,14 +1124,15 @@ function fitPois(pois, maxZoom = 2.4, minZoom = 0) {
   const cw = canvas.width / dpr, ch = canvas.height / dpr;
   // Zona libre: bajo la barra superior y a la izquierda del panel o la ficha abiertos
   const panel = document.querySelector('.lm-panel:not([hidden])'), card = document.querySelector('.detail-card:not(.hidden-card)');
-  const right = cw > 760 ? Math.max(panel ? panel.offsetWidth + 60 : 90, card ? card.offsetWidth + 40 : 90) : 60, left = cw > 760 ? (panel ? 44 : 90) : 60, top = 120, low = 80;
+  const right = cw > 760 ? Math.max(panel ? panel.offsetWidth + 96 : 120, card ? card.offsetWidth + 80 : 120) : 60, left = cw > 760 ? (panel ? 44 : 90) : 60, top = 120, low = 80;
   const z = Math.max(minZoom, getMinZoom(), Math.min(maxZoom, Math.max(80, cw - left - right) / Math.max(60, x1 - x0), Math.max(80, ch - top - low) / Math.max(60, y1 - y0)));
   flyTo((x0 + x1) / 2 + (right - left) / 2 / z, (y0 + y1) / 2 - (top - low) / 2 / z, z);
 }
 
 // Intención del buscador ("dónde comer"): deja solo esas categorías en el mapa.
 function applySearchIntent(intent, res) {
-  state.activeCategories = new Set(intent.cats);
+  rememberBack();
+  state.activeCategories = new Set(intent.cats); state.forced.clear(); state.intentLabel = intent.label;
   if (res && res.sector) selectRegion(res.sector.id, false);
   const pois = getAllPois().filter(p => intent.cats.includes(p.cat) && (!res || !res.sector || p.region === res.sector.id));
   clearSearch();
@@ -1131,9 +1160,19 @@ function announce(msg) {
 function findHitAt(sx, sy, finger = false) { return LEMUY.markers.hit(sx, sy, finger); }
 function findPoiAtScreen(sx, sy) { const h = findHitAt(sx, sy); return h ? h.poi : null; }
 function activateHit(hit) {
-  if (hit.expand) { fitPois(hit.group.all, 6.2, Math.min(6.2, state.zoom * 1.5)); announce(`${hit.group.n} lugares: ${hit.group.all.slice(0, 6).map(p => p.name).join(', ')}`); }
-  else selectPoi(hit.poi.id, false);
+  if (hit.town) return openTown(hit.town);
+  if (!hit.expand) return selectPoi(hit.poi.id, false);
+  if (LEMUY.markers.splits(hit.group, 10) && state.zoom < 9) fitPois(hit.group.all, 10, Math.min(10, state.zoom * 1.6));
+  else LEMUY.markers.list(canvas.parentElement, hit, id => selectPoi(id, false));
+  announce(`${hit.group.n} lugares: ${hit.group.all.slice(0, 6).map(p => p.name).join(', ')}`);
 }
+// Localidad: acerca la cámara, muestra sus lugares y los lista en el panel
+function openTown(town) {
+  selectRegion(town.sector, true);
+  switchSidebarTab('list');
+  announce(`${town.sector}: ${filteredPois.length} lugares`);
+}
+const townCount = id => getAllPois().filter(p => p.region === id).length;
 
 function detectRegionAtPx(px, py) {
   let best = REGIONS[1];
@@ -1798,6 +1837,24 @@ function drawSatelliteOverlay(c, tl) {
   c.restore();
 }
 
+// Lo que markers.js necesita saber de este mapa
+const DOCKS = [FERRY_ROUTE.chulchuy, FERRY_ROUTE.huicha];
+function controlBoxes() {
+  const cv = canvas.getBoundingClientRect(), out = [];
+  document.querySelectorAll('#zoomControls, #telemetry, #detailCard:not(.hidden-card), #yalPanel, .lm-panel:not([hidden]), #eclipsePin, .glass-pill').forEach(el => {
+    const r = el.getBoundingClientRect(); if (r.width && r.height && getComputedStyle(el).visibility !== 'hidden') out.push([r.left - cv.left, r.top - cv.top, r.right - cv.left, r.bottom - cv.top]);
+  });
+  return out;
+}
+function markerView(cw, ch, now, moving) {
+  return {
+    pois: filteredPois, all: getAllPois(), sig: state.filterRev, focus: filterFocus() || !!LEMUY.tourLayer.active, isResult: isFilterResult,
+    labels: MAP_LABELS, streets: VEC.streets, shields: VEC.shields, docks: DOCKS, controls: controlBoxes,
+    w2s: worldToScreen, scale: state.zoom, z: state.zoom, fit: isleView().z, cw, ch, dpr, now, moving,
+    selected: state.selectedPoiId, hovered: state.hoveredPoiId, hoverTown: state.hoverTown, visited: state.visitedIds
+  };
+}
+
 // Relieve, caminos, árboles y casas. Con la cámara quieta se dibuja una sola vez (ver mapFx.base).
 function paintBase(c, cw, ch, light) {
   const isVivid = state.mapMode === 'vivid';
@@ -1866,52 +1923,7 @@ function paintBase(c, cw, ch, light) {
     c.restore();
   }
 
-  const invSqrt = 1 / Math.pow(state.zoom, 0.62);
-  const wMain   = Math.max(3.6, Math.min(13.5, 4.4 * invSqrt));
-  const wSec    = Math.max(2.4, Math.min(8.8,  2.7 * invSqrt));
-  const wSrv    = Math.max(1.5, Math.min(5.2,  1.6 * invSqrt));
-  const wTrk    = Math.max(1.1, Math.min(3.4,  1.15 * invSqrt));
-
-  const casingMain = '#262f29';
-  const casingSec  = '#323c36';
-  const fillMain   = '#ffffff';
-  const fillSec    = '#f4f6f0';
-  const fillSrv    = '#e4e8dc';
-
-  if (state.zoom >= 0.55) {
-    c.save();
-    c.globalAlpha = Math.min(0.88, (state.zoom - 0.50) * 1.4);
-    c.strokeStyle = 'rgba(55,66,58,0.55)';
-    c.lineWidth = wTrk * 1.7;
-    c.stroke(PATH_ROADS[3]);
-    c.strokeStyle = '#dce0cb';
-    c.lineWidth = wTrk;
-    c.stroke(PATH_ROADS[3]);
-    c.restore();
-  }
-
-  if (state.zoom >= 0.38) {
-    c.strokeStyle = casingSec;
-    c.lineWidth = wSrv * 1.65;
-    c.stroke(PATH_ROADS[2]);
-    c.strokeStyle = fillSrv;
-    c.lineWidth = wSrv;
-    c.stroke(PATH_ROADS[2]);
-  }
-
-  c.strokeStyle = casingSec;
-  c.lineWidth = wSec * 1.68;
-  c.stroke(PATH_ROADS[1]);
-  c.strokeStyle = fillSec;
-  c.lineWidth = wSec;
-  c.stroke(PATH_ROADS[1]);
-
-  c.strokeStyle = casingMain;
-  c.lineWidth = wMain * 1.62;
-  c.stroke(PATH_ROADS[0]);
-  c.strokeStyle = fillMain;
-  c.lineWidth = wMain;
-  c.stroke(PATH_ROADS[0]);
+  LEMUY.roads(c, PATH_ROADS, state.zoom, state.zoom);
 
   drawMainlandFog(c, SEA);
 
@@ -1957,56 +1969,10 @@ function drawMap() {
   FX.base(ctx, cw, ch, dpr, key, moving, { x: state.camX, y: state.camY, z: state.zoom }, state.dragging || LEMUY.motion.level < 2, c => paintBase(c, cw, ch, light));
   if (!isSat) FX.sea(ctx, { x: state.camX, y: state.camY, z: state.zoom, dpr }, cw, ch, light, moving, now);
 
-  // 3. Escudos de rutas reales (W-635, W-639, etc.)
-  if (state.zoom >= 0.55) {
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '800 10px system-ui, -apple-system, sans-serif';
-    VEC.shields.forEach(([ref, rx, ry]) => {
-      const sp = worldToScreen(rx, ry);
-      if (sp.x < -50 || sp.x > cw + 50 || sp.y < -30 || sp.y > ch + 30) return;
-      const tw = ctx.measureText(ref).width + 10;
-      const th = 16;
-      ctx.fillStyle = isNight ? 'rgba(20, 30, 38, 0.92)' : 'rgba(255, 255, 255, 0.94)';
-      ctx.strokeStyle = isNight ? 'rgba(148, 163, 184, 0.7)' : '#28332c';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.roundRect(sp.x - tw / 2, sp.y - th / 2, tw, th, 4);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = isNight ? '#f8fafc' : '#1e293b';
-      ctx.fillText(ref, sp.x, sp.y + 0.5);
-    });
-    ctx.restore();
-  }
-
-  // 4. Nombres de calles reales al acercar
-  if (state.zoom >= 1.55) {
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const fontSz = Math.min(13, Math.max(10, 8 + state.zoom * 1.1));
-    ctx.font = `700 ${fontSz}px system-ui, -apple-system, sans-serif`;
-    VEC.streets.forEach(([name, sx, sy, ang]) => {
-      const sp = worldToScreen(sx, sy);
-      if (sp.x < -120 || sp.x > cw + 120 || sp.y < -50 || sp.y > ch + 50) return;
-      ctx.save();
-      ctx.translate(sp.x, sp.y);
-      ctx.rotate(ang);
-      ctx.lineWidth = 3.2;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(15, 23, 32, 0.88)';
-      ctx.fillStyle = '#fef9c3';
-      ctx.strokeText(name, 0, -6);
-      ctx.fillText(name, 0, -6);
-      ctx.restore();
-    });
-    ctx.restore();
-  }
-
-  // 5. Nombres de las aguas (los pueblos van sobre las ilustraciones, más abajo)
-  LEMUY.mapLabels(ctx, MAP_LABELS, worldToScreen, { z: state.zoom, cw, ch, only: 'water' });
+  // 3. Qué lugares y nombres caben a este acercamiento (assets/js/markers.js)
+  const mk = markerView(cw, ch, now, moving);
+  LEMUY.markers.layout(mk);
+  LEMUY.waterLabels(ctx, MAP_LABELS, worldToScreen, mk);
 
   // 5b. Ruta turística o recorrido propio (paradas numeradas por caminos reales)
   LEMUY.tourLayer.draw(ctx, worldToScreen, state.zoom);
@@ -2059,15 +2025,10 @@ function drawMap() {
     ctx.drawImage(fogCanvas, 0, 0);
   }
 
-  // 8. Ilustraciones de los lugares, agrupadas según el acercamiento
-  LEMUY.markers.draw(ctx, {
-    pois: filteredPois, w2s: worldToScreen, z: state.zoom, K: 1, cw, ch, dpr, now,
-    selected: state.selectedPoiId, hovered: state.hoveredPoiId, visited: state.visitedIds
-  });
-  // 8a. Barcazas: posición estimada según el horario programado
+  // 8. Lugares, barcazas (posición estimada según el horario programado) y nombres
+  LEMUY.markers.draw(ctx, mk);
   canalVisible = drawPuelcheFerries(ctx, worldToScreen, cw, ch, state.zoom, isNight, now);
-  // 8b. Nombres de pueblos bajo las ilustraciones y números de las paradas
-  LEMUY.mapLabels(ctx, MAP_LABELS, worldToScreen, { z: state.zoom, cw, ch, only: 'land', dy: 7 });
+  LEMUY.markers.names(ctx, mk);
   LEMUY.tourLayer.drawStops(ctx, worldToScreen, state.zoom);
 
   ctx.restore();
@@ -2137,7 +2098,7 @@ function renderSidebar() {
       return `
         <button onclick="toggleCategory('${c.id}')" class="sb-row ${active ? '' : 'is-off'}" aria-pressed="${active}">
           <span class="sb-dot" style="background:${c.color};">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${c.svg}</svg>
+            ${LEMUY.picto.cat(c.id, 14)}
           </span>
           <span class="sb-row-name">${c.name}</span>
           <span class="sb-count" title="${vis ? `${vis} visitados de ${tot}` : `${tot} lugares`}">${tot}</span>
@@ -2171,7 +2132,7 @@ function renderSidebar() {
       const selected = state.selectedPoiId === poi.id;
       return `
         <button onclick="selectPoi('${poi.id}', true); if(window.innerWidth<768) toggleSidebar(false);" class="sb-place ${selected ? 'is-selected' : ''}">
-          ${LEMUY.illus.svg(LEMUY.illus.keyOf(poi), 42)}
+          ${LEMUY.picto.svg(poi, 42)}
           <span class="min-w-0 flex-1">
             <span class="sb-place-name block">${escapeHtml(poi.name)}</span>
             <span class="sb-place-sub block">${escapeHtml(poi.region)} · ${escapeHtml(poi.subType)}</span>
@@ -2455,6 +2416,7 @@ function refreshFilters() {
   computeFilteredPois();
   renderSidebar();
   renderDetailCard();
+  updateFilterPill();
   drawMap();
 }
 
@@ -2462,6 +2424,7 @@ function refreshFilters() {
 // 8. ACCIONES DE USUARIO
 // ============================================================================
 function flyTo(wx, wy, zoom) {
+  const v = isleView(); if (Math.abs(wx - v.x) > 1 || Math.abs(wy - v.y) > 1 || Math.abs(zoom - v.z) > .001) isleHeld = false;
   state.targetCamX = Math.max(0, Math.min(MAP_W, wx));
   state.targetCamY = Math.max(0, Math.min(MAP_H, wy));
   state.targetZoom = Math.max(getMinZoom(), Math.min(10.0, zoom));
@@ -2474,7 +2437,7 @@ function selectPoi(id, centerOnMap = false) {
   const poi = getAllPois().find(p => p.id === id);
   if (!poi) return;
   state.selectedPoiId = id;
-  if (!state.activeCategories.has(poi.cat)) state.activeCategories.add(poi.cat);
+  if (!state.activeCategories.has(poi.cat) && !filterFocus()) state.activeCategories.add(poi.cat);
   refreshFilters();
   framePoi(poi, centerOnMap);
 }
@@ -2491,8 +2454,9 @@ function framePoi(poi, center) {
 
 function closeDetail() { state.selectedPoiId = null; renderDetailCard(); drawMap(); }
 function toggleCategory(catId) {
-  if (state.activeCategories.has(catId)) state.activeCategories.delete(catId);
-  else state.activeCategories.add(catId);
+  if (state.intentLabel) { state.intentLabel = ''; state.forced = new Set(state.activeCategories); }
+  if (state.activeCategories.has(catId)) { state.activeCategories.delete(catId); state.forced.delete(catId); }
+  else { state.activeCategories.add(catId); state.forced.add(catId); }
   refreshFilters();
 }
 function toggleGroup(groupId) {
@@ -2508,10 +2472,11 @@ function toggleGroupAll(groupId) {
   if (!allOn) state.collapsedGroups.delete(groupId);
   refreshFilters();
 }
-function applyPreset(kind) { if (kind === 'core') state.activeCategories = new Set(CORE_CAT_IDS); refreshFilters(); }
-function setAllCategories(show) { state.activeCategories = show ? new Set(CATEGORIES.map(c => c.id)) : new Set(); refreshFilters(); }
+function applyPreset(kind) { state.intentLabel = ''; state.forced.clear(); if (kind === 'core') state.activeCategories = new Set(CORE_CAT_IDS); refreshFilters(); }
+function setAllCategories(show) { state.intentLabel = ''; state.forced.clear(); state.activeCategories = show ? new Set(CATEGORIES.map(c => c.id)) : new Set(); refreshFilters(); }
 
 function selectRegion(regionId, shouldFly = false) {
+  if (regionId !== 'all') rememberBack();
   state.activeRegion = regionId;
   const r = REGION_MAP[regionId] || REGIONS[0];
   if (shouldFly) {
@@ -2536,6 +2501,14 @@ function ensureSatellite() {
 }
 
 const AMBIENT_KEY = 'isladelemuy_ambient_v1';
+// «Explorar Lemuy» (detalle según el zoom) o «Todos los lugares»
+function setPlacesMode(m) {
+  LEMUY.markers.setMode(m);
+  if (m === 'todos' && !filterFocus()) setAllCategories(true);
+  updatePlacesMode(); closeTopMenus(); scheduleDraw();
+}
+function updatePlacesMode() { document.querySelectorAll('#layersMenu [data-places]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.places === LEMUY.markers.mode))); }
+
 function setMapMode(mode) {
   state.mapMode = mode;
   if (mode === 'satellite') ensureSatellite();
@@ -2724,12 +2697,12 @@ function zoomBy(factor, anchorX = null, anchorY = null) {
   drawMap();
 }
 
-// Encuadre de la isla completa (con Huicha y el canal) entre la barra superior y el borde inferior
-const ISLE = { x0: 150, y0: 340, x1: 3310, y1: 3010 };
+// Isla completa según su costa real, descontando la barra superior y los controles
+let isleMemo = null;
 function isleView() {
-  const cw = canvas.width / dpr, ch = canvas.height / dpr, top = 74, low = 26, side = 34;
-  const z = Math.max(0.1, Math.min(1, (cw - side * 2) / (ISLE.x1 - ISLE.x0), (ch - top - low) / (ISLE.y1 - ISLE.y0)));
-  return { x: (ISLE.x0 + ISLE.x1) / 2, y: (ISLE.y0 + ISLE.y1) / 2 - (top - low) / 2 / z, z };
+  const k = canvas.width / dpr + 'x' + canvas.height / dpr;
+  if (!isleMemo || isleMemo.k !== k) isleMemo = { k, v: LEMUY.isleFit(VEC.coast, VEC.ferry, canvas.width / dpr, canvas.height / dpr, { top: 84, bottom: 34, left: 34, right: 66 }) };
+  return isleMemo.v;
 }
 function getMinZoom() { return Math.min(0.27, isleView().z * 0.9); }
 
@@ -2740,7 +2713,7 @@ let viewReady = false;
 function fitInitialCamera() {
   const cw = canvas.width / dpr, ch = canvas.height / dpr;
   if (cw < 40 || ch < 40) return false;
-  const saved = LEMUY.initialView.saved();
+  const saved = LEMUY.initialView.returning() && LEMUY.initialView.saved();
   const hasUrl = URL_VIEW.place || URL_VIEW.sector || URL_VIEW.tour || URL_VIEW.trip;
   if (saved && !hasUrl) {
     state.zoom = state.targetZoom = Math.max(getMinZoom(), Math.min(10, saved.z));
@@ -2751,9 +2724,13 @@ function fitInitialCamera() {
     state.zoom = state.targetZoom = v.z;
     state.camX = state.targetCamX = v.x;
     state.camY = state.targetCamY = v.y;
+    isleHeld = true;
   }
   return true;
 }
+// Mientras la persona no mueva el mapa, la isla completa se reajusta al cambiar el tamaño
+let isleHeld = false;
+function holdIsle() { if (!isleHeld || state.animating) return; const v = isleView(); state.zoom = v.z; state.camX = v.x; state.camY = v.y; drawMap(); }
 let _viewTimer = 0;
 function rememberViewSoon() {
   if (!viewReady) return;
@@ -2832,6 +2809,7 @@ function registerSharedApp() {
 }
 
 function resetView() {
+  isleHeld = true;
   const v = isleView();
   flyTo(v.x, v.y, v.z);
 }
@@ -2849,6 +2827,7 @@ function resizeCanvas() {
 
 canvas.addEventListener('mousedown', (e) => {
   if (e.button === 2) return;
+  LEMUY.markers.closeList();
   state.dragging = true;
   state.dragMoved = false;
   state.animating = false;
@@ -2869,19 +2848,19 @@ window.addEventListener('mousemove', (e) => {
     if (state.activeRegion === 'all') updateRegionBanner(detectRegionAtPx(w.x, w.y));
 
     if (!state.dragging && !state.addPinMode) {
-      const over = findHitAt(sx, sy), hit = over && over.poi;
-      const boatHit = !hit ? findPuelcheBoatAt(sx, sy, worldToScreen, performance.now()) : null;
+      const over = findHitAt(sx, sy), hit = over && over.poi, town = over && over.town;
+      const boatHit = !over ? findPuelcheBoatAt(sx, sy, worldToScreen, performance.now()) : null;
       const nextHover = hit ? hit.id : null;
-      if (nextHover !== state.hoveredPoiId) {
-        state.hoveredPoiId = nextHover;
-        canvas.className = (hit || boatHit) ? 'cursor-pointer-map' : 'cursor-grab';
+      if (nextHover !== state.hoveredPoiId || (town ? town.sector : null) !== state.hoverTown) {
+        state.hoveredPoiId = nextHover; state.hoverTown = town ? town.sector : null;
+        canvas.className = (over || boatHit) ? 'cursor-pointer-map' : 'cursor-grab';
         drawMap();
       }
-      if (hit) {
-        const sp = worldToScreen(hit.x, hit.y);
-        hoverTooltip.textContent = over.expand ? LEMUY.markers.label(over.group) : `${hit.name} · ${hit.subType}`;
-        hoverTooltip.style.left = `${sp.x}px`;
-        hoverTooltip.style.top = `${sp.y - LEMUY.markers.width(state.zoom) * LEMUY.markers.scale(hit)}px`;
+      if (over) {
+        const n = town ? townCount(town.sector) : 0;
+        hoverTooltip.textContent = town ? `${over.name} · ${n} ${n === 1 ? 'lugar' : 'lugares'}` : over.expand ? LEMUY.markers.label(over.group) : `${hit.name} · ${hit.subType}`;
+        hoverTooltip.style.left = `${over.x}px`;
+        hoverTooltip.style.top = `${over.y}px`;
         hoverTooltip.classList.remove('hidden');
       } else if (boatHit) {
         const sp = worldToScreen(boatHit.x, boatHit.y);
@@ -2890,13 +2869,13 @@ window.addEventListener('mousemove', (e) => {
         hoverTooltip.style.top = `${sp.y - 18}px`;
         hoverTooltip.classList.remove('hidden');
         canvas.className = 'cursor-pointer-map';
-      } else { hoverTooltip.classList.add('hidden'); if (!state.hoveredPoiId) canvas.className = 'cursor-grab'; }
+      } else { hoverTooltip.classList.add('hidden'); if (!over) canvas.className = 'cursor-grab'; }
     } else hoverTooltip.classList.add('hidden');
   } else hoverTooltip.classList.add('hidden');
 
   if (!state.dragging) return;
   const dx = e.clientX - state.lastPointerX, dy = e.clientY - state.lastPointerY;
-  if (Math.hypot(dx, dy) > 3) state.dragMoved = true;
+  if (Math.hypot(dx, dy) > 3) { state.dragMoved = true; isleHeld = false; }
   state.lastPointerX = e.clientX; state.lastPointerY = e.clientY;
   state.camX = Math.max(120, Math.min(MAP_W - 120, state.camX - dx / state.zoom));
   state.camY = Math.max(120, Math.min(MAP_H - 120, state.camY - dy / state.zoom));
@@ -2930,7 +2909,7 @@ window.addEventListener('mouseup', (e) => {
 canvas.addEventListener('dblclick', (e) => {
   const rect = canvas.getBoundingClientRect();
   const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-  if (findPoiAtScreen(sx, sy)) return;
+  if (findHitAt(sx, sy)) return;
   const w = screenToWorld(sx, sy);
   flyTo(w.x, w.y, Math.min(10.0, state.zoom * 2.0));
 });
@@ -2967,7 +2946,7 @@ canvas.addEventListener('touchmove', (e) => {
   const rect = canvas.getBoundingClientRect();
   if (e.touches.length === 1 && state.dragging) {
     const dx = e.touches[0].clientX - state.lastPointerX, dy = e.touches[0].clientY - state.lastPointerY;
-    if (Math.hypot(dx, dy) > 4) state.dragMoved = true;
+    if (Math.hypot(dx, dy) > 4) { state.dragMoved = true; isleHeld = false; }
     state.lastPointerX = e.touches[0].clientX; state.lastPointerY = e.touches[0].clientY;
     state.camX -= dx / state.zoom; state.camY -= dy / state.zoom;
     state.targetCamX = state.camX; state.targetCamY = state.camY;
@@ -3069,7 +3048,7 @@ function init() {
   LEMUY.illus.onReady = scheduleDraw;
   const mode0 = LEMUY.store.load(AMBIENT_KEY, 'auto');
   setMapMode(['official', 'vivid', 'night', 'satellite'].includes(mode0) ? mode0 : 'auto');
-  updateFxBtn();
+  updateFxBtn(); updatePlacesMode();
   if (window.LemuyWeather) LemuyWeather.start(document.getElementById('wxPill'));
   resizeCanvas();
   let fitted = fitInitialCamera();
@@ -3078,7 +3057,7 @@ function init() {
   if (window.ResizeObserver && stage) {
     const ro = new ResizeObserver(() => {
       resizeCanvas();
-      if (!fitted) { fitted = fitInitialCamera(); if (fitted) drawMap(); }
+      if (!fitted) { fitted = fitInitialCamera(); if (fitted) drawMap(); } else holdIsle();
     });
     ro.observe(stage);
   }

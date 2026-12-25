@@ -63,7 +63,7 @@
       <h3 class="mx-h">Imperdibles</h3><ul class="mc-row">${sortPlaces(top).map(card).join('')}</ul>
       <h3 class="mx-h">¿Qué buscas?</h3>${L.explore.quickHomeHtml()}
       <h3 class="mx-h">Cerca de ti</h3>
-      ${located ? `<ul class="mx-list">${near.map(p => { const c = L.catMap[p.cat] || {}; return `<li><button type="button" data-place="${esc(p.id)}">${L.illus.svg(L.illus.keyOf(p), 46)}<span><b>${esc(p.name)}</b><small>${esc(p.sector)} · ${esc(c.short || '')}</small></span><em>${kmText(p)}</em></button></li>`; }).join('')}</ul><p class="lm-fine">Distancia en línea recta.</p>`
+      ${located ? `<ul class="mx-list">${near.map(p => { const c = L.catMap[p.cat] || {}; return `<li><button type="button" data-place="${esc(p.id)}">${L.picto.svg(p, 46)}<span><b>${esc(p.name)}</b><small>${esc(p.sector)} · ${esc(c.short || '')}</small></span><em>${kmText(p)}</em></button></li>`; }).join('')}</ul><p class="lm-fine">Distancia en línea recta.</p>`
         : `<button type="button" class="mx-loc" data-go="locate">${L.explore.svg('visit', 19)}<span><b>Usar mi ubicación</b><small>Se usa solo en tu teléfono, no se guarda ni se envía.</small></span></button>`}
       <div class="mx-hrow"><h3 class="mx-h">Rutas recomendadas</h3><button type="button" data-open="rutas">Ver las ${(L.tours || []).length}</button></div>
       <ul class="rt-list">${tours.map((t, i) => `<li>${L.explore.tourCardHtml(t, i > 0)}</li>`).join('')}</ul>

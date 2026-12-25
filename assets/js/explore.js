@@ -58,15 +58,15 @@
 
   // ------------------------------------------------------------ accesos rápidos
   const QUICK = [
-    { id: 'comer', label: 'Dónde comer', icon: 'food', intent: 'comer', color: '#a4532f' },
-    { id: 'dormir', label: 'Dónde dormir', icon: 'bed', intent: 'dormir', color: '#4a6741' },
-    { id: 'visitar', label: 'Qué visitar', icon: 'visit', intent: 'visitar', color: '#2b6172' },
-    { id: 'iglesias', label: 'Iglesias UNESCO', icon: 'church', intent: 'iglesias', color: '#6d4a2f' },
-    { id: 'miradores', label: 'Playas y miradores', icon: 'view', intent: 'miradores', color: '#3b7686' },
-    { id: 'barcazas', label: 'Barcazas', icon: 'ferry', action: 'ferry', color: '#9c3f2c' },
-    { id: 'servicios', label: 'Servicios', icon: 'services', intent: 'servicios', color: '#56625c' },
-    { id: 'emergencias', label: 'Emergencias', icon: 'sos', action: 'sos', color: '#b3261e' },
-    { id: 'rutas', label: 'Rutas turísticas', icon: 'route', action: 'tours', color: '#7d5f2a' }
+    { id: 'comer', label: 'Dónde comer', icon: 'food', intent: 'comer', color: '#b65c38' },
+    { id: 'dormir', label: 'Dónde dormir', icon: 'bed', intent: 'dormir', color: '#285b70' },
+    { id: 'visitar', label: 'Qué visitar', icon: 'visit', intent: 'visitar', color: '#346b46' },
+    { id: 'iglesias', label: 'Iglesias UNESCO', icon: 'church', intent: 'iglesias', color: '#a77b35' },
+    { id: 'miradores', label: 'Playas y miradores', icon: 'view', intent: 'miradores', color: '#346b46' },
+    { id: 'barcazas', label: 'Barcazas', icon: 'ferry', action: 'ferry', color: '#246e88' },
+    { id: 'servicios', label: 'Servicios', icon: 'services', intent: 'servicios', color: '#536571' },
+    { id: 'emergencias', label: 'Emergencias', icon: 'sos', action: 'sos', color: '#b33a3a' },
+    { id: 'rutas', label: 'Rutas turísticas', icon: 'route', action: 'tours', color: '#856344' }
   ];
   function quickChipsHtml(cls) {
     return QUICK.map(q => `<button type="button" class="lm-chip ${cls || ''}" data-quick="${q.id}" title="${esc(q.label)}"><span class="lm-chip-ico" style="--c:${q.color}">${svg(q.icon, 15, 2.2)}</span><span>${esc(q.label)}</span></button>`).join('');
@@ -83,7 +83,7 @@
     if (!q || !app()) return;
     if (q.action === 'ferry') return app().openFerry();
     if (q.action === 'tours') return open('rutas');
-    if (q.action === 'sos') { app().applyIntent('emergencias'); return open('emergencias'); }
+    if (q.action === 'sos') { app().applyIntent('emergencias'); open('emergencias'); return app().fit(app().pois().filter(p => p.cat === 'salud_emergencias')); } // con el panel ya abierto, para que no tape ninguno
     app().applyIntent(q.intent);
   }
   function bindQuick(root) {
@@ -318,7 +318,7 @@
     const c = L.catMap[p.cat] || {}, x = extra || {};
     const vis = app().isVisited(p.id);
     const go = x.leg !== undefined ? `<li class="lm-leg">${x.leg ? `${fmtKm(x.leg.km)} km · ${fmtMin(x.leg.driveMin)} en auto` : 'Tramo sin camino registrado'}</li>` : '';
-    return `<li class="lm-stop"><button type="button" class="lm-stop-main" data-place="${esc(p.id)}"><span class="lm-stop-art" style="--c:${esc(x.color || c.color)}">${L.illus.svg(L.illus.keyOf(p), 54)}<i>${i + 1}</i></span>
+    return `<li class="lm-stop"><button type="button" class="lm-stop-main" data-place="${esc(p.id)}"><span class="lm-stop-art" style="--c:${esc(x.color || c.color)}">${L.picto.svg(p, 54)}<i>${i + 1}</i></span>
       <span><span class="lm-stop-name">${esc(p.name)}</span><span class="lm-stop-sub">${esc(p.sector)} · ${esc(c.short || '')}${vis ? ' · <b class="lm-ok">Visitado</b>' : ''}</span></span></button>
       ${x.controls || ''}</li>${go}`;
   }
