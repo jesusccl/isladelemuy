@@ -15,7 +15,8 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=4" />
   <link rel="preload" as="image" href="./assets/terrain-3600.webp?v=2" fetchpriority="high" />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin-700-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/app.css?v=9" />
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/sanchez-latin-400-normal.woff2" crossorigin />
+  <link rel="stylesheet" href="./assets/app.css?v=10" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CL" />
   <meta property="og:image" content="https://isladelemuy.cl/assets/og-image.jpg" />
@@ -38,6 +39,8 @@
     @font-face { font-family: "Outfit"; font-style: normal; font-weight: 600; font-display: swap; src: url("./assets/fonts/outfit-latin-600-normal.woff2") format("woff2"); }
     @font-face { font-family: "Outfit"; font-style: normal; font-weight: 700; font-display: swap; src: url("./assets/fonts/outfit-latin-700-normal.woff2") format("woff2"); }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root { --card: var(--lm-bg); --background: #fffdf6; --foreground: var(--lm-ink); --border: var(--lm-line); --secondary: var(--lm-bg-2); --secondary-foreground: var(--lm-ink-2);
+      --muted-foreground: var(--lm-ink-3); --primary: var(--lm-accent); --primary-foreground: #fffaf0; --link: var(--lm-accent); --ring: var(--lm-accent); }
     html, body {
       margin: 0;
       padding: 0;
@@ -47,9 +50,9 @@
       min-height: 540px;
       overflow: hidden;
       user-select: none;
-      background: #141413;
-      color: #ece9e1;
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: #2d6377;
+      color: var(--lm-ink);
+      font-family: var(--lm-font);
       -webkit-font-smoothing: antialiased;
     }
     .cc-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
@@ -61,7 +64,7 @@
       height: 100dvh;
       min-height: 540px;
       overflow: hidden;
-      background: #141413;
+      background: #2d6377;
     }
     #mapStage {
       position: relative;
@@ -80,42 +83,40 @@
 
     /* Panel lateral · guía de viaje de Chiloé (papel cálido, tinta, azul del canal) */
     #sidebar {
-      --sb-paper: #f7f2e9;
-      --sb-paper-2: #efe8db;
-      --sb-card: #fffdf8;
-      --sb-ink: #26221d;
-      --sb-ink-2: #5f564b;
-      --sb-ink-3: #6b6256;
-      --sb-line: #e2d9c8;
-      --sb-sea: #1f6b7a;
-      --sb-sea-soft: rgba(31, 107, 122, 0.10);
-      --sb-wood: #a8432c;
+      --sb-paper: var(--lm-bg);
+      --sb-paper-2: var(--lm-bg-2);
+      --sb-card: #fffdf6;
+      --sb-ink: var(--lm-ink);
+      --sb-ink-2: var(--lm-ink-2);
+      --sb-ink-3: var(--lm-ink-3);
+      --sb-line: var(--lm-line);
+      --sb-sea: var(--lm-accent);
+      --sb-sea-soft: rgba(31, 90, 106, 0.12);
+      --sb-wood: var(--lm-wood);
       background: var(--sb-paper);
       color: var(--sb-ink);
       border-right: 1px solid var(--sb-line);
       font-feature-settings: "kern" 1;
-      width: 330px;
+      width: 348px;
       max-width: 90vw;
       flex-shrink: 0;
     }
-    .sb-title { font-size: 28px; line-height: 1; font-weight: 700; margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,0.35); }
-    .sb-display { font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.015em; }
-    .sb-hero { position: relative; height: 128px; overflow: hidden; background: #31443e; }
-    .sb-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .sb-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,24,22,0.05) 0%, rgba(20,24,22,0.28) 45%, rgba(20,24,22,0.78) 100%); }
-    .sb-hero-text { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 1; color: #fffaf0; }
-    .sb-hero-credit { position: absolute; top: 7px; right: 8px; z-index: 1; font-size: 9.5px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,0.38); color: rgba(255,250,240,0.9); text-decoration: none; }
-    .sb-hero-credit:hover { color: #fff; text-decoration: underline; }
-    .sb-logo { width: 34px; height: 34px; border-radius: 10px; background: #fffaf0; color: var(--sb-wood); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.25); flex-shrink: 0; }
+    .sb-title { font: 400 31px/1.05 var(--lm-serif); margin: 0; }
+    .sb-display { font-family: var(--lm-serif); font-weight: 400; }
+    .sb-hero { position: relative; height: clamp(120px, 21vh, 196px); overflow: hidden; background: #6d8f9a; }
+    .sb-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+    .sb-hero-credit { position: absolute; right: 0; bottom: 0; z-index: 1; font-size: 10.5px; padding: 2px 7px; border-radius: 7px 0 0 0; background: rgba(38, 48, 42, 0.78); color: #fffaf0; }
+    .sb-name { padding: 13px 16px 0; }
+    .sb-name p { font-size: 13px; margin: 3px 0 0; color: var(--sb-ink-3); }
     .sb-search { background: var(--sb-card); border: 1px solid var(--sb-line); color: var(--sb-ink); border-radius: 12px; transition: border-color 140ms ease, box-shadow 140ms ease; }
     .sb-search::placeholder { color: var(--sb-ink-3); }
     .sb-search:focus { outline: none; border-color: var(--sb-sea); box-shadow: 0 0 0 3px var(--sb-sea-soft); }
-    .sb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; background: var(--sb-paper-2); border-radius: 12px; }
-    .sb-tab { padding: 7px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: var(--sb-ink-2); transition: background-color 140ms ease, color 140ms ease; }
+    .sb-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--sb-line); }
+    .sb-tab { padding: 6px 0 8px; margin-bottom: -1px; font-size: 13.5px; font-weight: 600; color: var(--sb-ink-3); border-bottom: 2px solid transparent; }
     .sb-tab:hover { color: var(--sb-ink); }
-    .sb-tab.is-active { background: var(--sb-card); color: var(--sb-ink); box-shadow: 0 1px 3px rgba(60, 45, 25, 0.12); }
+    .sb-tab.is-active { color: var(--sb-ink); border-color: var(--sb-wood); }
     .sb-tab-count { font-weight: 500; color: var(--sb-ink-3); margin-left: 2px; }
-    .sb-h { font-size: 13.5px; font-weight: 700; color: var(--sb-ink); }
+    .sb-h { font: 400 17px/1.25 var(--lm-serif); color: var(--sb-ink); }
     .sb-link { font-size: 12px; font-weight: 600; color: var(--sb-sea); }
     .sb-link:hover { text-decoration: underline; }
     .sb-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--sb-card); border: 1px solid var(--sb-line); color: var(--sb-ink-2); transition: all 130ms ease; }
@@ -124,13 +125,13 @@
     .sb-group { background: var(--sb-card); border: 1px solid var(--sb-line); border-radius: 14px; overflow: hidden; }
     .sb-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
     .sb-group-title { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--sb-ink); }
-    .sb-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #efe7d9; text-align: left; transition: background-color 120ms ease, opacity 120ms ease; }
-    .sb-row:hover { background: #faf6ee; }
+    .sb-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--sb-line); text-align: left; transition: background-color 120ms ease, opacity 120ms ease; }
+    .sb-row:hover { background: var(--lm-hover); }
     .sb-row.is-off .sb-dot, .sb-row.is-off .sb-row-name { opacity: 0.45; }
     .sb-dot { width: 24px; height: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.65); }
     .sb-row-name { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--sb-ink); }
     .sb-count { font-size: 12px; color: var(--sb-ink-3); font-variant-numeric: tabular-nums; }
-    .sb-switch { position: relative; width: 30px; height: 18px; border-radius: 999px; background: #d8cfbf; flex-shrink: 0; transition: background-color 140ms ease; }
+    .sb-switch { position: relative; width: 30px; height: 18px; border-radius: 999px; background: #cfc3a8; flex-shrink: 0; transition: background-color 140ms ease; }
     .sb-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform 160ms ease; }
     .sb-switch.is-on { background: var(--sb-sea); }
     .sb-switch.is-on::after { transform: translateX(12px); }
@@ -145,65 +146,12 @@
     .sb-btn-ghost { display: block; width: 100%; padding: 8px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 500; text-align: center; color: var(--sb-ink-2); border: 1px solid var(--sb-line); background: transparent; }
     .sb-btn-ghost:hover { background: var(--sb-card); color: var(--sb-ink); }
     .sb-footer { border-top: 1px solid var(--sb-line); background: var(--sb-paper); }
-    .sb-progress { height: 6px; border-radius: 999px; background: var(--sb-paper-2); overflow: hidden; }
-    .sb-progress > div { height: 100%; border-radius: 999px; background: var(--sb-wood); transition: width 300ms ease; }
+    .sb-progress { height: 3px; background: var(--sb-paper-2); overflow: hidden; }
+    .sb-progress > div { height: 100%; background: var(--sb-wood); transition: width 300ms ease; }
     #sidebar .thin-scroll::-webkit-scrollbar-thumb { background: rgba(60, 45, 25, 0.18); }
-    .cc-divider { border-color: rgba(245, 240, 232, 0.08); }
-    .cc-surface {
-      background: #21201d;
-      border: 1px solid rgba(245, 240, 232, 0.08);
-      color: #ece9e1;
-    }
-    .cc-input {
-      background: #21201d;
-      border: 1px solid rgba(245, 240, 232, 0.09);
-      color: #ece9e1;
-      transition: border-color 140ms ease, background-color 140ms ease;
-    }
-    .cc-input::placeholder { color: #7e7970; }
-    .cc-input:focus {
-      outline: none;
-      background: #252320;
-      border-color: rgba(217, 119, 87, 0.65);
-    }
-    .cc-muted { color: #9a948a; }
-    .cc-faint { color: #706b63; }
-    .cc-accent { color: #d97757; }
-    .cc-btn-accent {
-      background: #d97757;
-      color: #161412;
-      font-weight: 600;
-      transition: filter 140ms ease;
-    }
-    .cc-btn-accent:hover { filter: brightness(1.08); }
-    .cc-chip {
-      background: transparent;
-      border: 1px solid rgba(245, 240, 232, 0.09);
-      color: #b7b1a6;
-      transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
-    }
-    .cc-chip:hover {
-      background: rgba(245, 240, 232, 0.05);
-      color: #ece9e1;
-    }
-    .cc-chip-active {
-      background: rgba(217, 119, 87, 0.14);
-      border: 1px solid rgba(217, 119, 87, 0.45);
-      color: #f3b8a2;
-    }
-    .cc-row {
-      background: transparent;
-      border: 1px solid transparent;
-      color: #dedad1;
-      transition: background-color 120ms ease, opacity 120ms ease;
-    }
-    .cc-row:hover { background: rgba(245, 240, 232, 0.045); }
-    .cc-row-off { opacity: 0.42; }
-    .cc-row-off:hover { opacity: 0.78; background: rgba(245, 240, 232, 0.035); }
-
     .thin-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
-    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(245, 240, 232, 0.14); border-radius: 99px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(60, 45, 25, 0.2); border-radius: 99px; }
     .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(245, 240, 232, 0.24); }
 
     .cursor-grab { cursor: grab; }
@@ -215,9 +163,10 @@
       transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .detail-card {
-      background: rgba(25, 24, 22, 0.96);
-      border: 1px solid rgba(245, 240, 232, 0.11);
-      color: #ece9e1;
+      background: var(--lm-bg);
+      border: 1px solid var(--lm-line);
+      color: var(--lm-ink);
+      box-shadow: var(--lm-shadow);
       transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
     }
     .detail-card.hidden-card {
@@ -236,43 +185,45 @@
       font-weight: 500;
       line-height: 1.25;
       white-space: nowrap;
-      background: rgba(25, 24, 22, 0.96);
-      color: #ece9e1;
-      border: 1px solid rgba(245, 240, 232, 0.12);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+      background: var(--lm-bg);
+      color: var(--lm-ink);
+      font-weight: 600;
+      border: 1px solid var(--lm-line);
+      box-shadow: var(--lm-shadow);
     }
     .glass-pill {
-      background: rgba(25, 24, 22, 0.92);
-      border: 1px solid rgba(245, 240, 232, 0.11);
-      color: #ece9e1;
-      backdrop-filter: blur(10px);
+      background: var(--lm-bg);
+      border: 1px solid var(--lm-line);
+      color: var(--lm-ink);
+      box-shadow: 0 1px 2px rgba(38, 30, 18, .18), 0 5px 14px -6px rgba(38, 30, 18, .4) !important;
     }
-    .cc-mode-active {
-      background: rgba(217, 119, 87, 0.18);
-      color: #f4bda8;
-      font-weight: 600;
-    }
-    .cc-mode-idle {
-      color: #9a948a;
-    }
-    .cc-mode-idle:hover { color: #ece9e1; }
     @media (max-width: 768px), (pointer: coarse) {
       .glass-pill, .detail-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     }
 
-    .detail-photo-ph { height: 96px; }
-    #detailCard { --lm-bg: rgba(255,255,255,.04); --lm-bg-2: rgba(255,255,255,.06); --lm-ink: #ece9e1; --lm-ink-2: #d4cfc5; --lm-ink-3: #a39e94;
-      --lm-line: rgba(245,240,232,.14); --lm-hover: rgba(255,255,255,.08); --lm-accent: #f4bda8; --lm-accent-ink: #1b1a18; }
-    #detailCard .lm-act[data-card="fav"].is-on { background: rgba(225,29,72,.14); color: #fda4af; border-color: #fda4af; }
-    .detail-photo-ph .lm-ph { min-height: 96px; }
-    .detail-photo-wrap { position: relative; height: 154px; overflow: hidden; background: #141311; cursor: zoom-in; border-bottom: 1px solid var(--border); }
-    .detail-photo-wrap.loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #1b1a17 25%, #262520 50%, #1b1a17 75%); background-size: 200% 100%; animation: ccShimmer 1.3s infinite linear; }
-    @keyframes ccShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-    .detail-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.28s ease, transform 0.35s ease; }
-    .detail-photo-wrap:hover img { transform: scale(1.03); }
-    .detail-photo-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(25,24,22,0.88) 0%, rgba(25,24,22,0.12) 55%, rgba(25,24,22,0.32) 100%); pointer-events: none; }
-    .detail-photo-cap { position: absolute; left: 10px; right: 34px; bottom: 7px; font-size: 10px; color: rgba(236,233,225,0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,0.75); }
-    .detail-photo-zoom-ic { position: absolute; right: 9px; bottom: 7px; width: 20px; height: 20px; border-radius: 6px; background: rgba(25,24,22,0.68); border: 1px solid rgba(245,240,232,0.16); color: #ece9e1; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .detail-photo-ph { height: 118px; } .detail-photo-ph .lm-ph { min-height: 118px; }
+    .detail-photo-wrap { position: relative; height: clamp(150px, 26vh, 214px); overflow: hidden; background: var(--lm-bg-2); cursor: zoom-in; }
+    .detail-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.28s ease; }
+    .detail-photo-scrim, .detail-photo-zoom-ic { display: none; }
+    .detail-photo-cap { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: 3px 8px; font-size: 10.5px; color: #fffaf0; background: rgba(38, 48, 42, .78); border-radius: 7px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    .dc { padding: 14px 16px 16px; }
+    .dc-close { position: absolute; right: 10px; top: 10px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--lm-bg); color: var(--lm-ink); box-shadow: 0 1px 4px rgba(38, 30, 18, .4); }
+    .dc-cat { font-size: 12.5px; font-weight: 600; color: var(--lm-wood); }
+    .dc h2 { font: 400 21px/1.2 var(--lm-serif); margin: 2px 0 3px; }
+    .dc-loc { font-size: 13px; color: var(--lm-ink-3); }
+    #detailBadges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--lm-ink-2); } #detailBadges:empty { display: none; }
+    #detailBadges span + span::before { content: '· '; }
+    #detailDesc { font-size: 13.5px; line-height: 1.55; margin: 9px 0 12px; color: var(--lm-ink-2); }
+    .dc-main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; margin-bottom: 6px; }
+    .dc-btn { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid #c9bb9b; background: transparent; color: var(--lm-ink); font-size: 13.5px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+    .dc-btn:hover { background: var(--lm-hover); }
+    .dc-btn.is-primary { background: var(--lm-accent); border-color: var(--lm-accent); color: #fffaf0; } .dc-btn.is-primary:hover { background: #184955; }
+    .dc-btn.is-done { border-color: var(--lm-ok); color: var(--lm-ok); }
+    .dc-more { margin-top: 10px; border-top: 1px solid var(--lm-line); font-size: 13px; }
+    .dc-more summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+    .dc-more > div { display: grid; gap: 8px; justify-items: start; color: var(--lm-ink-2); }
+    .dc-more .dc-btn { width: 100%; }
+    .dc-link { color: var(--lm-accent); font-weight: 600; } .dc-link:hover { text-decoration: underline; }
     #photoLightbox { position: fixed; inset: 0; z-index: 90; background: rgba(12,11,10,0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; }
     #photoLightbox.open { display: flex; }
 
@@ -282,38 +233,31 @@
     .yal-dot.night { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.55); }
     #yalHudPill { cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease; }
     #yalHudPill:hover { border-color: rgba(217,119,87,0.55); }
-    #yalHudPill.active { border-color: rgba(217,119,87,0.75); background: rgba(34,31,28,0.96); }
+    #yalHudPill.active { border-color: rgba(217,119,87,0.75); background: var(--lm-hover); }
     #yalSchedulePanel {
       position: absolute; top: 56px; left: 12px; width: 360px; max-width: calc(100vw - 24px);
       max-height: calc(100vh - 118px); overflow-y: auto; z-index: 32;
-      background: rgba(25, 24, 22, 0.97); border: 1px solid rgba(245, 240, 232, 0.12);
-      border-radius: 16px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62); color: #ece9e1;
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: var(--lm-bg); border: 1px solid var(--lm-line);
+      border-radius: 16px; box-shadow: var(--lm-shadow); color: var(--lm-ink);
       transform: translateY(-8px) scale(0.985); opacity: 0; pointer-events: none;
       transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
     }
     #yalSchedulePanel.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
-    .yal-card { background: #21201d; border: 1px solid rgba(245,240,232,0.08); border-radius: 12px; padding: 10px 11px; }
-    .yal-tab-btn { flex: 1; padding: 7px 8px; font-size: 11.5px; font-weight: 600; border-radius: 8px; color: #9a948a; transition: all 130ms ease; }
-    .yal-tab-btn.active { background: rgba(217,119,87,0.18); color: #f4bda8; }
-    .yal-nave-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(245,240,232,0.03); border: 1px solid rgba(245,240,232,0.06); text-align: left; cursor: pointer; transition: background 120ms ease, border-color 120ms ease; }
-    .yal-nave-row:hover { background: rgba(217,119,87,0.1); border-color: rgba(217,119,87,0.35); }
 
     #photoLightbox img { max-width: min(92vw, 960px); max-height: 80vh; border-radius: 12px; border: 1px solid rgba(245,240,232,0.14); box-shadow: 0 24px 60px rgba(0,0,0,0.65); object-fit: contain; background: #141311; }
     /* Clima en vivo y vista satelital */
-    .wx-pill { display: flex; align-items: center; gap: 6px; padding: 8px 11px; color: #ece9e1; cursor: default; white-space: nowrap; }
+    .wx-pill { display: flex; align-items: center; gap: 6px; padding: 8px 11px; color: var(--lm-ink); cursor: default; white-space: nowrap; }
     .wx-pill[hidden] { display: none !important; }
     .wx-pill .wx-temp { font-weight: 700; }
-    .wx-pill .wx-wind { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #b9d7e2; }
-    .wx-pill.wx-windy .wx-wind { color: #fbbf24; font-weight: 700; }
+    .wx-pill .wx-wind { font-size: 12px; color: var(--lm-ink-3); }
+    .wx-pill.wx-windy .wx-wind { color: #96500f; font-weight: 700; }
     @media (max-width: 1535px) { #regionBannerPill { display: none !important; } }
-    /* Barra superior: botones, menús Capas / Herramientas (estilo oscuro como las píldoras) */
+    /* Barra superior: botones, menús Capas / Herramientas  */
     .top-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 600; box-shadow: 0 10px 15px -3px rgba(0,0,0,.25); transition: border-color .14s, background-color .14s; }
-    .top-btn:hover, .top-btn[aria-expanded="true"] { border-color: rgba(217,119,87,0.6); background: rgba(34,31,28,0.97); }
-    .top-btn:focus-visible, #yalHudPill:focus-visible { outline: 2px solid #f4bda8; outline-offset: 2px; }
-    .lm-menu-wrap .lm-menu { --lm-bg: rgba(25,24,22,.98); --lm-ink: #ece9e1; --lm-ink-3: #a39e94; --lm-line: rgba(245,240,232,.12); --lm-hover: rgba(255,255,255,.07); --lm-accent: #f4bda8; }
+    .top-btn:hover, .top-btn[aria-expanded="true"] { border-color: rgba(217,119,87,0.6); background: var(--lm-hover); }
+    .top-btn:focus-visible, #yalHudPill:focus-visible { outline: 2.5px solid var(--lm-accent); outline-offset: 2px; }
     /* Con el panel de rutas/pasaporte abierto, la ficha se corre a la izquierda */
-    @media (min-width: 900px) { body.lm-panel-open #detailCard { right: 428px; } body.lm-panel-open #zoomControls { right: 428px; } }
+    @media (min-width: 900px) { body.lm-panel-open #detailCard { right: 428px; } body.lm-panel-open #zoomControls { right: 428px; } body.lm-panel-open .detail-card:not(.hidden-card) ~ #zoomControls { right: 798px; } }
     /* Inicio del panel lateral */
     .sb-quick { display: flex; flex-wrap: wrap; gap: 6px; }
     .sb-quick .lm-chip { --lm-bg: #fffdf8; }
@@ -332,7 +276,13 @@
     .sat-attrib[hidden] { display: none; }
     .sat-attrib a { color: #fff; text-decoration: underline; }
     /* Reserva el alto del contenido que se completa con JavaScript (evita saltos de diseño). */
-    #sbQuick:empty { min-height: 216px; } #sbRoutes:empty { min-height: 214px; }
+    #sbQuick:empty { min-height: 185px; } #sbRoutes:empty { min-height: 380px; }
+    #yalHudSummary { color: var(--lm-wood) !important; font-weight: 600; font-family: var(--lm-font); font-size: 12.5px; min-width: 0 !important; }
+    #visibleCountPill { background: none !important; color: var(--lm-ink-3) !important; font-family: var(--lm-font); padding: 0; }
+    @media (min-width: 640px) { .detail-card:not(.hidden-card) ~ #zoomControls { right: 384px; } }
+    #sbRoutes { display: grid; gap: 12px; }
+    #telemetry { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    @media (min-width: 900px) { body.lm-panel-open[data-panel="pasaporte"] :is(#detailCard, #zoomControls) { right: 478px; } }
   </style>
   <link rel="stylesheet" href="./assets/tailwind.css?v=4" />
   <!-- SEO-HEAD:START (generado por tools/build_seo.py) -->
@@ -483,21 +433,15 @@
 
       <!-- Portada con foto real de la isla -->
       <div class="sb-hero shrink-0">
-        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Paisaje%2C_isla_Lemuy_A74077520240106.jpg/960px-Paisaje%2C_isla_Lemuy_A74077520240106.jpg" alt="Paisaje de Isla de Lemuy" referrerpolicy="no-referrer" onerror="this.remove()" />
-        <a class="sb-hero-credit" href="https://commons.wikimedia.org/wiki/File:Paisaje,_isla_Lemuy_A74077520240106.jpg" target="_blank" rel="noopener">Foto: Rjcastillo · CC BY-SA 4.0</a>
+        <img src="./assets/fotos/puqueldon-bahia.webp" alt="Puqueldón y su bahía desde el aire" width="960" height="600" decoding="async" />
+        <span class="sb-hero-credit">Puqueldón · Foto: isladelemuy.cl</span>
         <button onclick="toggleSidebar(false)" class="md:hidden absolute top-2 left-2 z-[2] p-1.5 rounded-lg bg-black/35 text-white" aria-label="Cerrar panel">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
-        <div class="sb-hero-text flex items-end gap-3">
-          <div class="sb-logo" aria-hidden="true">
-            <!-- Iglesia chilota -->
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v3"/><path d="M10.5 3.5h3"/><path d="M9 9l3-4 3 4"/><path d="M9 9v3"/><path d="M15 9v3"/><path d="M3 21V13l9-3 9 3v8"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg>
-          </div>
-          <div class="min-w-0">
-            <h1 class="sb-display sb-title">Isla Lemuy</h1>
-            <p class="text-[12px] mt-1 opacity-90">Puqueldón · Archipiélago de Chiloé</p>
-          </div>
-        </div>
+      </div>
+      <div class="sb-name shrink-0">
+        <h1 class="sb-title">Isla Lemuy</h1>
+        <p>Comuna de Puqueldón, archipiélago de Chiloé</p>
       </div>
 
       <div class="px-4 pt-3.5 pb-3 shrink-0 space-y-3">
@@ -524,7 +468,7 @@
       <!-- PESTAÑA 1: EXPLORAR (SECTORES Y CATEGORÍAS) -->
       <div id="tabPanel-categories" class="flex-1 overflow-y-auto thin-scroll px-4 pb-4 space-y-5">
         <section aria-labelledby="sbQuickH">
-          <h2 id="sbQuickH" class="sb-h mb-2.5">¿Qué buscas?</h2>
+          <h2 id="sbQuickH" class="lm-vh">¿Qué buscas?</h2>
           <div id="sbQuick" class="sb-quick"></div>
         </section>
 
@@ -538,16 +482,16 @@
             <h2 id="sbRoutesH" class="sb-h">Rutas recomendadas</h2>
             <button onclick="LEMUY.explore.open('rutas')" class="sb-link">Ver las 10</button>
           </div>
-          <div id="sbRoutes" class="space-y-1.5"></div>
+          <div id="sbRoutes"></div>
         </section>
 
-        <section aria-labelledby="sbSectorsH">
-          <div class="flex items-baseline justify-between mb-2.5">
-            <h2 id="sbSectorsH" class="sb-h">Sectores de la isla</h2>
-            <button onclick="selectRegion('all', true)" class="sb-link">Ver toda la isla</button>
+        <details class="sb-adv">
+          <summary><h2 id="sbSectorsH" class="sb-h">Sectores de la isla</h2><svg class="sb-adv-chev transition-transform" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="pt-2">
+            <div id="regionChips" class="flex flex-wrap gap-1.5"></div>
+            <button onclick="selectRegion('all', true)" class="sb-link" style="margin-top: 10px;">Ver toda la isla</button>
           </div>
-          <div id="regionChips" class="flex flex-wrap gap-1.5"></div>
-        </section>
+        </details>
 
         <details id="sbAdvanced" class="sb-adv">
           <summary><h2 class="sb-h">Filtros avanzados</h2><span class="flex items-center gap-2"><span id="sbFilterState" class="text-[11.5px]" style="color: var(--sb-ink-3);"></span><svg class="sb-adv-chev transition-transform" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
@@ -641,7 +585,7 @@
 
           <button id="yalHudPill" onclick="toggleYalPanel()" class="glass-pill flex items-center gap-2 px-3 py-2 rounded-xl shadow-lg text-xs" title="Horario programado y tarifas de las barcazas (Canal de Yal)">
             <span id="yalHudDot" class="yal-dot"></span>
-            <span class="font-semibold text-[#ece9e1]">Barcazas</span>
+            <span class="font-semibold">Barcazas</span>
             <span id="yalHudSummary" class="cc-mono text-[11px] text-[#f3b8a2] tabular-nums hidden md:inline" style="min-width:31ch">&nbsp;</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="opacity-65"><path d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -662,8 +606,7 @@
           <div class="lm-menu-wrap">
             <button type="button" id="layersBtn" class="glass-pill top-btn" aria-haspopup="true" aria-expanded="false" aria-controls="layersMenu" title="Capas del mapa">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
-              <span>Capas<span id="layersBtnMode" class="hidden xl:inline opacity-70 font-medium"> · Según la hora</span></span>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" class="opacity-60" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              <span class="lm-vh">Capas<span id="layersBtnMode"> · Según la hora</span></span>
             </button>
             <div id="layersMenu" class="lm-menu" role="menu" aria-label="Capas del mapa" hidden>
               <button type="button" role="menuitemradio" id="modeBtn-auto" class="lm-menu-item" onclick="setMapMode('auto')"><span class="lm-swatch" style="background:linear-gradient(135deg,#e2a874 50%,#2d6377 50%)"></span><span>Según la hora<small>Luz real de la isla ahora</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -679,7 +622,7 @@
           <div class="lm-menu-wrap">
             <button type="button" id="toolsBtn" class="glass-pill top-btn" aria-haspopup="true" aria-expanded="false" aria-controls="toolsMenu" title="Herramientas">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
-              <span class="hidden lg:inline">Herramientas</span>
+              <span class="lm-vh">Herramientas</span>
             </button>
             <div id="toolsMenu" class="lm-menu" role="menu" aria-label="Herramientas" hidden>
               <button type="button" role="menuitem" id="topAddPinBtn" class="lm-menu-item" onclick="toggleAddPinMode()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar mi pin<small>Guarda un lugar propio en este navegador</small></span></button>
@@ -712,19 +655,19 @@
 
       <!-- PANEL DE BARCAZAS · CANAL DE YAL (contenido: assets/js/ferry-ui.js) -->
       <div id="yalSchedulePanel" class="thin-scroll" role="dialog" aria-label="Barcazas Canal de Yal: horario programado y tarifas">
-        <div class="h-1 w-full" style="background: linear-gradient(90deg, #d62828, #d97757);"></div>
+        <div class="h-1 w-full" style="background: #a9472f;"></div>
         <div class="p-3.5 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(214,40,40,0.18); border: 1px solid rgba(214,40,40,0.42); color: #fca5a5;">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: #a9472f; color: #fffaf0;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0"/><path d="M4 17l-1-5h18l-1 5"/><path d="M7 12V7h10v5M12 7V4"/></svg>
               </div>
               <div class="min-w-0">
-                <h2 class="text-[13px] font-bold text-[#ece9e1] leading-tight">Barcazas Canal de Yal</h2>
-                <div class="text-[11px] cc-muted mt-0.5">Huicha (Chiloé) ⇄ Chulchuy (Lemuy)</div>
+                <h2 class="sb-h">Barcazas Canal de Yal</h2>
+                <div class="text-[12px] mt-0.5" style="color: var(--lm-ink-3);">Huicha (Chiloé) ⇄ Chulchuy (Lemuy)</div>
               </div>
             </div>
-            <button onclick="toggleYalPanel(false)" class="p-1 rounded-lg hover:bg-white/10 cc-muted" aria-label="Cerrar horario">
+            <button onclick="toggleYalPanel(false)" class="p-1 rounded-lg " aria-label="Cerrar horario">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
           </div>
@@ -734,8 +677,8 @@
       </div>
 
       <!-- FICHA DE DETALLE -->
-      <div id="detailCard" class="detail-card hidden-card absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:bottom-3 sm:w-[358px] max-h-[calc(100vh-92px)] overflow-y-auto thin-scroll z-30 rounded-2xl backdrop-blur-md shadow-2xl">
-        <div id="detailAccentBar" class="h-1.5 w-full" style="background: #10b981;"></div>
+      <div id="detailCard" class="detail-card hidden-card absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:bottom-3 sm:w-[358px] max-h-[calc(100vh-92px)] overflow-y-auto thin-scroll z-30 rounded-2xl">
+        <div id="detailAccentBar" hidden></div>
         <div id="detailPhotoWrap" class="detail-photo-wrap hidden" onclick="openPhotoLightbox()" title="Ampliar fotografía">
           <img id="detailPhotoImg" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" />
           <div class="detail-photo-scrim"></div>
@@ -743,50 +686,38 @@
           <div class="detail-photo-zoom-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
         </div>
         <div id="detailPhotoPh" class="detail-photo-ph" hidden></div>
-        <div class="p-4 space-y-2.5">
-          <div class="flex items-start justify-between gap-2.5">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <div id="detailIconBox" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-white shadow-sm"></div>
-              <div class="min-w-0">
-                <span id="detailCategory" class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)] block"></span>
-                <h2 id="detailTitle" class="text-sm font-bold leading-snug break-words"></h2>
-                <p id="detailLocation" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
-              </div>
-            </div>
-            <button onclick="closeDetail()" class="p-1 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)] shrink-0" aria-label="Cerrar">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
+        <button onclick="closeDetail()" class="dc-close" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="dc">
+          <div id="detailIconBox" hidden></div>
+          <span id="detailCategory" class="dc-cat"></span>
+          <h2 id="detailTitle"></h2>
+          <p id="detailLocation" class="dc-loc"></p>
+          <div id="detailBadges"></div>
+          <p id="detailDesc"></p>
 
-          <div id="detailBadges" class="flex flex-wrap gap-1.5"></div>
-          <p id="detailDesc" class="text-xs text-[var(--foreground)]/90 leading-relaxed"></p>
-
-          <div id="detailMetaBox" class="hidden space-y-1 text-xs text-[var(--muted-foreground)] bg-[var(--background)]/70 rounded-xl p-2.5 border border-[var(--border)]">
-            <div id="detailAddressRow" class="hidden"></div>
-            <div id="detailPhoneRow" class="hidden"></div>
+          <div class="dc-main">
+            <a id="detailGoogleMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="dc-btn is-primary"><span>Cómo llegar</span></a>
+            <button id="detailVisitedBtn" onclick="toggleSelectedVisited()" class="dc-btn">Marcar visitado</button>
           </div>
 
           <div id="detailExtra"></div>
 
-          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)] font-mono">
-            <span id="detailCoords">-42.6000, -73.6760</span>
-            <button onclick="setSelectedAsOrigin()" class="font-sans text-xs text-[var(--link)] hover:underline font-medium">Usar como origen GPS</button>
-          </div>
+          <details class="dc-more">
+            <summary>Dirección, coordenadas y ruta por la isla</summary>
+            <div>
+              <div id="detailMetaBox" class="hidden">
+                <div id="detailAddressRow" class="hidden"></div>
+                <div id="detailPhoneRow" class="hidden"></div>
+              </div>
+              <span id="detailCoords">-42.6000, -73.6760</span>
+              <button onclick="routeToSelected()" class="dc-btn"><span>Calcular ruta por la isla</span></button>
+              <button onclick="setSelectedAsOrigin()" class="dc-link">Usar este lugar como origen</button>
+            </div>
+          </details>
 
-          <div class="grid grid-cols-2 gap-2 pt-0.5">
-            <button id="detailVisitedBtn" onclick="toggleSelectedVisited()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition border border-[var(--border)]">Marcar visitado</button>
-            <button onclick="routeToSelected()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs cc-btn-accent">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-              <span>Calcular ruta</span>
-            </button>
-          </div>
-
-          <a id="detailGoogleMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Cómo llegar en Google Maps</span>
-          </a>
-
-          <button id="detailDeleteCustomBtn" onclick="deleteSelectedCustom()" class="hidden w-full py-1.5 rounded-lg text-xs font-semibold text-red-500 hover:bg-red-500/10 transition">
+          <button id="detailDeleteCustomBtn" onclick="deleteSelectedCustom()" class="hidden w-full py-1.5 rounded-lg text-xs font-semibold" style="color: var(--lm-danger);">
             Eliminar marcador personalizado
           </button>
         </div>
@@ -802,7 +733,7 @@
       </div>
 
       <!-- TELEMETRÍA GPS REAL -->
-      <div class="glass-pill hidden sm:flex absolute left-3 bottom-3 z-20 items-center gap-3 px-3 py-1.5 rounded-xl shadow-lg text-xs font-mono pointer-events-none">
+      <div id="telemetry" class="glass-pill hidden sm:flex absolute left-3 bottom-3 z-20 items-center gap-3 px-3 py-1.5 rounded-xl shadow-lg pointer-events-none">
         <span id="telemetryCoords">-42.6360°, -73.6320°</span>
         <span class="opacity-40">|</span>
         <span id="telemetryZoom">100%</span>
@@ -852,20 +783,21 @@
 <script src="./assets/data/photos.js?v=4"></script>
 <script src="./assets/data/ferry.js?v=4"></script>
 <script src="./assets/data/search-synonyms.js?v=5"></script>
-<script src="./assets/data/routes.js?v=4"></script>
+<script src="./assets/data/routes.js?v=5"></script>
 <script src="./assets/data/badges.js?v=4"></script>
 <script src="./assets/data/site.js?v=5"></script>
 <script src="./assets/data/events.js?v=2"></script>
 <script src="./assets/js/core.js?v=7"></script>
 <script src="./assets/js/search.js?v=4"></script>
 <script src="./assets/js/search-ui.js?v=4"></script>
-<script src="./assets/js/explore.js?v=6"></script>
-<script src="./assets/js/cards.js?v=5"></script>
+<script src="./assets/js/explore.js?v=7"></script>
+<script src="./assets/js/cards.js?v=6"></script>
 <script src="./assets/js/events.js?v=3"></script>
 <script src="./assets/js/ferry-ui.js?v=2"></script>
 <script src="./assets/data/map-art.js?v=1"></script>
 <script src="./assets/js/illustrations.js?v=1"></script>
 <script src="./assets/js/map-fx.js?v=1"></script>
+<script src="./assets/js/passport.js?v=1"></script>
 <script>
 // ============================================================================
 // 1. MAPA 4K VECTORIAL DE ISLA DE LEMUY (3600 x 3288 + VECTORES INFINITOS)
@@ -1162,9 +1094,11 @@ function fitPois(pois, maxZoom = 2.4, minZoom = 0) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   pois.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
   const cw = canvas.width / dpr, ch = canvas.height / dpr;
-  const pad = 90;
-  const z = Math.min(maxZoom, (cw - pad * 2) / Math.max(60, x1 - x0), (ch - pad * 2) / Math.max(60, y1 - y0));
-  flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.max(z, minZoom));
+  // Zona libre: bajo la barra superior y a la izquierda del panel o la ficha abiertos
+  const panel = document.querySelector('.lm-panel:not([hidden])'), card = document.querySelector('.detail-card:not(.hidden-card)');
+  const right = cw > 760 ? Math.max(panel ? panel.offsetWidth + 80 : 90, card ? card.offsetWidth + 40 : 90) : 60, left = cw > 760 ? 90 : 60, top = 120, low = 80;
+  const z = Math.max(minZoom, Math.min(maxZoom, Math.max(80, cw - left - right) / Math.max(60, x1 - x0), Math.max(80, ch - top - low) / Math.max(60, y1 - y0)));
+  flyTo((x0 + x1) / 2 + (right - left) / 2 / z, (y0 + y1) / 2 - (top - low) / 2 / z, z);
 }
 
 // Intención del buscador ("dónde comer"): deja solo esas categorías en el mapa.
@@ -2237,9 +2171,7 @@ function renderSidebar() {
       const selected = state.selectedPoiId === poi.id;
       return `
         <button onclick="selectPoi('${poi.id}', true); if(window.innerWidth<768) toggleSidebar(false);" class="sb-place ${selected ? 'is-selected' : ''}">
-          <span class="sb-dot" style="background:${cat.color}; opacity:${visited ? 0.5 : 1};">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${cat.svg}</svg>
-          </span>
+          ${LEMUY.illus.svg(LEMUY.illus.keyOf(poi), 42)}
           <span class="min-w-0 flex-1">
             <span class="sb-place-name block">${escapeHtml(poi.name)}</span>
             <span class="sb-place-sub block">${escapeHtml(poi.region)} · ${escapeHtml(poi.subType)}</span>
@@ -2372,7 +2304,6 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePhoto
 function openBoatDetail(st) {
   state.selectedPoiId = null;
   const card = document.getElementById('detailCard');
-  const zoomCtrl = document.getElementById('zoomControls');
   document.getElementById('detailAccentBar').style.background = '#d62828';
   const iconBox = document.getElementById('detailIconBox');
   iconBox.style.background = '#d62828';
@@ -2387,10 +2318,7 @@ function openBoatDetail(st) {
   const _bp = FERRY_BOAT_PHOTOS[_bpIdx];
   setDetailPhoto({ url: PHOTO_POOL[_bp[0]], cap: _bp[1] }, st.boat.name);
   document.getElementById('detailLocation').textContent = `${st.shiftLabel || 'Transportes Puelche'} · Canal de Yal`;
-  const liveBadge = st.isLive
-    ? `<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(34,197,94,0.18);color:#86efac;">Señal AIS · ${Math.round(st.cog)}°</span>`
-    : `<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(245,240,232,0.08);color:#d8d2c6;">Horario programado</span>`;
-  document.getElementById('detailBadges').innerHTML = `${liveBadge}<span class="px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(214,40,40,0.2);color:#fca5a5;">${st.nextDepLabel || st.status}</span><span class="px-2 py-0.5 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${st.boat.mat}</span>`;
+  document.getElementById('detailBadges').innerHTML = [st.isLive ? `Señal AIS · ${Math.round(st.cog)}°` : 'Horario programado', st.nextDepLabel || st.status, st.boat.mat].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('');
   document.getElementById('detailDesc').textContent = _bt.desc;
   const metaBox = document.getElementById('detailMetaBox');
   metaBox.classList.remove('hidden');
@@ -2400,16 +2328,15 @@ function openBoatDetail(st) {
   const pr = document.getElementById('detailPhoneRow'); pr.textContent = _bt.contact; pr.classList.remove('hidden');
   document.getElementById('detailCoords').textContent = `${st.lat.toFixed(5)}, ${st.lon.toFixed(5)}`;
   const visBtn = document.getElementById('detailVisitedBtn');
-  visBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85';
-  visBtn.innerHTML = '<span>Horario programado y tarifas</span>';
+  visBtn.className = 'dc-btn';
+  visBtn.innerHTML = '<span>Horario y tarifas</span>';
   visBtn.onclick = () => toggleYalPanel(true);
   const gmapLink = document.getElementById('detailGoogleMapsLink');
   gmapLink.href = 'https://transportespuelche.cl/chulchuy-huicha/';
   const gSpan = gmapLink.querySelector('span');
-  if (gSpan) gSpan.textContent = 'Horario oficial (Transportes Puelche)';
+  if (gSpan) gSpan.textContent = 'Horario oficial';
   document.getElementById('detailDeleteCustomBtn').classList.add('hidden');
   card.classList.remove('hidden-card');
-  if (zoomCtrl && window.innerWidth >= 640) zoomCtrl.style.bottom = '552px';
 }
 
 
@@ -2464,12 +2391,10 @@ setInterval(updateYalScheduleUI, 15000);
 
 function renderDetailCard() {
   const _vb = document.getElementById('detailVisitedBtn'); if (_vb) _vb.onclick = toggleSelectedVisited;
-  const _gs = document.querySelector('#detailGoogleMapsLink span'); if (_gs) _gs.textContent = 'Cómo llegar (Google Maps)';
+  const _gs = document.querySelector('#detailGoogleMapsLink span'); if (_gs) _gs.textContent = 'Cómo llegar';
   const card = document.getElementById('detailCard');
-  const zoomCtrl = document.getElementById('zoomControls');
   if (!state.selectedPoiId) {
     card.classList.add('hidden-card');
-    if (zoomCtrl) zoomCtrl.style.bottom = '';
     return;
   }
   const poi = getAllPois().find(p => p.id === state.selectedPoiId);
@@ -2486,15 +2411,11 @@ function renderDetailCard() {
   document.getElementById('detailCategory').textContent = cat.name;
   document.getElementById('detailTitle').textContent = poi.name;
   setDetailPhoto(getPoiPhoto(poi), poi.name);
-  document.getElementById('detailLocation').textContent = `${poi.region} · Comuna de Puqueldón, Chiloé`;
+  document.getElementById('detailLocation').textContent = `${poi.subType} · ${poi.region}`;
   document.getElementById('detailDesc').textContent = poi.desc || `Ubicación verificada en ${poi.region}, Isla de Lemuy (${poi.subType}).`;
   document.getElementById('detailCoords').textContent = `${poi.lat.toFixed(5)}, ${poi.lon.toFixed(5)}`;
 
-  const badges = [poi.subType, poi.region];
-  if (poi.isCustom) badges.push('Pin Personalizado');
-  document.getElementById('detailBadges').innerHTML = badges.map(b =>
-    `<span class="px-2 py-0.5 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${escapeHtml(b)}</span>`
-  ).join('');
+  document.getElementById('detailBadges').innerHTML = poi.isCustom ? '<span>Pin personalizado</span>' : '';
 
   const metaBox = document.getElementById('detailMetaBox');
   const addrRow = document.getElementById('detailAddressRow');
@@ -2513,11 +2434,11 @@ function renderDetailCard() {
 
   const visBtn = document.getElementById('detailVisitedBtn');
   if (visited) {
-    visBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition border border-emerald-500/40 bg-emerald-500/15 text-emerald-500';
+    visBtn.className = 'dc-btn is-done';
     visBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Visitado</span>';
   } else {
-    visBtn.className = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85';
-    visBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg><span>Marcar visitado</span>';
+    visBtn.className = 'dc-btn';
+    visBtn.innerHTML = '<span>Marcar visitado</span>';
   }
 
   document.getElementById('detailDeleteCustomBtn').classList.toggle('hidden', !poi.isCustom);
@@ -2528,7 +2449,6 @@ function renderDetailCard() {
     LEMUY.cards.bind(extra, poi, id => selectPoi(id, true));
   }
   card.classList.remove('hidden-card');
-  if (zoomCtrl && window.innerWidth >= 640) zoomCtrl.style.bottom = '528px';
 }
 
 function refreshFilters() {
@@ -2561,7 +2481,8 @@ function selectPoi(id, centerOnMap = false) {
 
 // Lleva la cámara al lugar dejándolo libre de la ficha. Si se tocó en el mapa y ya se ve bien, no se mueve.
 function framePoi(poi, center) {
-  const cw = canvas.width / dpr, ch = canvas.height / dpr, card = document.getElementById('detailCard').offsetWidth + 24;
+  const cw = canvas.width / dpr, ch = canvas.height / dpr, pan = cw > 1000 && document.querySelector('.lm-panel:not([hidden])');
+  const card = document.getElementById('detailCard').offsetWidth + 24 + (pan ? pan.offsetWidth + 16 : 0);
   const side = cw > 720 ? card / 2 : 0, s = worldToScreen(poi.x, poi.y);
   if (!center && s.x > 60 && s.x < cw - side * 2 - 50 && s.y > 110 && s.y < ch - 40) return;
   const z = center ? Math.max(state.zoom, 1.8) : state.zoom;
@@ -2743,9 +2664,7 @@ function toggleAddPinMode(force) {
   state.addPinMode = typeof force === 'boolean' ? force : !state.addPinMode;
   document.getElementById('addPinBanner').classList.toggle('hidden', !state.addPinMode);
   canvas.className = state.addPinMode ? 'cursor-crosshair' : 'cursor-grab';
-  document.getElementById('topAddPinBtn').className = state.addPinMode
-    ? 'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#ff5f45] text-white border border-transparent shadow-lg text-xs font-semibold transition'
-    : 'glass-pill flex items-center gap-1.5 px-2.5 py-2 rounded-xl shadow-lg text-xs font-semibold hover:opacity-90 transition';
+  document.getElementById('topAddPinBtn').setAttribute('aria-pressed', String(state.addPinMode));
   if (state.addPinMode && window.innerWidth < 768) toggleSidebar(false);
 }
 
@@ -2894,6 +2813,7 @@ function registerSharedApp() {
     byId: id => getAllPois().find(p => p.id === id),
     isVisited: id => state.visitedIds.has(id),
     select: id => { selectPoi(id, true); },
+    deselect: () => closeDetail(),
     fit: list => fitPois(list),
     route: (a, b) => computeRoadRoute(a, b),
     redraw: () => scheduleDraw(),
@@ -2901,11 +2821,13 @@ function registerSharedApp() {
     applyIntent: id => { const it = LEMUY.searchIntents.find(x => x.id === id); if (it) applySearchIntent(it, null); }
   });
   const q = document.getElementById('sbQuick');
-  if (q) { q.innerHTML = LEMUY.explore.quickChipsHtml(); LEMUY.explore.bindQuick(q); }
+  if (q) { q.innerHTML = LEMUY.explore.quickHomeHtml(); LEMUY.explore.bindQuick(q); }
   const r = document.getElementById('sbRoutes');
   if (r) {
-    r.innerHTML = LEMUY.tours.filter(t => t.featured).map(t => `<button type="button" class="sb-route" onclick="LEMUY.explore.open('ruta','${t.id}')"><span class="lm-card-ico" style="--c:${t.color};width:34px;height:34px;border-radius:10px">${LEMUY.explore.svg(t.icon, 16)}</span><span class="min-w-0"><b>${escapeHtml(t.name)}</b><small>${escapeHtml(t.duration)} · ${t.stops.length} paradas</small></span></button>`).join('');
+    r.innerHTML = LEMUY.tours.filter(t => t.featured).map((t, i) => LEMUY.explore.tourCardHtml(t, i > 0)).join('');
+    r.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => LEMUY.explore.open('ruta', b.dataset.arg)));
   }
+  LEMUY.store.on('panel', v => { document.body.dataset.panel = v || ''; });
   LEMUY.store.on('panel', () => setTimeout(() => { renderDetailCard(); }, 0));
 }
 
@@ -3136,7 +3058,7 @@ function tick() {
     keepGoing = true;
   }
   drawMap();
-  if (!keepGoing) LEMUY.motion.frame(performance.now() - now, 26);
+  if (!keepGoing) LEMUY.motion.rest(now);
   if (keepGoing || LEMUY.markers.busy) scheduleDraw();
 }
 

@@ -58,18 +58,25 @@
 
   // ------------------------------------------------------------ accesos rápidos
   const QUICK = [
-    { id: 'comer', label: 'Dónde comer', icon: 'food', intent: 'comer', color: '#d97706' },
-    { id: 'dormir', label: 'Dónde dormir', icon: 'bed', intent: 'dormir', color: '#16a34a' },
-    { id: 'visitar', label: 'Qué visitar', icon: 'visit', intent: 'visitar', color: '#0f766e' },
-    { id: 'iglesias', label: 'Iglesias UNESCO', icon: 'church', intent: 'iglesias', color: '#115e59' },
-    { id: 'miradores', label: 'Playas y miradores', icon: 'view', intent: 'miradores', color: '#0891b2' },
-    { id: 'barcazas', label: 'Barcazas', icon: 'ferry', action: 'ferry', color: '#0369a1' },
-    { id: 'servicios', label: 'Servicios', icon: 'services', intent: 'servicios', color: '#2563eb' },
-    { id: 'emergencias', label: 'Emergencias', icon: 'sos', action: 'sos', color: '#e11d48' },
-    { id: 'rutas', label: 'Rutas turísticas', icon: 'route', action: 'tours', color: '#7c3aed' }
+    { id: 'comer', label: 'Dónde comer', icon: 'food', intent: 'comer', color: '#a4532f' },
+    { id: 'dormir', label: 'Dónde dormir', icon: 'bed', intent: 'dormir', color: '#4a6741' },
+    { id: 'visitar', label: 'Qué visitar', icon: 'visit', intent: 'visitar', color: '#2b6172' },
+    { id: 'iglesias', label: 'Iglesias UNESCO', icon: 'church', intent: 'iglesias', color: '#6d4a2f' },
+    { id: 'miradores', label: 'Playas y miradores', icon: 'view', intent: 'miradores', color: '#3b7686' },
+    { id: 'barcazas', label: 'Barcazas', icon: 'ferry', action: 'ferry', color: '#9c3f2c' },
+    { id: 'servicios', label: 'Servicios', icon: 'services', intent: 'servicios', color: '#56625c' },
+    { id: 'emergencias', label: 'Emergencias', icon: 'sos', action: 'sos', color: '#b3261e' },
+    { id: 'rutas', label: 'Rutas turísticas', icon: 'route', action: 'tours', color: '#7d5f2a' }
   ];
   function quickChipsHtml(cls) {
     return QUICK.map(q => `<button type="button" class="lm-chip ${cls || ''}" data-quick="${q.id}" title="${esc(q.label)}"><span class="lm-chip-ico" style="--c:${q.color}">${svg(q.icon, 15, 2.2)}</span><span>${esc(q.label)}</span></button>`).join('');
+  }
+  // Portada del panel: cuatro entradas ilustradas y el resto como enlaces de texto
+  const MAIN = [['iglesias', 'ichuac'], ['miradores', 'mirador'], ['comer', 'fogon'], ['dormir', 'cabana']];
+  function quickHomeHtml() {
+    const by = id => QUICK.find(q => q.id === id), main = MAIN.map(m => m[0]);
+    return `<div class="qh">${MAIN.map(([id, art]) => `<button type="button" class="qh-c" data-quick="${id}">${L.illus.svg(art, 62)}<span>${esc(by(id).label)}</span></button>`).join('')}</div>
+      <p class="qh-l">${QUICK.filter(q => !main.includes(q.id)).map(q => `<button type="button" data-quick="${q.id}">${esc(q.label)}</button>`).join('')}</p>`;
   }
   function runQuick(id) {
     const q = QUICK.find(x => x.id === id);
@@ -106,7 +113,7 @@
           const s = w2s(A.x, A.y), e = w2s(B.x, B.y); c.moveTo(s.x, s.y); c.lineTo(e.x, e.y);
           c.setLineDash([6, 8]);
         }
-        c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = wOut; c.stroke();
+        c.strokeStyle = '#fbf3df'; c.lineWidth = wOut; c.stroke();
         c.strokeStyle = a.color || '#7c3aed'; c.lineWidth = wIn; c.stroke();
       });
       c.restore();
@@ -119,15 +126,40 @@
       const r = zoom > 1.2 ? 13 : 11;
       a.stops.forEach((p, i) => {
         const s = w2s(p.x, p.y);
+        s.x -= 26; s.y += r + 14; // a un costado, a los pies de la ilustración
         c.beginPath(); c.arc(s.x, s.y - r - 12, r, 0, Math.PI * 2);
-        c.fillStyle = '#fff'; c.fill();
-        c.lineWidth = 3; c.strokeStyle = a.color || '#7c3aed'; c.stroke();
-        c.fillStyle = '#1f2a24'; c.font = `700 ${r}px Outfit, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = a.color || '#9a5b2b'; c.fill();
+        c.lineWidth = 2; c.strokeStyle = '#fbf3df'; c.stroke();
+        c.fillStyle = '#fffaf0'; c.font = `700 ${r}px Outfit, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(String(i + 1), s.x, s.y - r - 11.5);
       });
       c.restore();
     }
   };
+
+  // Foto panorámica de cada ruta (assets/data/routes.js): propia (img) o del catálogo (photo)
+  function tourPhoto(t, small) {
+    if (t.img) return { url: t.img, credit: t.imgCredit || '', cap: t.caption || '' };
+    const u = L.photos.pool[t.photo], c = L.photos.credits[t.photo];
+    if (!u) return null;
+    const pd = c && /public domain|dominio p/i.test(c[1]);
+    return { url: small ? u.replace(/\/\d+px-/, '/330px-') : u, credit: c ? (pd ? 'Dominio público' : `${c[0]} · ${c[1]}`) : '', page: c && c[2], cap: t.caption || '' };
+  }
+  function tourImg(t, cls, small) {
+    const ph = tourPhoto(t, small), p = app() && app().byId(t.stops[0]);
+    return `<span class="rt-ph ${cls || ''}"><span class="rt-alt">${p ? L.illus.svg(L.illus.keyOf(p), 84) : ''}</span>${ph ? `<img src="${esc(ph.url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">${small ? '' : `<span class="rt-cr">${esc([ph.cap, ph.credit].filter(Boolean).join(' · '))}</span>`}` : ''}</span>`;
+  }
+  const _facts = {};
+  function tourFacts(t) {
+    if (!_facts[t.id]) { const st = t.stops.map(id => app().byId(id)).filter(Boolean), r = computeLegs(st); _facts[t.id] = { n: st.length, km: r.km, min: r.min }; }
+    return _facts[t.id];
+  }
+  // Tarjeta con panorámica, duración, distancia y paradas
+  function tourCardHtml(t, small) {
+    const f = tourFacts(t);
+    return `<button type="button" class="rt ${small ? 'rt-s' : ''}" data-open="ruta" data-arg="${esc(t.id)}">${tourImg(t, '', small)}
+      <span class="rt-t"><b>${esc(t.name)}</b><small>${esc(t.duration)} · ${fmtKm(f.km)} km · ${f.n} paradas${S.toursDone[t.id] ? ' · <span class="lm-ok">Completada</span>' : ''}</small>${small ? '' : `<span class="rt-x">${esc(t.summary)}</span>`}</span></button>`;
+  }
 
   function computeLegs(stops) {
     const legs = []; let km = 0, min = 0;
@@ -256,6 +288,7 @@
 
   function open(view, arg) {
     if (!app()) return;
+    if (guide) endGuide(false);
     ensurePanel();
     if (panel.hidden) lastFocus = document.activeElement;
     const v = VIEWS[view];
@@ -281,11 +314,42 @@
 
   // ------------------------------------------------------------------- vistas
   function stopRow(p, i, extra) {
-    const c = L.catMap[p.cat] || {};
+    const c = L.catMap[p.cat] || {}, x = extra || {};
     const vis = app().isVisited(p.id);
-    return `<li class="lm-stop"><span class="lm-stop-n" style="--c:${esc(extra && extra.color || c.color)}">${i + 1}</span>
-      <button type="button" class="lm-stop-main" data-place="${esc(p.id)}"><span class="lm-stop-name">${esc(p.name)}</span><span class="lm-stop-sub">${esc(p.sector)} · ${esc(c.short || '')}${vis ? ' · <b class="lm-ok">Visitado</b>' : ''}</span></button>
-      ${extra && extra.controls ? extra.controls : ''}</li>`;
+    const go = x.leg !== undefined ? `<li class="lm-leg">${x.leg ? `${fmtKm(x.leg.km)} km · ${fmtMin(x.leg.driveMin)} en auto` : 'Tramo sin camino registrado'}</li>` : '';
+    return `<li class="lm-stop"><button type="button" class="lm-stop-main" data-place="${esc(p.id)}"><span class="lm-stop-art" style="--c:${esc(x.color || c.color)}">${L.illus.svg(L.illus.keyOf(p), 54)}<i>${i + 1}</i></span>
+      <span><span class="lm-stop-name">${esc(p.name)}</span><span class="lm-stop-sub">${esc(p.sector)} · ${esc(c.short || '')}${vis ? ' · <b class="lm-ok">Visitado</b>' : ''}</span></span></button>
+      ${x.controls || ''}</li>${go}`;
+  }
+  const legOf = (a, i) => i < a.stops.length - 1 ? a.legs[i] || null : undefined;
+
+  // --------------------------------------------- guía parada a parada
+  // Barra breve que lleva la cámara de una parada a la siguiente.
+  let guide = null;
+  function startGuide(back) {
+    const a = tourLayer.active;
+    if (!a || !a.stops.length) return;
+    close();
+    guide = { a, back, i: 0, el: document.createElement('div') };
+    guide.el.className = 'gd'; guide.el.setAttribute('role', 'region'); guide.el.setAttribute('aria-label', `Recorrido: ${a.name}`);
+    document.body.appendChild(guide.el); document.body.classList.add('has-guide');
+    step(0);
+  }
+  function step(i) {
+    const { a, el } = guide, n = a.stops.length, p = a.stops[i], leg = legOf(a, i);
+    guide.i = i; tourLayer.active = a;
+    el.innerHTML = `<button type="button" class="lm-icon-btn" data-g="-1" aria-label="Parada anterior" ${i ? '' : 'disabled'}>${svg('up', 20)}</button>
+      <div aria-live="polite"><small>Parada ${i + 1} de ${n}</small><b>${esc(p.name.replace(/\s*\([^)]*\)$/, ''))}</b><small>${i === n - 1 ? 'Última parada' : leg ? `Siguiente: ${fmtKm(leg.km)} km · ${fmtMin(leg.driveMin)} en auto` : 'Siguiente parada sin camino registrado'}</small></div>
+      <button type="button" class="lm-icon-btn" data-g="1" aria-label="Parada siguiente" ${i < n - 1 ? '' : 'disabled'}>${svg('up', 20)}</button>
+      <button type="button" class="lm-icon-btn gd-x" data-g="x" aria-label="Salir del recorrido">${svg('close', 18)}</button>`;
+    el.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => b.dataset.g === 'x' ? endGuide(true) : step(i + +b.dataset.g)));
+    app().select(p.id);
+  }
+  function endGuide(reopen) {
+    if (!guide) return;
+    const g = guide; guide = null; g.el.remove(); document.body.classList.remove('has-guide');
+    if (app().deselect) app().deselect();
+    if (reopen) open(...g.back);
   }
 
   const VIEWS = {
@@ -293,11 +357,7 @@
       const tours = L.tours || [];
       const html = `<p class="lm-lead">Recorridos armados con lugares reales del mapa. Las distancias se calculan por los caminos de la isla.</p>
         ${S.trip.stops.length ? `<button type="button" class="lm-card lm-card-trip" data-open="recorrido"><span class="lm-card-ico" style="--c:#9a5b2b">${svg('edit', 18)}</span><span><b>Mi recorrido</b><small>${S.trip.stops.length} parada${S.trip.stops.length === 1 ? '' : 's'} guardada${S.trip.stops.length === 1 ? '' : 's'}</small></span></button>` : ''}
-        <ul class="lm-cards">${tours.map(t => {
-          const done = S.toursDone[t.id];
-          return `<li><button type="button" class="lm-card" data-open="ruta" data-arg="${esc(t.id)}"><span class="lm-card-ico" style="--c:${esc(t.color)}">${svg(t.icon, 18)}</span>
-          <span><b>${esc(t.name)}</b><small>${esc(t.duration)} · ${t.stops.length} paradas${done ? ' · <span class="lm-ok">Completada</span>' : ''}</small><span class="lm-card-txt">${esc(t.summary)}</span></span></button></li>`;
-        }).join('')}</ul>
+        <ul class="rt-list">${tours.map(t => `<li>${tourCardHtml(t)}</li>`).join('')}</ul>
         <p class="lm-fine">¿Quieres tu propio itinerario? Abre un lugar y toca <b>Agregar a mi recorrido</b>.</p>`;
       return { title: 'Rutas turísticas', html };
     },
@@ -308,18 +368,21 @@
       const a = showOnMap('tour', t.id, t.name, t.color, t.stops);
       const stops = a ? a.stops : [];
       const dayStart = new Set(t.days || []);
-      const items = stops.map((p, i) => (dayStart.has(i) || (i === 0 && t.days) ? `<li class="lm-day">Día ${[0, ...(t.days || [])].indexOf(i) + 1}</li>` : '') + stopRow(p, i, { color: t.color })).join('');
+      const items = stops.map((p, i) => (dayStart.has(i) || (i === 0 && t.days) ? `<li class="lm-day">Día ${[0, ...(t.days || [])].indexOf(i) + 1}</li>` : '') + stopRow(p, i, { color: t.color, leg: legOf(a, i) })).join('');
       const allVisited = stops.length && stops.filter(p => L.isPassportPlace(p) || p.cat === 'iglesias').every(p => app().isVisited(p.id));
       const done = S.toursDone[t.id];
-      const html = `<p class="lm-lead">${esc(t.summary)}</p>
-        <dl class="lm-facts"><div><dt>Duración sugerida</dt><dd>${esc(t.duration)}</dd></div>
-        <div><dt>Recorrido en auto</dt><dd>${a ? `${fmtKm(a.km)} km · ~${fmtMin(a.min)}` : '—'}</dd></div>
+      const ph = tourPhoto(t);
+      const html = `<figure class="rt-hero">${tourImg(t)}${ph && ph.page ? `<a href="${esc(ph.page)}" target="_blank" rel="noopener">Ver foto original</a>` : ''}</figure>
+        <p class="lm-lead">${esc(t.summary)}</p>
+        <dl class="lm-facts"><div><dt>Duración</dt><dd>${esc(t.duration)}</dd></div>
+        <div><dt>En auto</dt><dd>${a ? `${fmtKm(a.km)} km · ${fmtMin(a.min)}` : '—'}</dd></div>
         <div><dt>Paradas</dt><dd>${stops.length}</dd></div></dl>
+        ${stops.length ? `<button type="button" class="lm-btn lm-btn-primary rt-go" data-act="go">Empezar recorrido</button>` : ''}
         <p class="lm-fine">Tiempo de manejo estimado sin contar las visitas. Distancias aproximadas sobre la red de caminos del mapa.</p>
         <ol class="lm-stops">${items}</ol>
         ${t.tips && t.tips.length ? `<h3 class="lm-h3">Antes de salir</h3><ul class="lm-tips">${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         <div class="lm-actions">
-          <button type="button" class="lm-btn lm-btn-primary" data-act="copy">${svg('plus', 16)} Usar como mi recorrido</button>
+          <button type="button" class="lm-btn" data-act="copy">${svg('plus', 16)} Usar como mi recorrido</button>
           <button type="button" class="lm-btn" data-act="share">${svg('share', 16)} Compartir</button>
           <button type="button" class="lm-btn" data-act="done" ${done ? 'disabled' : ''}>${svg('check', 16)} ${done ? 'Completada el ' + esc(done) : (allVisited ? 'Marcar como completada' : 'Terminar ruta')}</button>
           <button type="button" class="lm-btn lm-btn-ghost" data-act="clear">${svg('close', 16)} Quitar del mapa</button>
@@ -327,6 +390,7 @@
       return {
         title: t.name, back: 'rutas', html,
         bind(body) {
+          const g = body.querySelector('[data-act=go]'); if (g) g.addEventListener('click', () => startGuide(['ruta', t.id]));
           body.querySelector('[data-act=copy]').addEventListener('click', () => { S.trip = { stops: t.stops.slice(), from: t.id }; S.saveTrip(); open('recorrido'); toast('Ruta copiada a Mi recorrido: puedes editarla'); });
           body.querySelector('[data-act=share]').addEventListener('click', () => shareLink(`${siteUrl()}?ruta=${encodeURIComponent(t.slug)}`, t.name, t.summary));
           const d = body.querySelector('[data-act=done]');
@@ -348,10 +412,11 @@
         <button type="button" class="lm-icon-btn" data-rm="${i}" aria-label="Quitar parada">${svg('trash', 16)}</button></span>`;
       const html = ids.length ? `
         <dl class="lm-facts"><div><dt>Paradas</dt><dd>${ids.length}</dd></div><div><dt>Recorrido en auto</dt><dd>${a && ids.length > 1 ? `${fmtKm(a.km)} km · ~${fmtMin(a.min)}` : '—'}</dd></div></dl>
-        <ol class="lm-stops">${a.stops.map((p, i) => stopRow(p, i, { color: '#9a5b2b', controls: ctrls(i) })).join('')}</ol>
+        <ol class="lm-stops">${a.stops.map((p, i) => stopRow(p, i, { color: '#9a5b2b', leg: legOf(a, i), controls: ctrls(i) })).join('')}</ol>
         <p class="lm-fine">Se guarda solo en este navegador. Para agregar paradas, abre un lugar y toca <b>Agregar a mi recorrido</b>.</p>
         <div class="lm-actions">
-          <button type="button" class="lm-btn lm-btn-primary" data-act="map">${svg('map', 16)} Ver en el mapa</button>
+          <button type="button" class="lm-btn lm-btn-primary" data-act="go">${svg('route', 16)} Empezar recorrido</button>
+          <button type="button" class="lm-btn" data-act="map">${svg('map', 16)} Ver en el mapa</button>
           <button type="button" class="lm-btn" data-act="share">${svg('share', 16)} Compartir</button>
           <button type="button" class="lm-btn lm-btn-ghost" data-act="empty">${svg('trash', 16)} Vaciar recorrido</button>
         </div>` : `<div class="lm-empty">${svg('route', 28, 1.6)}<p><b>Tu recorrido está vacío.</b></p><p>Abre cualquier lugar del mapa y toca <b>Agregar a mi recorrido</b>, o parte desde una ruta turística.</p><button type="button" class="lm-btn lm-btn-primary" data-open="rutas">Ver rutas turísticas</button></div>`;
@@ -363,43 +428,11 @@
             const s = S.trip.stops;[s[i], s[j]] = [s[j], s[i]]; S.saveTrip(); refresh();
           }));
           body.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { S.trip.stops.splice(+b.dataset.rm, 1); S.saveTrip(); refresh(); }));
+          const g = body.querySelector('[data-act=go]'); if (g) g.addEventListener('click', () => startGuide(['recorrido']));
           const m = body.querySelector('[data-act=map]'); if (m) m.addEventListener('click', () => { showOnMap('trip', 'mi-recorrido', 'Mi recorrido', '#9a5b2b', ids); if (app().mobile) setMin(true); });
           const sh = body.querySelector('[data-act=share]'); if (sh) sh.addEventListener('click', () => shareLink(`${siteUrl()}?recorrido=${ids.map(encodeURIComponent).join(',')}`, 'Mi recorrido por Isla Lemuy', `${ids.length} paradas en Isla Lemuy`));
           const e = body.querySelector('[data-act=empty]'); if (e) e.addEventListener('click', () => { if (confirm('¿Vaciar tu recorrido?')) { S.trip = { stops: [] }; S.saveTrip(); clearMap(); refresh(); } });
         }
-      };
-    },
-
-    pasaporte() {
-      checkBadges(true);
-      const all = passportPlaces();
-      const vis = all.filter(p => app().isVisited(p.id));
-      const pct = all.length ? Math.round(vis.length / all.length * 100) : 0;
-      const islandSectors = (L.sectors || []).filter(s => s.onIsland && all.some(p => p.sector === s.id));
-      const found = new Set(vis.map(p => p.sector));
-      const tours = L.tours || [];
-      const toursDone = tours.filter(t => S.toursDone[t.id]);
-      const badges = (L.badges || []).map(b => ({ b, pr: badgeProgress(b) }));
-      const favs = [...S.favs].map(id => app().byId(id)).filter(Boolean);
-      const stamps = vis.slice().sort((a, b) => (S.stamps[b.id] || '').localeCompare(S.stamps[a.id] || ''));
-      const html = `
-        <div class="lm-pass-hero"><div class="lm-ring" style="--p:${pct}"><span>${pct}%</span></div>
-          <div><b>${vis.length} de ${all.length}</b> lugares turísticos visitados<small>Se guarda solo en este navegador · sin registro</small></div></div>
-        <dl class="lm-facts lm-facts-3"><div><dt>Sectores</dt><dd>${found.size}/${islandSectors.length}</dd></div><div><dt>Rutas</dt><dd>${toursDone.length}/${tours.length}</dd></div><div><dt>Insignias</dt><dd>${badges.filter(x => x.pr.done).length}/${badges.length}</dd></div></dl>
-        <h3 class="lm-h3">Sectores descubiertos</h3>
-        <div class="lm-sectors">${islandSectors.map(s => `<span class="lm-sector ${found.has(s.id) ? 'on' : ''}" style="--c:${esc(s.color)}">${found.has(s.id) ? svg('check', 12, 3) : ''}${esc(s.name.replace(/ \(.*\)/, ''))}</span>`).join('')}</div>
-        <h3 class="lm-h3">Insignias</h3>
-        <ul class="lm-badges">${badges.map(({ b, pr }) => `<li class="lm-badge ${pr.done ? 'on' : ''}"><span class="lm-badge-ico" style="--c:${esc(b.color)}">${svg(b.icon, 22, 1.9)}</span>
-          <span><b>${esc(b.name)}</b><small>${esc(b.how)}</small>${pr.done ? '<span class="lm-ok">Desbloqueada</span>' : `<span class="lm-bar"><i style="width:${Math.round(pr.have / pr.need * 100)}%"></i></span><span class="lm-bar-n">${pr.have}/${pr.need}</span>`}</span></li>`).join('')}</ul>
-        <h3 class="lm-h3">Sellos (${stamps.length})</h3>
-        ${stamps.length ? `<ul class="lm-stamps">${stamps.map(p => `<li><button type="button" data-place="${esc(p.id)}"><span class="lm-stamp" style="--c:${esc((L.catMap[p.cat] || {}).color)}">${svg('check', 12, 3)}</span><span>${esc(p.name)}<small>${esc(p.sector)}${S.stamps[p.id] ? ' · ' + esc(S.stamps[p.id]) : ''}</small></span></button></li>`).join('')}</ul>`
-          : '<p class="lm-fine">Abre un lugar turístico y toca <b>Marcar como visitado</b> para ganar tu primer sello. Servicios, escuelas, emergencias y cementerios no cuentan: no tienes que visitarlos.</p>'}
-        <h3 class="lm-h3">Favoritos (${favs.length})</h3>
-        ${favs.length ? `<ul class="lm-stamps">${favs.map(p => `<li><button type="button" data-place="${esc(p.id)}"><span class="lm-stamp" style="--c:#e11d48">${svg('heart', 12, 2.6)}</span><span>${esc(p.name)}<small>${esc(p.sector)}</small></span></button></li>`).join('')}</ul>` : '<p class="lm-fine">Toca el corazón en la ficha de un lugar para guardarlo.</p>'}
-        <div class="lm-actions"><button type="button" class="lm-btn lm-btn-primary" data-act="card">${svg('share', 16)} Compartir mi pasaporte</button></div>`;
-      return {
-        title: 'Mi pasaporte Lemuy', html,
-        bind(body) { body.querySelector('[data-act=card]').addEventListener('click', () => shareCard({ pct, vis: vis.length, all: all.length, sectors: found.size, tours: toursDone.length, badges: badges.filter(x => x.pr.done).map(x => x.b.name) })); }
       };
     },
 
@@ -452,23 +485,23 @@
   };
 
   // Tarjeta para compartir el pasaporte (imagen PNG generada en el navegador)
-  function shareCard(d) {
+  async function shareCard(d) {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
     const g = c.getContext('2d');
-    const grd = g.createLinearGradient(0, 0, 0, 1080); grd.addColorStop(0, '#1f4e4a'); grd.addColorStop(1, '#0f2a2d');
-    g.fillStyle = grd; g.fillRect(0, 0, 1080, 1080);
-    g.fillStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(900 - i * 30, 180 + i * 10, 260 - i * 18, 0, Math.PI * 2); g.fill(); }
-    g.fillStyle = '#f6e7c8'; g.font = '600 46px Outfit, system-ui, sans-serif'; g.fillText('Mi pasaporte', 90, 170);
-    g.font = '800 104px Outfit, system-ui, sans-serif'; g.fillStyle = '#fff'; g.fillText('Isla de Lemuy', 90, 280);
-    g.lineWidth = 34; g.strokeStyle = 'rgba(255,255,255,.15)'; g.beginPath(); g.arc(250, 540, 150, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = '#f2b37a'; g.beginPath(); g.arc(250, 540, 150, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * d.pct / 100); g.stroke();
-    g.fillStyle = '#fff'; g.font = '800 80px Outfit, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(d.pct + '%', 250, 568); g.textAlign = 'left';
-    g.font = '600 46px Outfit, system-ui, sans-serif';
-    [[`${d.vis} de ${d.all} lugares`, 470], [`${d.sectors} sectores descubiertos`, 550], [`${d.tours} rutas completadas`, 630]].forEach(([t, y]) => g.fillText(t, 470, y));
-    g.font = '500 36px Outfit, system-ui, sans-serif'; g.fillStyle = '#f6e7c8';
-    const bt = d.badges.length ? 'Insignias: ' + d.badges.slice(0, 4).join(' · ') + (d.badges.length > 4 ? '…' : '') : 'Primeros pasos en la isla';
-    wrap(g, bt, 90, 800, 900, 48);
-    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '500 34px Outfit, system-ui, sans-serif'; g.fillText('isladelemuy.cl · Puqueldón, Chiloé', 90, 990);
+    const ink = '#26302a', wood = '#8f3526', F = (px, f) => { g.font = `${px}px ${f || 'Outfit, system-ui, sans-serif'}`; }, SE = 'Sanchez, Georgia, serif';
+    g.fillStyle = '#27443a'; g.fillRect(0, 0, 1080, 1080);
+    g.fillStyle = '#f7f0df'; g.fillRect(48, 48, 984, 984);
+    g.strokeStyle = '#d9c9a4'; g.lineWidth = 2; for (let y = 90; y < 1000; y += 22) { g.beginPath(); for (let x = 48; x <= 1032; x += 8) g.lineTo(x, y + Math.sin(x / 46 + y / 60) * 6); g.globalAlpha = .4; g.stroke(); } g.globalAlpha = 1;
+    g.strokeStyle = '#8c7a55'; g.strokeRect(70, 70, 940, 940);
+    g.fillStyle = ink; F(44, SE); g.fillText('Mi pasaporte', 120, 190); F(96, SE); g.fillText('Isla de Lemuy', 116, 296);
+    g.fillStyle = wood; F(190, SE); g.fillText(String(d.vis), 116, 520); const nw = g.measureText(String(d.vis)).width;
+    g.fillStyle = ink; F(44); g.fillText(`de ${d.all} lugares`, 140 + nw, 460); F(44); g.fillText('turísticos', 140 + nw, 514);
+    F(40); [`${d.sectors} sectores descubiertos`, `${d.tours} rutas completadas`].forEach((s, i) => g.fillText(s, 120, 620 + i * 58));
+    F(34); g.fillStyle = '#5d6258'; wrap(g, d.badges.length ? 'Insignias: ' + d.badges.slice(0, 4).join(' · ') + (d.badges.length > 4 ? '…' : '') : 'Primeros pasos en la isla', 120, 770, 560, 46);
+    F(32); g.fillText('isladelemuy.cl · Puqueldón, Chiloé', 120, 960);
+    const art = new Image(); await new Promise(r => { art.onload = art.onerror = r; art.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(L.illus.stamp('aldachildo', 300, wood, '#f7f0df')); });
+    g.save(); g.translate(830, 800); g.rotate(-.12); g.strokeStyle = wood; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, 160, 0, Math.PI * 2); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 146, 0, Math.PI * 2); g.stroke();
+    if (art.naturalWidth) g.drawImage(art, -120, -130, 240, 240); g.restore();
     c.toBlob(async blob => {
       const file = new File([blob], 'pasaporte-lemuy.png', { type: 'image/png' });
       try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Mi pasaporte Lemuy', text: `Llevo ${d.vis} lugares de Isla Lemuy · isladelemuy.cl` }); return; } }
@@ -495,6 +528,8 @@
   // Llamar cuando el mapa marca o desmarca un visitado
   function onVisitedChange(id, on) {
     S.stamp(id, on);
+    const p = app().byId(id);
+    if (on && p && L.passport && L.isPassportPlace(p)) { L.passport.stamped(id); toast('Sello agregado a tu pasaporte', 'passport', '#8f3526'); }
     checkBadges();
     if (isOpen('pasaporte') || isOpen('ruta') || isOpen('recorrido')) refresh();
   }
@@ -520,6 +555,6 @@
 
   S.on('app', () => setTimeout(() => checkBadges(true), 0));
 
-  L.explore = { views: VIEWS, QUICK, quickChipsHtml, bindQuick, runQuick, open, close, isOpen, refresh, toast, svg, toggleTrip, inTrip, onVisitedChange, applyUrl, shareLink, badgeProgress, passportPlaces, clearMap, fmtKm, fmtMin };
+  L.explore = { views: VIEWS, QUICK, quickChipsHtml, quickHomeHtml, tourCardHtml, tourPhoto, checkBadges, shareCard, startGuide, bindQuick, runQuick, open, close, isOpen, refresh, toast, svg, toggleTrip, inTrip, onVisitedChange, applyUrl, shareLink, badgeProgress, passportPlaces, clearMap, fmtKm, fmtMin };
   L.tourLayer = tourLayer;
 })();

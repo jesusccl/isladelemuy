@@ -85,13 +85,15 @@
     get level() { return off || still.matches ? 0 : cap; },
     get off() { return off; },
     toggle() { off = !off; try { off ? localStorage.setItem(FXKEY, 'off') : localStorage.removeItem(FXKEY); } catch (_) {} return !off; },
-    // Tiempo entre cuadros seguidos (en vuelo de cámara) o costo de dibujar en reposo
+    // Tiempo entre cuadros seguidos (en vuelo de cámara o en reposo)
     frame(ms, limit) {
       if (ms > 400 || document.hidden) return;
       slow.push(ms > limit ? 1 : 0);
-      if (slow.length > 40) slow.shift();
-      if (slow.length === 40 && slow.reduce((a, b) => a + b) > 24 && cap > 0) { cap--; slow.length = 0; }
+      if (slow.length > 30) slow.shift();
+      if (slow.length === 30 && slow.reduce((a, b) => a + b) > 17 && cap > 0) { cap--; slow.length = 0; }
     },
+    // En reposo: cuánto tarda el teléfono en entregar el cuadro siguiente (incluye pintar)
+    rest(start) { requestAnimationFrame(t => this.frame(t - start, 45)); },
     // ¿Toca animar en este pulso? (pulso cada 66 ms; con barcazas a la vista y nivel 0, cada 5 s)
     beat(n, ferry) { const l = this.level; return l === 2 ? true : l === 1 ? n % 2 === 0 : ferry && n % 76 === 0; }
   };
@@ -233,7 +235,8 @@
         if (o.only === 'land') return;
         c.font = `italic 400 ${o.small ? 11.5 : 13}px ${SERIF}`; c.fillStyle = 'rgba(226,240,236,.72)'; c.textBaseline = 'middle';
         if (spaced) c.letterSpacing = o.small ? '1.5px' : '3px';
-        s.x = inside(s.x, cap1(lb.text)); c.fillText(cap1(lb.text), s.x, s.y); if (spaced) c.letterSpacing = '0px';
+        const nx = inside(s.x, cap1(lb.text));
+        if (Math.abs(nx - s.x) < o.cw * .07) c.fillText(cap1(lb.text), nx, s.y); if (spaced) c.letterSpacing = '0px';
         return;
       }
       if (o.only === 'water') return;
@@ -421,4 +424,6 @@
     return { base, tint, trees, sea, lamps, boat, ferryNote, invalidate() { cacheKey = ''; } };
   };
   L.SEA = '#2d6377';
+  // Los rótulos del mapa se redibujan cuando llega su tipografía
+  if (document.fonts) Promise.all(['400 14px Sanchez', 'italic 400 14px Sanchez'].map(f => document.fonts.load(f))).then(() => L.app && L.app.redraw(), () => {});
 })();
