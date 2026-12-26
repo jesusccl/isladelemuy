@@ -338,7 +338,11 @@
       const s = w2s(lb.x, lb.y), t = title(lb.text), h = c.measureText(t).width / 2 + 6;
       if (s.x < 0 || s.x > o.cw || s.y < -20 || s.y > o.ch + 20) return;
       const x = clamp(s.x, h, Math.max(h, o.cw - h));
-      if (Math.abs(x - s.x) < o.cw * .07 && M.free(w2s, [x - h, s.y - 8, x + h, s.y + 8])) c.fillText(t, x, s.y);
+      if (Math.abs(x - s.x) >= o.cw * .07) return;
+      // Si el eclipse ocupa ese sitio, el nombre se corre arriba o abajo
+      const k = L.eclipseMap && L.eclipseMap.covers([x - h, s.y - 8, x + h, s.y + 8]) ? L.eclipseMap.box() : null;
+      const y = [s.y].concat(k ? [k[1] - 30, k[3] + 26] : []).find(v => Math.abs(v - s.y) < 130 && v > 70 && v < o.ch - 16 && !(k && L.eclipseMap.covers([x - h, v - 8, x + h, v + 8])) && M.free(w2s, [x - h, v - 8, x + h, v + 8]));
+      if (y !== undefined) c.fillText(t, x, y);
     });
     c.restore();
   };

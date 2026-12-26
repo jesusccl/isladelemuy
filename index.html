@@ -16,7 +16,8 @@
   <link rel="preload" as="image" href="./assets/terrain-3600.webp?v=2" fetchpriority="high" />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin-700-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/sanchez-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/app.css?v=11" />
+  <link rel="stylesheet" href="./assets/app.css?v=12" />
+  <link rel="stylesheet" href="./assets/eclipse.css?v=1" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CL" />
   <meta property="og:image" content="https://isladelemuy.cl/assets/og-image.jpg" />
@@ -443,6 +444,8 @@
         <h1 class="sb-title">Isla Lemuy</h1>
         <p>Comuna de Puqueldón, archipiélago de Chiloé</p>
       </div>
+      <!-- Destacado temporal del eclipse: se retira solo (assets/data/eclipse.js) -->
+      <div id="sbEclipse" class="shrink-0"><a class="ecl-card" href="/eclipse-2027/"><img src="/assets/fotos/eclipse-panorama.webp" alt="" width="720" height="260" decoding="async"><span class="ecl-card-t"><b>El anillo de fuego</b><strong>6 de febrero de 2027</strong><span>Vive el eclipse desde Isla Lemuy</span><em>Explorar el evento<svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></em></span><small>Representación artística</small></a></div>
 
       <div class="px-4 pt-3.5 pb-3 shrink-0 space-y-3">
         <!-- Buscador -->
@@ -616,6 +619,7 @@
               <button type="button" role="menuitemradio" class="lm-menu-item" data-places="explorar" aria-checked="true" onclick="setPlacesMode('explorar')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/></svg><span>Explorar Lemuy<small>Más detalle al acercarte</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               <button type="button" role="menuitemradio" class="lm-menu-item" data-places="todos" aria-checked="false" onclick="setPlacesMode('todos')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="19" cy="10" r="1.6"/><circle cx="8" cy="15" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><span>Todos los lugares<small>Todo a la vista, en símbolos compactos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               </div>
+              <button type="button" role="menuitemcheckbox" class="lm-menu-item" data-ecl-layer aria-checked="false"><span class="lm-swatch ecl-swatch"></span><span>Dónde ver el eclipse<small>Lugares sugeridos, 6 feb 2027</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               <div class="lm-menu-sep"></div>
               <button type="button" role="menuitemradio" id="modeBtn-auto" class="lm-menu-item" onclick="setMapMode('auto')"><span class="lm-swatch" style="background:linear-gradient(135deg,#e2a874 50%,#2d6377 50%)"></span><span>Según la hora<small>Luz real de la isla ahora</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               <button type="button" role="menuitemradio" id="modeBtn-official" class="lm-menu-item" onclick="setMapMode('official')"><span class="lm-swatch" style="background:linear-gradient(135deg,#8aa06a 50%,#3b7286 50%)"></span><span>Día<small>Relieve y caminos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -794,21 +798,27 @@
 <script src="./assets/data/routes.js?v=5"></script>
 <script src="./assets/data/badges.js?v=4"></script>
 <script src="./assets/data/site.js?v=5"></script>
-<script src="./assets/data/events.js?v=2"></script>
+<script src="./assets/data/events.js?v=3"></script>
+<script src="./assets/data/eclipse.js?v=1"></script>
+<script src="./assets/data/eclipse-astro.js?v=1"></script>
 <script src="./assets/js/core.js?v=8"></script>
 <script src="./assets/js/search.js?v=4"></script>
 <script src="./assets/js/search-ui.js?v=4"></script>
-<script src="./assets/js/explore.js?v=8"></script>
+<script src="./assets/js/explore.js?v=9"></script>
 <script src="./assets/js/cards.js?v=7"></script>
-<script src="./assets/js/events.js?v=3"></script>
+<script src="./assets/js/events.js?v=4"></script>
 <script src="./assets/js/ferry-ui.js?v=2"></script>
 <script src="./assets/data/map-art.js?v=1"></script>
 <script src="./assets/js/illustrations.js?v=1"></script>
-<script src="./assets/js/map-fx.js?v=2"></script>
+<script src="./assets/js/map-fx.js?v=3"></script>
 <script src="./assets/data/map-levels.js?v=1"></script>
 <script src="./assets/js/pictograms.js?v=1"></script>
-<script src="./assets/js/markers.js?v=1"></script>
+<script src="./assets/js/markers.js?v=2"></script>
 <script src="./assets/js/passport.js?v=1"></script>
+<script src="./assets/js/eclipse-core.js?v=1"></script>
+<script src="./assets/js/eclipse-art.js?v=1"></script>
+<script src="./assets/js/eclipse-sim.js?v=1"></script>
+<script src="./assets/js/eclipse-map.js?v=1"></script>
 <script>
 // ============================================================================
 // 1. MAPA 4K VECTORIAL DE ISLA DE LEMUY (3600 x 3288 + VECTORES INFINITOS)
@@ -1841,7 +1851,7 @@ function drawSatelliteOverlay(c, tl) {
 const DOCKS = [FERRY_ROUTE.chulchuy, FERRY_ROUTE.huicha];
 function controlBoxes() {
   const cv = canvas.getBoundingClientRect(), out = [];
-  document.querySelectorAll('#zoomControls, #telemetry, #detailCard:not(.hidden-card), #yalPanel, .lm-panel:not([hidden]), #eclipsePin, .glass-pill').forEach(el => {
+  document.querySelectorAll('#zoomControls, #telemetry, #detailCard:not(.hidden-card), #yalPanel, .lm-panel:not([hidden]), #eclipseSky.is-chip, .glass-pill').forEach(el => {
     const r = el.getBoundingClientRect(); if (r.width && r.height && getComputedStyle(el).visibility !== 'hidden') out.push([r.left - cv.left, r.top - cv.top, r.right - cv.left, r.bottom - cv.top]);
   });
   return out;
@@ -2033,10 +2043,9 @@ function drawMap() {
 
   ctx.restore();
   updateScaleBar();
-  placeEclipse(worldToScreen);
+  LEMUY.eclipseMap.place();
 }
 
-const placeEclipse = LEMUY.eventsUI.eclipsePin(canvas, 1600, 2720); // sobre el Canal de Yal
 function updateScaleBar() {
   const pxPerKm = PX_PER_KM * state.zoom;
   const targetKm = pxPerKm > 600 ? 0.05 : pxPerKm > 300 ? 0.1 : pxPerKm > 150 ? 0.25 : pxPerKm > 75 ? 0.5 : pxPerKm > 36 ? 1 : pxPerKm > 18 ? 2 : 5;
@@ -2704,7 +2713,7 @@ function isleView() {
   if (!isleMemo || isleMemo.k !== k) isleMemo = { k, v: LEMUY.isleFit(VEC.coast, VEC.ferry, canvas.width / dpr, canvas.height / dpr, { top: 84, bottom: 34, left: 34, right: 66 }) };
   return isleMemo.v;
 }
-function getMinZoom() { return Math.min(0.27, isleView().z * 0.9); }
+function getMinZoom() { return Math.min(0.27, isleView().z * 0.9, LEMUY.eclipseMap.minZoom || 1); }
 
 // Vista inicial. Prioridad: lugar/sector/ruta de la URL > última vista guardada > isla completa.
 // (La primera visita muestra toda la isla; ver LEMUY.initialView en assets/js/core.js.)
@@ -3062,6 +3071,14 @@ function init() {
     ro.observe(stage);
   }
   refreshFilters();
+  // Eclipse 2027: composición sobre el mar, modo especial y lugares (assets/js/eclipse-map.js)
+  LEMUY.eclipseMap.init({
+    canvas, K: 1, coast: VEC.coast, ferry: VEC.ferry, phone: false,
+    controls: '#zoomControls, #telemetry, #detailCard:not(.hidden-card), #yalPanel, #yalSchedulePanel:not(.hidden), .lm-panel:not([hidden]), .glass-pill, #gpsBanner:not(.hidden)',
+    w2s: worldToScreen, s2w: screenToWorld, view: () => ({ x: state.camX, y: state.camY, z: state.zoom }), isle: isleView, fly: flyTo, redraw: scheduleDraw,
+    busy: () => filterFocus() || !!LEMUY.tourLayer.active || !!state.selectedPoiId || !!state.gpsDestId,
+    route: id => { state.gpsOriginId = 'c_fer1'; state.selectedPoiId = id; routeToSelected(); state.selectedPoiId = null; }
+  });
   applyUrlView();
   viewReady = true;
   scheduleDraw();

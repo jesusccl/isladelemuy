@@ -2,37 +2,12 @@
 // Uso:  node tests/e2e.test.js            (requiere el paquete "playwright" y Chromium)
 //       SHOTS=dir node tests/e2e.test.js  (guarda capturas por tamaño de pantalla)
 //       SIZE=390x844 node tests/e2e.test.js  (solo ese tamaño de pantalla)
-//       PAGES=1 node tests/e2e.test.js  (solo enlaces compartidos, mapa ilustrado, calendario y eclipse)
+//       PAGES=1 node tests/e2e.test.js  (solo enlaces compartidos, mapa ilustrado, calendario; el eclipse va en eclipse.test.js)
 // Levanta un servidor estático propio; no necesita otras dependencias.
 'use strict';
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
 const { chromium } = require('playwright');
 
-const ROOT = path.resolve(__dirname, '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain' };
-function serve() {
-  return new Promise(res => {
-    const srv = http.createServer((req, rsp) => {
-      let f = decodeURIComponent(req.url.split('?')[0]);
-      if (f.endsWith('/')) f += 'index.html';
-      let fp = path.join(ROOT, f);
-      if (!fp.startsWith(ROOT)) { rsp.writeHead(403); return rsp.end(); }
-      if (!fs.existsSync(fp) && fs.existsSync(fp + '.html')) fp += '.html';
-      if (!fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
-        const nf = path.join(ROOT, '404.html');
-        rsp.writeHead(404, { 'content-type': TYPES['.html'] });
-        return rsp.end(fs.existsSync(nf) ? fs.readFileSync(nf) : 'no encontrado');
-      }
-      rsp.writeHead(200, { 'content-type': TYPES[path.extname(fp)] || 'application/octet-stream' });
-      fs.createReadStream(fp).pipe(rsp);
-    }).listen(0, () => res(srv));
-  });
-}
-
-// El ícono del eclipse solo existe hasta el 6 de febrero de 2027 (hora de Chile).
-const ECLIPSE_PAST = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date()) > '2027-02-06';
+const { serve } = require('./server');
 
 let fails = 0, passes = 0;
 function ok(cond, msg) { if (cond) { passes++; } else { fails++; console.log('  ✗ ' + msg); } }
@@ -43,7 +18,8 @@ const SIZES = [
   { name: '412x915', w: 412, h: 915, mobile: true },
   { name: '768x1024', w: 768, h: 1024, mobile: true },
   { name: '1366x768', w: 1366, h: 768, mobile: false },
-  { name: '1920x1080', w: 1920, h: 1080, mobile: false }
+  { name: '1920x1080', w: 1920, h: 1080, mobile: false },
+  { name: '2560x1440', w: 2560, h: 1440, mobile: false }
 ];
 
 // Datos que un usuario ya tenía guardados antes de esta versión: deben conservarse.
@@ -90,24 +66,12 @@ async function page(browser, base, size, file, q) {
 
     // Próximas actividades: avanza con la fecha y desaparece al terminar la temporada
     const ev = await p.evaluate(() => {
-      const t = s => { const d = document.createElement('div'); d.innerHTML = LEMUY.eventsUI.html(new Date(s), 3); return { txt: d.textContent, n: d.querySelectorAll('.ev-list li').length, ecl: !!d.querySelector('.ev-ecl') }; };
+      const t = s => { const d = document.createElement('div'); d.innerHTML = LEMUY.eventsUI.html(new Date(s), 3); return { txt: d.textContent, n: d.querySelectorAll('.ev-list li').length }; };
       return { a: t('2027-01-10T15:00:00Z'), b: t('2027-02-21T15:00:00Z'), last: t('2027-03-15T02:00:00Z'), end: t('2027-03-15T04:00:00Z') };
     });
-    ok(ev.a.n === 3 && ev.a.ecl && /Chulchuy/.test(ev.a.txt), `${size.name}: portada muestra las próximas actividades y el eclipse`);
-    ok(!ev.b.ecl && /Aldachildo.*Hoy/.test(ev.b.txt), `${size.name}: las actividades en curso dicen «Hoy» y el eclipse pasado no aparece`);
+    ok(ev.a.n === 3 && /Chulchuy/.test(ev.a.txt), `${size.name}: portada muestra las próximas actividades`);
+    ok(/Aldachildo.*Hoy/.test(ev.b.txt), `${size.name}: las actividades en curso dicen «Hoy»`);
     ok(ev.last.n === 1 && ev.end.txt === '', `${size.name}: el bloque desaparece al terminar la temporada (hora de Chile)`);
-
-    // Ícono del eclipse: a la vista, sin tapar lugares, y se mueve con el mapa
-    const pin = await p.evaluate(m => {
-      const el = document.getElementById('eclipsePin'); if (!el) return null;
-      const r = el.getBoundingClientRect(), c = document.getElementById('mapCanvas').getBoundingClientRect(), f = m ? w2s : worldToScreen;
-      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-      const over = LEMUY.app.pois().filter(q => { const s = f(q.x, q.y), x = s.x + c.x, y = s.y + c.y; return x > r.left && x < r.right && y > r.top && y < r.bottom; }).length;
-      const x0 = r.x; state.camX += 200; drawMap(); const moved = el.getBoundingClientRect().x < x0; state.camX -= 200; drawMap();
-      return { href: el.getAttribute('href'), top: el.contains(hit), over, moved, h: r.height };
-    }, size.mobile);
-    if (ECLIPSE_PAST) ok(!pin, `${size.name}: el ícono del eclipse desaparece pasada la fecha`);
-    else ok(pin && pin.href === '/eclipse-2027/' && pin.top && !pin.over && pin.moved && pin.h >= 44, `${size.name}: ícono del eclipse en el mapa (${JSON.stringify(pin)})`);
 
     // Buscador: casos críticos
     const res = await p.evaluate(() => {
@@ -312,7 +276,7 @@ async function page(browser, base, size, file, q) {
     await a.ctx.close();
   }
 
-  // Calendario y eclipse
+  // Calendario (el eclipse se prueba en eclipse.test.js)
   for (const size of process.env.SIZE ? [] : [SIZES[1], SIZES[4]]) {
     const a = await page(browser, base, size, 'calendario-verano/', '');
     const n = await a.p.evaluate(() => ({ all: document.querySelectorAll('.evc').length, over: document.documentElement.scrollWidth - innerWidth }));
@@ -321,16 +285,6 @@ async function page(browser, base, size, file, q) {
     ok(n.all === 16 && n.over <= 1 && f.length === 1 && f[0] === 'deporte', `${size.name}: el calendario muestra 16 actividades y filtra por tipo`);
     ok(a.errs.length === 0, `${size.name}: calendario sin errores ${a.errs.join(' | ')}`);
     await a.ctx.close();
-    const b = await page(browser, base, size, 'eclipse-2027/', '');
-    const sim = await b.p.evaluate(() => {
-      const s = document.getElementById('simS'), out = {};
-      for (const t of [20, 60, 108.5, 112, 115.5, 211.9]) { s.value = t; s.dispatchEvent(new Event('input')); out[t] = document.getElementById('simP').textContent; }
-      return { out, over: document.documentElement.scrollWidth - innerWidth };
-    });
-    ok(sim.out[112] === 'Anillo de fuego' && /%/.test(sim.out[60]) && /%/.test(sim.out[108.5]) && /%/.test(sim.out[115.5]) && sim.out[211.9] === 'Terminó' && sim.over <= 1,
-      `${size.name}: la simulación muestra el anillo solo entre 11:49 y 11:55 (${JSON.stringify(sim.out)})`);
-    ok(b.errs.length === 0, `${size.name}: eclipse sin errores ${b.errs.join(' | ')}`);
-    await b.ctx.close();
   }
 
   await browser.close();

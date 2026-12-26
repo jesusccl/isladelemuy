@@ -39,25 +39,3 @@ LEMUY.events = /*JSON*/{
   { "id": "en-isla-lemuy-esta-la-papa", "name": "Fiesta En Isla Lemuy está la Papa, VII versión", "start": "2027-03-14", "place": "Parque Hueñoco", "placeId": "c_par2", "sector": "Hueñoco / Pindal", "organizer": "Municipalidad de Puqueldón", "type": "gastronomia", "art": "papas-nativas" }
  ]
 }/*FIN*/;
-// Eclipse anular del 6 de febrero de 2027. Horas en hora de Chile continental
-// (UTC-3), calculadas para los sectores de la isla con efemérides (PyEphem) y
-// contrastadas con las publicadas por la Municipalidad de Chonchi.
-// path: posición de la Luna respecto del Sol vista desde Puqueldón, en radios
-// solares: [minutos desde las 10:00, derecha, arriba]. ratio: radio Luna / radio Sol.
-LEMUY.eclipse = /*JSON*/{
- "date": "2027-02-06",
- "partialStart": "10:20",
- "ringStart": "11:49",
- "max": "11:52",
- "ringEnd": "11:55",
- "partialEnd": "13:31",
- "ringDuration": "entre unos 5 minutos en Puqueldón y unos 5 minutos y medio en Detif",
- "coverage": 86,
- "altitude": 50,
- "direction": "noreste",
- "ratio": 0.929,
- "path": [[20, -0.445, 1.875], [25, -0.418, 1.768], [30, -0.392, 1.662], [35, -0.367, 1.556], [40, -0.341, 1.451], [45, -0.317, 1.347], [50, -0.292, 1.243], [55, -0.267, 1.141], [60, -0.243, 1.038], [65, -0.218, 0.937], [70, -0.193, 0.836], [75, -0.167, 0.736], [80, -0.141, 0.637], [85, -0.115, 0.538], [90, -0.087, 0.44], [95, -0.058, 0.344], [100, -0.029, 0.248], [105, 0.002, 0.153], [109, 0.028, 0.078], [110, 0.035, 0.059], [112, 0.048, 0.022], [114.5, 0.066, -0.024], [115, 0.069, -0.034], [120, 0.105, -0.125], [125, 0.144, -0.215], [130, 0.184, -0.304], [135, 0.227, -0.391], [140, 0.273, -0.477], [145, 0.322, -0.561], [150, 0.373, -0.643], [155, 0.428, -0.722], [160, 0.487, -0.799], [165, 0.549, -0.873], [170, 0.616, -0.945], [175, 0.686, -1.013], [180, 0.76, -1.077], [185, 0.839, -1.138], [190, 0.922, -1.195], [195, 1.01, -1.246], [200, 1.102, -1.293], [205, 1.198, -1.335], [210, 1.299, -1.371]],
- "source": "https://municipalidadchonchi.cl/web/eclipse-anular-2027/",
- "safetySource": "https://science.nasa.gov/eclipses/safety/",
- "verifiedAt": "2026-12-24"
-}/*FIN*/;

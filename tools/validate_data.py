@@ -300,6 +300,19 @@ def main():
         if s["sector"] not in sector_ids:
             err(f"map-levels.js: sector desconocido {s['sector']}")
 
+    # ------------------------------------------------------------- eclipse 2027
+    ecl, astro = d.get("eclipse", {}), d.get("eclipseAstro", {})
+    for s in ecl.get("spots", []):
+        if s["id"] not in ids:
+            err(f"eclipse.js: lugar inexistente {s['id']}")
+        if s["id"] not in astro.get("spots", {}):
+            err(f"eclipse-astro.js: falta calcular {s['id']} (python3 tools/calc_eclipse.py)")
+        if s.get("access") not in ("publico", "confirmar", "recinto"):
+            err(f"eclipse.js: acceso desconocido en {s['id']}")
+    for o in ecl.get("official", []):
+        if o["id"] not in ids or not str(o.get("source", "")).startswith("http"):
+            err(f"eclipse.js: el punto oficial {o['id']} necesita un lugar existente y su fuente")
+
     print(f"Lugares: {len(places)} · Categorías: {len(cats)} · Sectores: {len(sectors)} · "
           f"Fotos: {len(pool)} · Rutas: {len(tours)} · Insignias: {len(badges)}")
     for w in warnings:

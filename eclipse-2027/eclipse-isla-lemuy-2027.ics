@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//isladelemuy.cl//Eclipse 2027//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:eclipse-20270206@isladelemuy.cl
+DTSTAMP:20261226T000000Z
+DTSTART:20270206T132017Z
+DTEND:20270206T163154Z
+SUMMARY:Eclipse solar anular en Isla Lemuy
+LOCATION:Isla Lemuy\, Puqueldón\, Chiloé\, Chile
+GEO:-42.599262;-73.676267
+DESCRIPTION:Anillo de fuego de 11:49 a 11:55\, máximo a las 11:52 (hora 
+ de Chile). La fase parcial va de 10:20 a 13:31.\nNunca mires al Sol sin 
+ lentes certificados ISO 12312-2\, tampoco durante el anillo.
+URL:https://isladelemuy.cl/eclipse-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana es el eclipse: revisa el pronóstico y tus lentes
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El eclipse empieza en una hora
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

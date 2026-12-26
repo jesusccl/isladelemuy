@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//isladelemuy.cl//Eclipse 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:eclipse-20270206@isladelemuy.cl
+DTSTAMP:20261226T000000Z
+DTSTART:20270206T132017Z
+DTEND:20270206T163154Z
+SUMMARY:Annular solar eclipse on Lemuy Island
+LOCATION:Isla Lemuy\, Puqueldón\, Chiloé\, Chile
+GEO:-42.599262;-73.676267
+DESCRIPTION:Ring of fire from 11:49 to 11:55\, maximum at 11:52 (local ti
+ me in Chile). The partial phase runs from 10:20 to 13:31.\nNever look at
+  the Sun without ISO 12312-2 eclipse glasses\, not even during the ring.
+URL:https://isladelemuy.cl/en/eclipse-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Eclipse tomorrow: check the forecast and your glasses
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:The eclipse starts in one hour
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
