@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Isla Lemuy</title>
+  <rect width="16" height="16" rx="3.5" fill="#123B50"/>
+  <path id="iglesia" fill="#FFF8E8" d="M6 5.9H10V9L15.83 13.58C15.37 14.98 14.06 16 12.5 16H9V13C9 12.45 8.55 12 8 12C7.45 12 7 12.45 7 13V16H3.5C1.94 16 0.63 14.98 0.17 13.58L6 9ZM7.4 0H8.6L10.8 5H10V5.1H6V5H5.2L7.4 0Z"/>
+</svg>

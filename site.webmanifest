@@ -1,0 +1,16 @@
+{
+  "name": "Isla de Lemuy · Mapa turístico",
+  "short_name": "Isla Lemuy",
+  "description": "Mapa turístico de Isla Lemuy, Chiloé.",
+  "lang": "es-CL",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#123B50",
+  "theme_color": "#fbf7ec",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/maskable-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
