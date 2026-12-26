@@ -12,7 +12,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP = {"ais-worker", "tools", "tests", "assets", "node_modules", ".git"}
+SKIP = {"ais-worker", "tools", "tests", "assets", "docs", "node_modules", ".git"}
 
 
 class P(HTMLParser):
@@ -67,10 +67,35 @@ def target_exists(href):
     return f.is_file() or (f / "index.html").is_file()
 
 
+def png_size(data):
+    return f"{int.from_bytes(data[16:20], 'big')}x{int.from_bytes(data[20:24], 'big')}"
+
+
+def check_icons(files):
+    """Todas las páginas declaran los mismos íconos, y cada archivo existe y mide lo que dice."""
+    errors, seen = [], {}
+    for f in files:
+        rel, txt = f.relative_to(ROOT), f.read_text(encoding="utf-8")
+        seen.setdefault(tuple(re.findall(r'<(?:link rel="(?:icon|apple-touch-icon|manifest)"|meta name="theme-color")[^>]*>', txt)), []).append(str(rel))
+    if len(seen) != 1:
+        errors += [f"íconos distintos ({len(tags)} etiquetas): {', '.join(rs[:3])}" for tags, rs in seen.items()]
+    declared = [(m[1], m[0]) for tags in seen for t in tags for m in re.findall(r'sizes="([^"]+)" href="([^"]+)"', t)]
+    manifest = json.loads((ROOT / "site.webmanifest").read_text(encoding="utf-8"))
+    declared += [(i["src"], i["sizes"]) for i in manifest["icons"]]
+    for href, size in sorted(set(declared)):
+        f = ROOT / href.lstrip("/")
+        if not f.is_file():
+            errors.append(f"ícono: {href} no existe")
+        elif f.suffix == ".png" and png_size(f.read_bytes()) != size:
+            errors.append(f"ícono: {href} no mide {size}")
+    return errors
+
+
 def main():
     errors, titles, descs = [], {}, {}
     files = [f for f in ROOT.rglob("index.html") if not (set(f.relative_to(ROOT).parts) & SKIP) and f.parent != ROOT]
     files.append(ROOT / "404.html")
+    errors += check_icons(files + [ROOT / "index.html", ROOT / "mobile.html"])
     n_idx = 0
     for f in files:
         rel = "/" + str(f.relative_to(ROOT)).replace("index.html", "")

@@ -93,6 +93,15 @@ Si algún día cambia el formato de una clave, crea una nueva (`_v2`) y migra lo
 - **Barcazas:** su lugar sale del horario programado. Mantén siempre el rótulo «posición estimada».
 - **Pasaporte (`assets/js/passport.js`):** libreta con una página por sector. Los sellos usan las mismas ilustraciones a una tinta.
 
+## Marca e íconos
+
+- **Isotipo:** la iglesia de Aldachildo (torre de dos cuerpos octogonales sobre base cuadrada, arcos ojivales y de medio punto), el sol y una sola ola. Colores: azul `#123B50`, marfil `#FFF8E8` y dorado `#E9AD48`.
+- **Tres dibujos según el tamaño:** `propuesta-c-16.svg` (16 px), `assets/favicon.svg` (24 a 64 px y encabezado) y `assets/logo-lemuy.svg` (96 px o más). No uses el logotipo grande en tamaños chicos: se pierden los arcos.
+- **Sin fondo:** `logo-lemuy-transparente` sobre fondos claros y `logo-lemuy-transparente-claro` sobre fondos oscuros. Con el nombre: `logo-lemuy-horizontal`. A una tinta: `logo-lemuy-monocromatico.svg`.
+- **Para cambiar un ícono:** edita el SVG y corre `node tools/build_icons.js`. Si cambias la forma, hazlo también en las versiones cuadrada y maskable.
+- **No cambies las direcciones** de los íconos ni les agregues `?v=`: Google pide que sean estables y puede tardar semanas en mostrar uno nuevo. Las etiquetas están en `ICONS` (`tools/build_pages.py`), `index.html` y `mobile.html`; `check_pages.py` revisa que coincidan.
+- **Propuestas e íconos anteriores:** en `docs/marca/`, con un comparador (`comparador.html`).
+
 ## Rendimiento
 
 Mide con Lighthouse (pestaña «Navegación», perfil móvil). Objetivos:

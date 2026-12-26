@@ -119,6 +119,19 @@ STAYS_NO_MAP = [
      "web": "https://turismo.munipuqueldon.cl/local-comercial/rincon-mari-antu/"},
 ]
 CSS_V = "9"
+# Íconos del sitio: mismas direcciones en todas las páginas y sin ?v=, porque Google
+# pide que la URL del favicon no cambie. index.html y mobile.html llevan estas líneas
+# escritas a mano; tools/check_pages.py avisa si dejan de coincidir.
+ICONS = """<meta name="theme-color" content="#fbf7ec">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">"""
 NAV = [("/como-llegar/", "Cómo llegar"), ("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
@@ -180,11 +193,7 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
 <meta property="og:url" content="{e(url)}">
 <meta property="og:image" content="{e(img)}">
 {extra}<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fbf7ec">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=4">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=4">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
+{ICONS}
 <link rel="preload" href="/assets/fonts/sanchez-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/pages.css?v={CSS_V}">{styles}
 <script type="application/ld+json">{ld_json}</script>
@@ -192,7 +201,7 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
 <body>
 <a class="skip" href="#contenido">{ui["skip"]}</a>
 <header class="top">
-  <a class="brand" href="/"><img src="/assets/favicon.svg?v=4" alt="" width="28" height="28"><span>{ui["site"]}</span></a>
+  <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="28" height="28"><span>{ui["site"]}</span></a>
   <nav class="nav" aria-label="{ui["nav"]}">{nav}</nav>
   <a class="cta" href="/">{ui["cta"]}</a>
 </header>
@@ -985,6 +994,7 @@ REDIRECTS = {
 def redirect_html(to):
     return f"""<!DOCTYPE html>
 <html lang="es-CL"><head><meta charset="utf-8"><title>Redirigiendo…</title>
+{ICONS}
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="{SITE}{to.split('#')[0]}">
 <meta http-equiv="refresh" content="0; url={to}">
