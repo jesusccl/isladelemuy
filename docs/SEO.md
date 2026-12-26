@@ -64,8 +64,8 @@ GitHub Pages no permite redirecciones del servidor. Por eso cada alias es una p�
 ### Calendario y eclipse
 
 - `/calendario-verano/` publica cada actividad como `Event` en JSON-LD. Solo lleva la fecha, porque el afiche municipal da una hora general («desde las 12 horas») y no una por actividad.
-- `/eclipse-2027/` responde a otra búsqueda (el eclipse en Chiloé), por eso es una página aparte.
-- Las imágenes para compartir son `assets/og-calendario.jpg` y `assets/og-eclipse.jpg`.
+- `/eclipse-2027/` responde a otra búsqueda (el eclipse en Chiloé), por eso es una página aparte. Tiene versión en inglés en `/en/eclipse-2027/`, enlazadas entre sí con `hreflang`. Ambas publican `Event` y `FAQPage`. Ver `docs/ECLIPSE.md`.
+- Las imágenes para compartir son `assets/og-calendario.jpg`, `assets/og-eclipse-2027.jpg` y `assets/og-eclipse-2027-en.jpg`.
 
 ### Search Console
 

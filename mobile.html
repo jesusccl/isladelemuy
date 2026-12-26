@@ -17,7 +17,8 @@
   <link rel="preload" as="image" href="./assets/terrain-1800.webp?v=2" fetchpriority="high" />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin-700-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/sanchez-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="./assets/app.css?v=11" />
+  <link rel="stylesheet" href="./assets/app.css?v=12" />
+  <link rel="stylesheet" href="./assets/eclipse.css?v=1" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CL" />
   <meta property="og:image" content="https://isladelemuy.cl/assets/og-image.jpg" />
@@ -265,6 +266,7 @@
               <button type="button" role="menuitemradio" class="lm-menu-item" data-places="explorar" aria-checked="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/></svg><span>Explorar Lemuy<small>Más detalle al acercarte</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               <button type="button" role="menuitemradio" class="lm-menu-item" data-places="todos" aria-checked="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="19" cy="10" r="1.6"/><circle cx="8" cy="15" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><span>Todos los lugares<small>Todo a la vista, en símbolos compactos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               </div>
+              <button type="button" role="menuitemcheckbox" class="lm-menu-item" data-ecl-layer aria-checked="false"><span class="lm-swatch ecl-swatch"></span><span>Dónde ver el eclipse<small>Lugares sugeridos, 6 feb 2027</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
               <div class="lm-menu-sep"></div>
               <button type="button" role="menuitemradio" class="lm-menu-item" data-layer="auto"><span class="lm-swatch" style="background:linear-gradient(135deg,#e2a874 50%,#2d6377 50%)"></span><span>Según la hora<small>Luz real de la isla ahora</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <button type="button" role="menuitemradio" class="lm-menu-item" data-layer="day"><span class="lm-swatch" style="background:linear-gradient(135deg,#8aa06a 50%,#3b7286 50%)"></span><span>Día<small>Relieve y caminos</small></span><svg class="lm-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -433,22 +435,28 @@
 <script src="./assets/data/routes.js?v=5"></script>
 <script src="./assets/data/badges.js?v=4"></script>
 <script src="./assets/data/site.js?v=5"></script>
-<script src="./assets/data/events.js?v=2"></script>
+<script src="./assets/data/events.js?v=3"></script>
+<script src="./assets/data/eclipse.js?v=1"></script>
+<script src="./assets/data/eclipse-astro.js?v=1"></script>
 <script src="./assets/js/core.js?v=8"></script>
 <script src="./assets/js/search.js?v=4"></script>
 <script src="./assets/js/search-ui.js?v=4"></script>
-<script src="./assets/js/explore.js?v=8"></script>
+<script src="./assets/js/explore.js?v=9"></script>
 <script src="./assets/js/cards.js?v=7"></script>
-<script src="./assets/js/events.js?v=3"></script>
+<script src="./assets/js/events.js?v=4"></script>
 <script src="./assets/js/ferry-ui.js?v=2"></script>
 <script src="./assets/data/map-art.js?v=1"></script>
 <script src="./assets/js/illustrations.js?v=1"></script>
-<script src="./assets/js/map-fx.js?v=2"></script>
+<script src="./assets/js/map-fx.js?v=3"></script>
 <script src="./assets/data/map-levels.js?v=1"></script>
 <script src="./assets/js/pictograms.js?v=1"></script>
-<script src="./assets/js/markers.js?v=1"></script>
+<script src="./assets/js/markers.js?v=2"></script>
 <script src="./assets/js/passport.js?v=1"></script>
-<script src="./assets/js/mobile-ui.js?v=4"></script>
+<script src="./assets/js/eclipse-core.js?v=1"></script>
+<script src="./assets/js/eclipse-art.js?v=1"></script>
+<script src="./assets/js/eclipse-sim.js?v=1"></script>
+<script src="./assets/js/eclipse-map.js?v=1"></script>
+<script src="./assets/js/mobile-ui.js?v=5"></script>
 <script>
 const MAP_W = 1800, MAP_H = 1644;
 const ISLAND_CX = 905.0, ISLAND_CY = 845.0;
@@ -491,7 +499,6 @@ const state = {
 };
 
 const canvas = document.getElementById('mapCanvas');
-const placeEclipse = LEMUY.eventsUI.eclipsePin(canvas, 800, 1360); // sobre el Canal de Yal
 const ctx = canvas.getContext('2d', { alpha: false });
 let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 let rafPending = false;
@@ -1427,14 +1434,14 @@ function drawMap() {
   LEMUY.tourLayer.drawStops(ctx, w2s, state.zoom);
   drawMe(ctx);
   ctx.restore();
-  placeEclipse(w2s);
+  LEMUY.eclipseMap.place();
 }
 
 // Lo que markers.js necesita saber de este mapa
 const DOCKS = [FERRY_ROUTE.chulchuy, FERRY_ROUTE.huicha];
 function controlBoxes() {
   const cv = canvas.getBoundingClientRect(), out = [];
-  document.querySelectorAll('.pill, #quickBar .lm-chip, #fabStack > *, #liveStrip, #bottomNav, #sheet.open, #eclipsePin, .rail:not([hidden])').forEach(el => {
+  document.querySelectorAll('.pill, #quickBar .lm-chip, #fabStack > *, #liveStrip, #bottomNav, #sheet.open, #eclipseSky.is-chip, .rail:not([hidden])').forEach(el => {
     const r = el.getBoundingClientRect(); if (r.width && r.height && getComputedStyle(el).visibility !== 'hidden') out.push([r.left - cv.left, r.top - cv.top, r.right - cv.left, r.bottom - cv.top]);
   });
   return out;
@@ -1461,7 +1468,7 @@ function activateHit(hit) {
 function flyTo(wx, wy, z) {
   const v = isleView(); if (Math.abs(wx - v.x) > 1 || Math.abs(wy - v.y) > 1 || Math.abs(z - v.z) > .002) isleHeld = false;
   state.tCamX = Math.max(0, Math.min(MAP_W, wx));
-  state.tCamY = Math.max(0, Math.min(MAP_H, wy));
+  state.tCamY = Math.max(0, Math.min(MAP_H * (LEMUY.eclipseMap.active ? 2 : 1), wy));
   state.tZoom = Math.max(getMinZoom(), Math.min(12.0, z));
   state.flight = LEMUY.flight({ x: state.camX, y: state.camY, z: state.zoom }, { x: state.tCamX, y: state.tCamY, z: state.tZoom }, canvas.width / dpr);
   state.vx = state.vy = 0;
@@ -1491,7 +1498,7 @@ function isleView() {
   isleMemo = { k: cw + 'x' + ch, t, v };
   return v;
 }
-function getMinZoom() { return Math.min(0.24, isleView().z * 0.9); }
+function getMinZoom() { return Math.min(0.24, isleView().z * 0.9, LEMUY.eclipseMap.minZoom || 1); }
 function resetView() {
   isleHeld = true;
   state.activeRegion = 'all';
@@ -2252,6 +2259,14 @@ function rememberViewSoon() {
 }
 let fitted = fitInitialCamera();
 if (window.LemuyWeather) LemuyWeather.start(document.getElementById('wxMobPill'));
+// Eclipse 2027: composición sobre el mar, modo especial y lugares (assets/js/eclipse-map.js)
+LEMUY.eclipseMap.init({
+  canvas, K: 0.5, coast: LEMUY_COAST_FULL, ferry: VEC.ferry.map(n => n * 2), phone: true,
+  controls: '.top-bar, #quickBar .lm-chip, #fabStack > *, #liveStrip, #bottomNav, #sheet.open, .rail:not([hidden]), #gpsBanner.show',
+  w2s: w2s, s2w: s2w, view: () => ({ x: state.camX, y: state.camY, z: state.zoom }), isle: isleView, fly: flyTo, redraw: scheduleDraw,
+  busy: () => filterFocus() || !!LEMUY.tourLayer.active || !!state.selectedId || !!state.gpsDestId,
+  route: id => { state.selectedId = id; routeSelected(); state.selectedId = null; }
+});
 // Enlaces compartidos: ?lugar=, ?sector=, ?ruta=, ?recorrido=
 (function applyUrlView() {
   const v = URL_VIEW;

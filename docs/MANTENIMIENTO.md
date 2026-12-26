@@ -76,6 +76,8 @@ Si algún día cambia el formato de una clave, crea una nueva (`_v2`) y migra lo
 | `?ver=barcazas` | Abre el panel de barcazas. |
 | `?ver=pasaporte`, `?ver=rutas`, `?ver=emergencias` | Abren esos paneles. |
 | `?ver=comer`, `?ver=dormir`, `?ver=camping`, … | Aplican un acceso rápido o una intención del buscador. |
+| `?ver=eclipse`, `?ver=eclipse-lugares` | Abren el modo «Eclipse 2027» en el simulador o en los lugares para verlo. |
+| `?fecha=2027-02-06T11:50` | Simula otra fecha para el eclipse (cuenta y etapas). También en `/eclipse-2027/`. |
 | `?hora=HH:MM` | Muestra el mapa con la luz y las barcazas de esa hora. Sirve para revisar el amanecer o la noche. |
 | `?desktop=1` | Fuerza la versión de escritorio en un teléfono. |
 

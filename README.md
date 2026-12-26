@@ -37,8 +37,12 @@ node tests/search.test.js
 node tests/e2e.test.js
 ```
 
+```bash
+node tests/eclipse.test.js
+```
+
 - `validate_data.py --pendientes` lista los datos que faltan verificar.
-- `e2e.test.js` necesita el paquete `playwright` con Chromium. Prueba seis tamaños de pantalla, de 360 × 800 a 1920 × 1080.
+- `e2e.test.js` y `eclipse.test.js` necesitan el paquete `playwright` con Chromium. Prueban siete tamaños de pantalla, de 360 × 800 a 2560 × 1440. Con `SIZE=390x844` corren solo uno.
 
 Para ver el sitio en local, sirve la carpeta (por ejemplo `python3 -m http.server`) y abre `http://localhost:8000/`.
 
@@ -46,6 +50,7 @@ Para ver el sitio en local, sirve la carpeta (por ejemplo `python3 -m http.serve
 
 - [`docs/DATOS.md`](docs/DATOS.md): cómo agregar o corregir lugares, fotos, horarios, tarifas, avisos, rutas e insignias.
 - [`docs/MANTENIMIENTO.md`](docs/MANTENIMIENTO.md): flujo de trabajo, versiones de caché, publicación y correcciones de usuarios.
+- [`docs/ECLIPSE.md`](docs/ECLIPSE.md): configuración del eclipse 2027, etapas, horarios y lugares de observación.
 - [`docs/SEO.md`](docs/SEO.md): páginas indexables, criterio de páginas delgadas, sitemap y Search Console.
 - [`docs/PENDIENTES.md`](docs/PENDIENTES.md): información real que falta reunir.
 - [`docs/INFORME.md`](docs/INFORME.md): resumen de la mejora integral, pruebas y comparación antes/después.

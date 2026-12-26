@@ -57,6 +57,8 @@
     at: lightAt, sun,
     // mode: 'auto' | 'dia' | 'noche'. ?hora=HH:MM permite revisar cualquier momento del día.
     get(mode) {
+      // Modo «Eclipse 2027»: siempre de día, y el agua brilla menos y más fría según la parte tapada
+      if (L.ambient.force) { const c = L.ambient.eclipse || 0; return Object.assign(fixed('dia'), { glint: LIGHT.dia.glint.map((v, i) => Math.round(v * (1 - [.16, .1, .02][i] * c))), path: LIGHT.dia.path + .55 * c, foam: 1 - .35 * c }); }
       if (mode === 'dia' || mode === 'noche') return fixed(mode);
       const now = Date.now();
       if (!lit || now - litAt > 6e4) { lit = lightAt(L.ambient.clock ? L.ambient.clock() : new Date(now)); litAt = now; document.documentElement.dataset.luz = lit.phase; }
@@ -197,7 +199,7 @@
       if (moving) { ringKey = ''; return; }
       const key = [cam.x.toFixed(1), cam.y.toFixed(1), cam.z.toFixed(4), cw, ch, lv].join();
       if (key !== ringKey) { if (!ringAt || ringKey) ringAt = now; else ringAt = now; buildRings(cam, cw, ch, lv === 2 ? 4 : 2); ringKey = key; }
-      const inn = lv ? clamp((now - ringAt) / 600, 0, 1) : 1, foam = light.night ? .5 : .85;
+      const inn = lv ? clamp((now - ringAt) / 600, 0, 1) : 1, foam = (light.night ? .5 : .85) * (light.foam || 1);
       c.save();
       rings.forEach((r, i) => {
         const wave = lv ? Math.pow(.5 + .5 * Math.cos(TAU * (now / 6200 + i / 4)), 1.6) : .5;

@@ -4,7 +4,8 @@
 Crea (todas con título, descripción, H1, canonical, Open Graph, JSON-LD y migas):
   /como-llegar/  /barcazas/  /horarios-barcaza-lemuy/  /que-hacer/  /alojamientos/
   /restaurantes/  /camping/  /iglesias-unesco/  /miradores/  /rutas-turisticas/
-  /servicios/  /emergencias/  /calendario-verano/ (con su .ics)  /eclipse-2027/
+  /servicios/  /emergencias/  /calendario-verano/ (con su .ics)
+  /eclipse-2027/ y /en/eclipse-2027/ (con sus .ics; textos en tools/eclipse_pages.py)
   /lugares/<slug>/   /sectores/<slug>/   /rutas/<slug>/
   /404.html  /sitemap.xml  /robots.txt  y redirecciones de alias (p. ej. /playas/).
 
@@ -23,6 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eclipse_pages  # noqa: E402
 import lemuy_data  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -116,30 +118,53 @@ STAYS_NO_MAP = [
     {"name": "Rincón Mari-AnTu", "type": "Cabañas y hospedaje", "sector": "Ichuac", "phone": "+56 9 9218 2357",
      "web": "https://turismo.munipuqueldon.cl/local-comercial/rincon-mari-antu/"},
 ]
-CSS_V = "8"
+CSS_V = "9"
 NAV = [("/como-llegar/", "Cómo llegar"), ("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
 
-def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=None, lead="", hero=None, scripts=()):
-    url = SITE + path
-    crumbs = [("/", "Mapa")] + crumbs
+# Textos fijos de la plantilla. Las páginas en inglés enlazan a las secciones en español.
+UI = {
+    "es": {"lang": "es-CL", "og": "es_CL", "site": "Isla de Lemuy", "map": "Mapa", "skip": "Saltar al contenido", "nav": "Secciones", "crumbs": "Ruta de navegación", "cta": "Abrir el mapa", "links": NAV,
+           "foot": """<p><b>Isla de Lemuy</b> · Comuna de Puqueldón, Archipiélago de Chiloé, Región de Los Lagos.</p>
+    <p>Datos de lugares: Registro de Turismo de la Municipalidad de Puqueldón, OpenStreetMap (© colaboradores de OSM, ODbL) y recopilación de isladelemuy.cl.</p>
+    <p><a href="/">Mapa interactivo</a> · <a href="/como-llegar/">Cómo llegar</a> · <a href="/horarios-barcaza-lemuy/">Horarios de la barcaza</a> · <a href="/servicios/">Servicios</a> · <a href="/sitemap.xml">Mapa del sitio</a></p>"""},
+    "en": {"lang": "en", "og": "en_US", "site": "Lemuy Island", "map": "Map", "skip": "Skip to content", "nav": "Sections", "crumbs": "Breadcrumb", "cta": "Open the map",
+           "links": [("/como-llegar/", "Getting there"), ("/barcazas/", "Ferries"), ("/alojamientos/", "Where to stay"), ("/restaurantes/", "Where to eat"), ("/que-hacer/", "Things to do"), ("/emergencias/", "Emergencies")],
+           "foot": """<p><b>Lemuy Island</b> · Puqueldón, Chiloé Archipelago, Los Lagos Region, Chile.</p>
+    <p>Place data: tourism register of the Municipality of Puqueldón, OpenStreetMap (© OSM contributors, ODbL) and isladelemuy.cl. The rest of the site is in Spanish.</p>
+    <p><a href="/">Interactive map</a> · <a href="/como-llegar/">Getting there</a> · <a href="/horarios-barcaza-lemuy/">Ferry timetable</a> · <a href="/servicios/">Services</a></p>"""},
+}
+
+
+def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=None, lead="", hero=None, scripts=(), head=None, css=(), lang="es", alternates=(), img_alt=""):
+    """head reemplaza el H1 y la bajada por una portada propia. alternates: [(hreflang, ruta)]."""
+    url, ui = SITE + path, UI[lang]
+    crumbs = [("/", ui["map"])] + crumbs
     bc_ld = {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (u, n) in enumerate(crumbs)]}
     graph = [{"@type": "WebPage", "@id": url + "#pagina", "url": url, "name": title, "description": desc,
-              "inLanguage": "es-CL", "isPartOf": {"@id": SITE + "/#website"}}, bc_ld] + (ld or [])
+              "inLanguage": ui["lang"], "isPartOf": {"@id": SITE + "/#website"}}, bc_ld] + (ld or [])
     ld_json = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
     crumbs_html = " <span aria-hidden=\"true\">›</span> ".join(
         f'<a href="{e(u)}">{e(n)}</a>' if i < len(crumbs) - 1 else f'<span aria-current="page">{e(n)}</span>'
         for i, (u, n) in enumerate(crumbs))
-    nav = "".join(f'<a href="{u}"{" aria-current=\"page\"" if u == path else ""}>{e(n)}</a>' for u, n in NAV)
-    head = f"<h1>{e(h1)}</h1>\n  " + (f'<p class="lead">{lead}</p>' if lead else "")
+    nav = "".join(f'<a href="{u}"{" aria-current=\"page\"" if u == path else ""}>{e(n)}</a>' for u, n in ui["links"])
+    if not head:
+        head = f"<h1>{e(h1)}</h1>\n  " + (f'<p class="lead">{lead}</p>' if lead else "")
     if hero:  # portada a todo el ancho: fondo + título + contenido extra
         head = f'<div class="hx {hero.get("cls", "")}">{hero["bg"]}<div class="hx-t"><h1>{e(h1)}</h1><p class="lead">{lead}</p>{hero.get("extra", "")}</div></div>'
     js = "".join(f'<script src="{s}" defer></script>\n' for s in scripts)
     img = og_image or SITE + "/assets/og-image.jpg"
+    extra = "".join(f'<link rel="alternate" hreflang="{h}" href="{SITE}{u}">\n' for h, u in alternates)
+    extra += "".join(f'<meta property="og:locale:alternate" content="{x["og"]}">\n' for k, x in UI.items() if alternates and k != lang)
+    if img_alt:
+        extra += f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{e(img_alt)}">\n'
+    styles = "".join(f'\n<link rel="stylesheet" href="{x}">' for x in css)
+    # Cambio de idioma, a la vista junto a las migas
+    swap = next((f'<a class="lang" href="{u}" hreflang="{h}" lang="{h}">{"English version" if h == "en" else "Versión en español"}</a>' for h, u in alternates if u != path and h != "x-default"), "")
     return f"""<!DOCTYPE html>
-<html lang="es-CL">
+<html lang="{ui["lang"]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -148,39 +173,37 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
 <link rel="canonical" href="{e(url)}">
 {'<meta name="robots" content="noindex, follow">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">'}
 <meta property="og:type" content="website">
-<meta property="og:locale" content="es_CL">
-<meta property="og:site_name" content="Isla de Lemuy">
+<meta property="og:locale" content="{ui["og"]}">
+<meta property="og:site_name" content="{ui["site"]}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:image" content="{e(img)}">
-<meta name="twitter:card" content="summary_large_image">
+{extra}<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbf7ec">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="preload" href="/assets/fonts/sanchez-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/pages.css?v={CSS_V}">
+<link rel="stylesheet" href="/assets/pages.css?v={CSS_V}">{styles}
 <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
-<a class="skip" href="#contenido">Saltar al contenido</a>
+<a class="skip" href="#contenido">{ui["skip"]}</a>
 <header class="top">
-  <a class="brand" href="/"><img src="/assets/favicon.svg?v=4" alt="" width="28" height="28"><span>Isla de Lemuy</span></a>
-  <nav class="nav" aria-label="Secciones">{nav}</nav>
-  <a class="cta" href="/">Abrir el mapa</a>
+  <a class="brand" href="/"><img src="/assets/favicon.svg?v=4" alt="" width="28" height="28"><span>{ui["site"]}</span></a>
+  <nav class="nav" aria-label="{ui["nav"]}">{nav}</nav>
+  <a class="cta" href="/">{ui["cta"]}</a>
 </header>
 <main id="contenido" class="wrap">
-  <nav class="crumbs" aria-label="Ruta de navegación">{crumbs_html}</nav>
+  {swap}<nav class="crumbs" aria-label="{ui["crumbs"]}">{crumbs_html}</nav>
   {head}
   {body}
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p><b>Isla de Lemuy</b> · Comuna de Puqueldón, Archipiélago de Chiloé, Región de Los Lagos.</p>
-    <p>Datos de lugares: Registro de Turismo de la Municipalidad de Puqueldón, OpenStreetMap (© colaboradores de OSM, ODbL) y recopilación de isladelemuy.cl.</p>
-    <p><a href="/">Mapa interactivo</a> · <a href="/como-llegar/">Cómo llegar</a> · <a href="/horarios-barcaza-lemuy/">Horarios de la barcaza</a> · <a href="/servicios/">Servicios</a> · <a href="/sitemap.xml">Mapa del sitio</a></p>
+    {ui["foot"]}
   </div>
 </footer>
 {js}</body>
@@ -638,7 +661,8 @@ def theme_pages():
 
 # ------------------------------------------------- calendario y eclipse
 EVENTS = D["events"]
-ECL = D["eclipse"]
+ASTRO = D["eclipseAstro"]  # generado por tools/calc_eclipse.py
+HORAS = ASTRO["labels"]
 DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 CAL_PATH, ECL_PATH = "/calendario-verano/", "/eclipse-2027/"
 ICS_PATH = f"{CAL_PATH}isla-lemuy-{EVENTS['slug']}.ics"
@@ -737,14 +761,10 @@ def ics():
               "SUMMARY:" + esc(x["name"]), "LOCATION:" + esc((x["place"] + ", " if x.get("place") else "") + "Isla Lemuy, Puqueldón, Chile"),
               "DESCRIPTION:" + esc(f"Organiza: {x['organizer']}. Confirma lugar y hora antes de viajar."),
               f"URL:{SITE}{CAL_PATH}#{x['id']}", "END:VEVENT"]
-    d = ECL["date"].replace("-", "")
-
-    def utc(hm):  # Chile continental en verano: UTC-3
-        t = datetime.datetime.fromisoformat(f"{ECL['date']}T{hm}") + datetime.timedelta(hours=3)
-        return t.strftime("%Y%m%dT%H%M%SZ")
-    L += ["BEGIN:VEVENT", f"UID:eclipse-{d}@isladelemuy.cl", f"DTSTAMP:{stamp}", f"DTSTART:{utc(ECL['partialStart'])}",
-          f"DTEND:{utc(ECL['partialEnd'])}", "SUMMARY:Eclipse solar anular en Isla Lemuy", "LOCATION:Isla Lemuy\\, Puqueldón\\, Chile",
-          "DESCRIPTION:" + esc(f"Anillo de fuego de {ECL['ringStart']} a {ECL['ringEnd']}. Nunca mires al Sol sin lentes certificados ISO 12312-2."),
+    z = {k: ASTRO[k].replace("-", "").replace(":", "") for k in ("c1", "c4")}
+    L += ["BEGIN:VEVENT", "UID:eclipse-20270206@isladelemuy.cl", f"DTSTAMP:{stamp}", f"DTSTART:{z['c1']}",
+          f"DTEND:{z['c4']}", "SUMMARY:Eclipse solar anular en Isla Lemuy", "LOCATION:Isla Lemuy\\, Puqueldón\\, Chile",
+          "DESCRIPTION:" + esc(f"Anillo de fuego de {HORAS['c2']} a {HORAS['c3']}. Nunca mires al Sol sin lentes certificados ISO 12312-2."),
           f"URL:{SITE}{ECL_PATH}", "END:VEVENT", "END:VCALENDAR"]
     return "\r\n".join(ics_fold(x) for x in L) + "\r\n"
 
@@ -786,7 +806,7 @@ def event_pages():
     chips = ('<div class="fil" role="group" aria-label="Filtrar actividades" hidden><button type="button" data-f="" aria-pressed="true">Todas</button>'
              + "".join(f'<button type="button" class="t-{t}" data-f="{t}" aria-pressed="false">{EV_TYPES[t]}</button>' for t in types) + "</div>")
     body = f"""
-<a class="ecl" href="{ECL_PATH}"><i aria-hidden="true"></i><span><b>6 de febrero: eclipse anillo de fuego</b><span>Se verá desde toda la isla, con el anillo de {ECL["ringStart"]} a {ECL["ringEnd"]}. Horarios y cómo mirarlo sin riesgo.</span></span></a>
+<a class="ecl" href="{ECL_PATH}"><i aria-hidden="true"></i><span><b>6 de febrero: eclipse anillo de fuego</b><span>Se verá desde toda la isla, con el anillo de {HORAS["c2"]} a {HORAS["c3"]}. Horarios y cómo mirarlo sin riesgo.</span></span></a>
 <div class="actions">{map_btn(ICS_PATH, "Agregar todo a mi calendario")}{map_btn("/horarios-barcaza-lemuy/", "Horario de la barcaza")}{map_btn("/alojamientos/", "Dónde alojar")}</div>
 {chips}
 {secs}
@@ -803,72 +823,11 @@ def event_pages():
          [("/que-hacer/", "Qué hacer"), (CAL_PATH, f"Calendario {EVENTS['season'].lower()}")],
          ld=[ev_ld(x) for x in items] + [faq_ld], og_image=SITE + "/assets/og-calendario.jpg",
          lead=f"{len(items)} fiestas costumbristas, mingas, peñas y festivales en la comuna de Puqueldón, del {span}.",
-         hero=hero, scripts=["/assets/js/calendar.js?v=1"]))
+         hero=hero, scripts=["/assets/js/calendar.js?v=2"]))
 
-    # Eclipse
-    faq_html, faq_ld = faq([
-        ("¿A qué hora es el eclipse del 6 de febrero de 2027 en Chiloé?",
-         f"En Isla Lemuy la fase parcial empieza a las {ECL['partialStart']}, el anillo se ve de {ECL['ringStart']} a {ECL['ringEnd']}, con el máximo a las {ECL['max']}, "
-         f"y todo termina a las {ECL['partialEnd']} (hora de Chile continental)."),
-        ("¿Se verá el anillo de fuego desde Isla Lemuy?",
-         "Sí. Toda la isla está dentro de la franja donde el eclipse es anular, siempre que el cielo esté despejado."),
-        ("¿Se hará de noche?",
-         f"No. La Luna tapará cerca del {ECL['coverage']} % del disco solar, así que la luz bajará, pero seguirá siendo de día."),
-        ("¿Puedo mirar el eclipse sin lentes durante el anillo?",
-         "No. En un eclipse anular el Sol nunca queda cubierto por completo, así que no hay ningún momento seguro para mirarlo sin protección."),
-        ("¿Sirven los lentes de sol?",
-         "No, aunque sean muy oscuros. Se necesitan lentes para eclipse que cumplan la norma ISO 12312-2."),
-    ])
-    views = [BY_ID[i] for i in ("osm_w1355909261", "c_cos1", "c_par8", "c_par7") if i in BY_ID]
-    gal = "".join(f'<li><img src="/assets/fotos/{f}.webp" alt="{e(t)}" width="960" height="600" loading="lazy" decoding="async"><span>{e(t)}</span></li>'
-                  for f, t in (("detif-playa", "Costa cerca de Detif"), ("puqueldon-campos", "Campos de Puqueldón"), ("aldachildo-costa", "Bahía de Aldachildo")))
-    body = f"""
-<p class="muted cap">Imagen de portada: fotomontaje sobre una foto de la costa cerca de Detif. El Sol se verá mucho más pequeño y no se puede mirar sin protección.</p>
-<div class="warn"><b>Nunca mires al Sol sin protección, tampoco durante el anillo.</b> Usa lentes para eclipse con norma ISO 12312-2. Los lentes de sol no sirven.</div>
-<section class="sim" aria-labelledby="simH"><h2 id="simH">Mira cómo se verá desde Puqueldón</h2>
-<div class="sim-g"><div class="sim-v"><canvas id="sim" width="640" height="400" role="img" aria-label="Simulación de la Luna pasando frente al Sol, visto con filtro solar"></canvas>
-<p class="sim-r" aria-live="off"><b id="simT">{ECL["max"]}</b> <span id="simP">Anillo de fuego</span></p></div>
-<figure class="sim-l"><img id="simL" src="/assets/fotos/puqueldon-bahia.webp" alt="Puqueldón y su bahía desde el aire" width="960" height="600" decoding="async"><figcaption>La luz en la isla</figcaption></figure></div>
-<div class="sim-c"><button type="button" class="btn" id="simB">Reproducir</button><label class="sr" for="simS">Hora del eclipse</label><input type="range" id="simS" min="20" max="212" step="0.25" value="112"></div>
-<p class="muted">Así se ve el Sol con lentes para eclipse o filtro solar. Mueve la barra para avanzar la hora. La posición de la Luna está calculada; las manchas del Sol y la baja de luz son una aproximación. Foto: isladelemuy.cl.</p>
-<script type="application/json" id="simD">{json.dumps({"path": ECL["path"], "ratio": ECL["ratio"], "ring": [ECL["ringStart"], ECL["ringEnd"]]}, separators=(",", ":"))}</script></section>
-<section><h2>Horario del eclipse en Isla Lemuy</h2>
-<table class="tar phases"><caption>Sábado 6 de febrero de 2027, hora de Chile continental</caption><tbody>
-<tr><th scope="row">Empieza la fase parcial</th><td>{ECL["partialStart"]}</td></tr>
-<tr><th scope="row">Aparece el anillo de fuego</th><td>{ECL["ringStart"]}</td></tr>
-<tr><th scope="row">Máximo del eclipse</th><td>{ECL["max"]}</td></tr>
-<tr><th scope="row">Termina el anillo</th><td>{ECL["ringEnd"]}</td></tr>
-<tr><th scope="row">Termina el eclipse</th><td>{ECL["partialEnd"]}</td></tr></tbody></table>
-<p>El anillo dura {e(ECL["ringDuration"])}. En el máximo, la Luna tapa cerca del {ECL["coverage"]} % del disco solar.</p>
-<p class="muted">Horas aproximadas al minuto, calculadas para los sectores de la isla. Coinciden con las que publica la <a href="{e(ECL["source"])}" rel="noopener">Municipalidad de Chonchi</a>, al otro lado del canal.</p></section>
-<section><h2>Dónde verlo en la isla</h2>
-<p>El anillo se ve desde todos los sectores, así que lo importante es tener cielo despejado hacia el <b>{e(ECL["direction"])}</b>. El Sol estará a unos {ECL["altitude"]}° de altura, algo más arriba de la mitad entre el horizonte y lo más alto del cielo. Elige un lugar abierto, sin árboles ni cerros cerca. En Chiloé puede estar nublado incluso en verano: revisa el pronóstico el día anterior.</p>
-<ul class="gal">{gal}</ul>
-<p class="muted">La isla desde el aire. Fotos: isladelemuy.cl.</p>
-{cards(views)}</section>
-<section><h2>Después del eclipse: la minga de Liucura</h2>
-<img class="wide" src="/assets/ilustraciones/minga-casa.svg" alt="Ilustración de una casa chilota trasladada sobre troncos y tirada con cuerdas" width="640" height="400" loading="lazy">
-<p>Ese mismo sábado se realiza la <a href="{CAL_PATH}#{minga["id"]}">{e(minga["name"])}</a>. En esta tradición chilota los vecinos se juntan para trasladar una casa entera. El domingo 7 siguen la aserradura a brazos en Lincay y la trilla a yegua suelta en San Agustín.</p>
-<div class="actions">{map_btn(CAL_PATH, "Ver el calendario completo")}{map_btn(ICS_PATH, "Agregar todo a mi calendario")}</div></section>
-<section><h2>Cómo mirarlo sin dañar la vista</h2><ul class="plain">
-<li>Ponte los lentes antes de mirar al Sol y aparta la vista antes de sacártelos.</li>
-<li>Revisa que los lentes no estén rayados ni rotos, y acompaña siempre a niños y niñas.</li>
-<li>No mires por cámaras, binoculares ni telescopios sin un filtro solar puesto delante del lente. Los lentes para eclipse no reemplazan ese filtro.</li>
-<li>Sin lentes puedes verlo proyectado: de espaldas al Sol, deja pasar la luz por un agujero pequeño en un cartón y mira la imagen en el suelo o en una hoja.</li></ul>
-<p class="muted">Fuente: <a href="{e(ECL["safetySource"])}" rel="noopener">NASA, seguridad en eclipses</a> (en inglés).</p></section>
-<section><h2>Cómo llegar ese día</h2>
-<p>A la isla se cruza en barcaza desde Huicha, a 4 km de Chonchi. El eclipse empieza a las {ECL["partialStart"]}, así que conviene cruzar temprano o alojar la noche anterior.</p>
-<div class="actions">{map_btn("/horarios-barcaza-lemuy/", "Horario de la barcaza")}{map_btn("/alojamientos/", "Dónde alojar")}{map_btn("/como-llegar/", "Cómo llegar")}</div></section>
-{faq_html}"""
-    emit(ECL_PATH, page(ECL_PATH, "Eclipse 6 de febrero 2027 en Chiloé: horario en Isla Lemuy",
-         f"Eclipse solar anular en Isla Lemuy, Chiloé: anillo de fuego de {ECL['ringStart']} a {ECL['ringEnd']} el 6 de febrero de 2027. Horario, dónde verlo y cómo mirarlo sin riesgo.",
-         "Eclipse anillo de fuego en Isla Lemuy", body,
-         [(CAL_PATH, f"Calendario {EVENTS['season'].lower()}"), (ECL_PATH, "Eclipse 2027")],
-         ld=[faq_ld], og_image=SITE + "/assets/og-eclipse.jpg",
-         lead="El sábado 6 de febrero de 2027 un eclipse solar anular se verá desde toda la isla, cerca del mediodía.",
-         hero={"cls": "hx-e", "bg": '<img class="on" src="/assets/fotos/eclipse-montaje-1600.webp" alt="" width="1600" height="1000" fetchpriority="high">',
-               "extra": f'<p class="cd" id="cd" data-to="{ECL["date"]}T{ECL["ringStart"]}:00-03:00" hidden></p>'},
-         scripts=["/assets/js/calendar.js?v=1", "/assets/js/eclipse-sim.js?v=2"]))
+    # Eclipse, en español y en inglés
+    for lang in ("es", "en"):
+        eclipse_pages.build(sys.modules[__name__], lang)
 
 
 def tour_media(t):
@@ -1009,6 +968,7 @@ REDIRECTS = {
     "/eventos/": "/calendario-verano/",
     "/fiestas-costumbristas/": "/calendario-verano/",
     "/eclipse/": "/eclipse-2027/",
+    "/en/": "/en/eclipse-2027/",
     "/playas/": "/miradores/#playas",
     "/horarios-barcaza/": "/horarios-barcaza-lemuy/",
     "/ferry/": "/barcazas/",
@@ -1064,9 +1024,11 @@ def main():
         if src not in seen:
             f.write_text(redirect_html(to), encoding="utf-8")
     (ROOT / ICS_PATH.strip("/")).write_bytes(ics().encode("utf-8"))
+    for lang, dest in eclipse_pages.ICS.items():
+        (ROOT / dest.strip("/")).write_bytes(eclipse_pages.ics(sys.modules[__name__], lang).encode("utf-8"))
     (ROOT / "404.html").write_text(not_found(), encoding="utf-8")
 
-    urls = [("/", "1.0", "weekly")] + [(p, "0.8" if p.count("/") == 2 else "0.6", "monthly") for p, _, ok in OUT if ok]
+    urls = [("/", "1.0", "weekly")] + [(p, "0.8" if p.count("/") == 2 or p.startswith("/en/") else "0.6", "monthly") for p, _, ok in OUT if ok]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr, cf in urls:
         sm.append(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority></url>")
