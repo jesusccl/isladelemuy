@@ -272,6 +272,16 @@ html { touch-action: manipulation; }
 .lm-about-p { font-size: 12.5px; line-height: 1.55; color: var(--sb-ink-2, #44515e); margin: 0 0 8px; }
 .lm-about-h { font-size: 12.5px; font-weight: 700; color: var(--sb-ink, #26221d); margin: 10px 0 3px; }
 .lm-about-p a { color: var(--sb-sea, #0e7490); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.lm-dir { border-top: 1px solid var(--sb-line, rgba(0,0,0,.08)); font-size: 12.5px; line-height: 1.5; color: var(--sb-ink-2, #44515e); }
+.lm-dir summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-weight: 600; color: var(--sb-ink, #26221d); }
+.lm-dir summary::-webkit-details-marker { display: none; }
+.lm-dir summary::after { content: "+"; font-size: 17px; color: var(--sb-ink-3, #6b7785); }
+.lm-dir[open] summary::after { content: "–"; }
+.lm-dir summary small { margin-left: auto; font-weight: 400; color: var(--sb-ink-3, #6b7785); }
+.lm-dir h4 { margin: 4px 0 2px; font-size: 12.5px; font-weight: 700; color: var(--sb-ink, #26221d); }
+.lm-dir ul { margin: 0 0 10px; padding-left: 16px; list-style: disc; }
+.lm-dir li { margin: 0 0 5px; }
+.lm-dir a { color: var(--sb-sea, #0e7490); }
 .lm-about-links { font-size: 12.5px; line-height: 1.7; color: var(--sb-ink-3, #6b7785); margin: 0; }
 .lm-about-links a { color: var(--sb-sea, #0e7490); font-weight: 600; text-decoration: none; }
 .lm-about-links a:hover, .lm-about-links a:focus-visible { text-decoration: underline; }

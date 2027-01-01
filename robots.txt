@@ -3,5 +3,6 @@ Allow: /
 Disallow: /ais-worker/
 Disallow: /tools/
 Disallow: /tests/
+Disallow: /docs/
 
 Sitemap: https://isladelemuy.cl/sitemap.xml

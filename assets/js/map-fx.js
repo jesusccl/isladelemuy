@@ -80,7 +80,7 @@
   const lean = !!net.saveData || /(^|-)2g/.test(net.effectiveType || '');
   let off = false; try { off = localStorage.getItem(FXKEY) === 'off'; } catch (_) {}
   let cap = lean || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ? 1 : 2;
-  const slow = [];
+  const slow = []; let jam = 0;
   L.motion = {
     lean,
     get level() { return off || still.matches ? 0 : cap; },
@@ -88,16 +88,25 @@
     toggle() { off = !off; try { off ? localStorage.setItem(FXKEY, 'off') : localStorage.removeItem(FXKEY); } catch (_) {} return !off; },
     // Tiempo entre cuadros seguidos (en vuelo de cámara o en reposo)
     frame(ms, limit) {
-      if (ms > 400 || document.hidden) return;
+      if (document.hidden) return;
+      // Equipo muy exigido: con 4 cuadros seguidos lentísimos baja al tiro, sin esperar los 16 de la muestra
+      jam = ms > limit * 4 ? jam + 1 : 0;
+      if (jam >= 4 && cap > 0) { cap--; jam = 0; slow.length = 0; return; }
+      if (ms > 400) return;
       slow.push(ms > limit ? 1 : 0);
-      if (slow.length > 30) slow.shift();
-      if (slow.length === 30 && slow.reduce((a, b) => a + b) > 17 && cap > 0) { cap--; slow.length = 0; }
+      if (slow.length > 16) slow.shift();
+      if (slow.length === 16 && slow.reduce((a, b) => a + b) > 9 && cap > 0) { cap--; slow.length = 0; }
     },
     // En reposo: cuánto tarda el teléfono en entregar el cuadro siguiente (incluye pintar)
     rest(start) { requestAnimationFrame(t => this.frame(t - start, 45)); },
+    // La animación de fondo parte cuando la página terminó de cargar y el equipo está libre
+    ready: false,
     // ¿Toca animar en este pulso? (pulso cada 66 ms; con barcazas a la vista y nivel 0, cada 5 s)
-    beat(n, ferry) { const l = this.level; return l === 2 ? true : l === 1 ? n % 2 === 0 : ferry && n % 76 === 0; }
+    beat(n, ferry) { if (!this.ready) return false; const l = this.level; return l === 2 ? true : l === 1 ? n % 2 === 0 : ferry && n % 76 === 0; }
   };
+
+  const wake = () => { L.motion.ready = true; }, idle = () => window.requestIdleCallback ? requestIdleCallback(wake, { timeout: 1500 }) : setTimeout(wake, 300);
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 
   // ------------------------------------------------------- vuelo de cámara
   // Trayectoria de van Wijk y Nuij: en tramos largos se aleja un poco, viaja y se acerca.

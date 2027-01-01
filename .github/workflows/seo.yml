@@ -1,0 +1,30 @@
+# Revisa el sitio en cada pull request y en main. No publica ni detiene la publicación:
+# GitHub Pages sigue saliendo de main. Los avisos menores se muestran, pero no fallan.
+name: Revisión SEO
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Datos
+        run: python3 tools/validate_data.py
+      - name: Auditoría SEO
+        run: npm run --silent seo:audit -- --avisos
+      - name: Páginas al día con los datos
+        run: |
+          npm run --silent build
+          if ! git diff --quiet -- . ':!tools/src/lastmod.json' ':!sitemap.xml'; then
+            echo "::warning::Hay páginas sin regenerar. Ejecuta: npm run build"
+            git diff --stat
+          fi
