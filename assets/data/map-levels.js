@@ -9,7 +9,7 @@
 var LEMUY = window.LEMUY = window.LEMUY || {};
 LEMUY.mapLevels = /*JSON*/{
  "emblems": ["c_igl1", "c_igl2", "c_igl3", "c_par8"],
- "highlights": ["c_par4", "osm_w1355909261", "osm_n5330009021", "muni_16", "c_zoi8"],
+ "highlights": ["c_par4", "c_act1", "osm_n5330009021", "muni_16", "c_zoi8"],
  "towns": [
   { "text": "PUQUELDÓN", "sector": "Puqueldón" },
   { "text": "ALDACHILDO", "sector": "Aldachildo" },

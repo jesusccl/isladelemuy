@@ -358,11 +358,6 @@ LEMUY.photos = /*JSON*/{
    "Canal Quehui, frente al sector Marico",
    true
   ],
-  "osm_w1355909261": [
-   "sur_lemuy",
-   "Costa sur de Lemuy",
-   true
-  ],
   "c_cem2": [
    "aldachildo_vista",
    "Aldachildo y su cementerio"

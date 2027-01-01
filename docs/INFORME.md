@@ -54,7 +54,7 @@ Rama `claude/pensive-sagan-0kcpd9`. El punto de restauración es `main` en f3a9c
 - **Tarifas contradictorias:** la ficha del muelle decía «~$3.000–$4.000» y el panel decía $2.950. Ahora hay una sola fuente (`ferry.js`).
 - **Afirmaciones no verificables:** se quitaron «Itinerario oficial … sincronizado», «3 de 3 naves operando», «AIS en vivo», «Vigentes desde 01 mar 2026» y el punto verde parpadeante que sugería una señal en vivo.
 - **Rótulos ambiguos:** «H→L / L→H» se reemplazó por «A Lemuy / A Chiloé».
-- **Categoría errónea:** Playa Guiñae estaba clasificada como otra categoría; ahora está en playas y miradores, con tipo «Playa».
+- **Categoría errónea:** Playa Hueñay estaba clasificada como otra categoría; ahora está en playas y miradores, con tipo «Playa».
 - **Nombre repetido:** había dos botones «Explorar» con funciones distintas; ahora uno se llama «Lugares».
 - **Vista inicial:** antes abría en el sector de las barcazas; ahora muestra toda la isla, salvo que haya un enlace o una vista guardada.
 - **Pasaporte del celular:** contaba los pines personalizados (41 en vez de 40 lugares).
