@@ -54,14 +54,14 @@ python3 tools/validate_data.py --pendientes
  - Capilla de Liucura (Liucura): descripción, fecha de verificación
  - Iglesia San Agustín (San Agustín): descripción, fecha de verificación
  - Camping La Granjita (Lincay): descripción, teléfono, horario, foto con licencia, fecha de verificación
- - Playa Guiñae (Detif): descripción, foto con licencia, fecha de verificación
+ - Playa Hueñay (Detif): foto con licencia, fecha de verificación
  - Lemuyess (Puqueldón): descripción, teléfono, horario, foto con licencia, fecha de verificación
  - Fogón Playa Hueñay (Detif): descripción, teléfono, horario, fecha de verificación
  - Animita Manuel Mansilla (San Agustín): descripción, foto con licencia, fecha de verificación
  - Wild Camp (Detif): descripción, teléfono, horario, foto con licencia, fecha de verificación
  - Lodge la guarida del trauco (Hueñoco / Pindal): descripción, teléfono, horario, foto con licencia, fecha de verificación
  - Iglesia de Lincay (Lincay): descripción, fecha de verificación
- - Mirador Liucura (Liucura): descripción, fecha de verificación
+ - Minga de Tiradura de Casa de Liucura (Liucura): foto con licencia, lugar exacto de la actividad
 
 «Fecha de verificación» significa registrar en `verifiedAt` cuándo se confirmó el dato en terreno o con el establecimiento.
 

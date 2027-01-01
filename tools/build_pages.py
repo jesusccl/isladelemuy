@@ -301,7 +301,9 @@ def place_ld(p):
          "address": {"@type": "PostalAddress", "addressLocality": p.get("sector") or "Isla Lemuy",
                      "addressRegion": "Los Lagos", "addressCountry": "CL"},
          "containedInPlace": {"@type": "Place", "name": "Isla de Lemuy, Puqueldón"}}
-    if p.get("address"):
+    if p.get("approx"):  # punto referencial: sin coordenadas ni dirección exactas
+        del o["geo"]
+    elif p.get("address"):
         o["address"]["streetAddress"] = p["address"]
     if has_desc(p):
         o["description"] = p["desc"]
@@ -780,7 +782,8 @@ def ev_ld(x):
            "address": {"@type": "PostalAddress", "addressLocality": "Puqueldón", "addressRegion": "Los Lagos", "addressCountry": "CL"}}
     if x.get("placeId"):
         p = BY_ID[x["placeId"]]
-        loc["geo"] = {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]}
+        if not p.get("approx"):  # punto referencial: no se publica como ubicación exacta
+            loc["geo"] = {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]}
     return {"@type": "Event", "@id": f"{SITE}{CAL_PATH}#{x['id']}", "name": x["name"], "url": f"{SITE}{CAL_PATH}#{x['id']}",
             "startDate": a.isoformat(), "endDate": b.isoformat(), "location": loc,
             "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
@@ -1023,6 +1026,8 @@ def tour_pages():
 
 
 REDIRECTS = {
+    "/lugares/playa-guinae/": "/lugares/playa-huenay/",  # nombre corregido
+    "/lugares/mirador-liucura/": "/lugares/minga-tiradura-de-casa-liucura/",
     "/eventos/": "/calendario-verano/",
     "/fiestas-costumbristas/": "/calendario-verano/",
     "/eclipse/": "/eclipse-2027/",

@@ -61,6 +61,7 @@
     plaza: '<circle cx="11.5" cy="10.5" r="8" fill="' + LEAF + '"/>' + l('M11.5 15v13', WOOD, 2.6) + p('M17 17h12.5v2.4H17zM17 21h12.5v2.6H17z', '#94683f') + l('M19 23.5V28M27.5 23.5V28', WOOD, 2),
     cementerio: p('M4 28.5q12-7 24 0z', LIGHT) + p('M14 5h4v5h5v3.8h-5V26h-4V13.8H9V10h5z', '#7d786c'),
     animita: p('M7.5 17L16 10l8.5 7v11.5h-17z', WALL) + p('M5.3 18.2L16 9l10.7 9.2-1.6 1.7L16 12.3 6.9 19.9z', '#4d6e7c') + l('M16 9V3.5M13.8 5.3h4.4', DARK, 1.6) + p('M12.8 28.5v-5a3.2 3.2 0 0 1 6.4 0v5z', DARK) + l('M16 27.5v-2', '#e0a24a', 2),
+    minga: p('M6.5 13h17v9.5h-17z', '#d9a441') + p('M3.8 13.8L8.8 5h12.4l5 8.8z', '#4a5a63') + p('M13 16h4.2v6.5H13z', '#3f7f94') + p('M3.5 22.5h23v2.4h-23z', WOOD) + l('M26 23.7l4.5 2.6', DARK, 1.7) + [7, 15, 23].map(x => `<circle cx="${x}" cy="27" r="2.3" fill="${WOOD}"/>`).join(''),
     pin: p('M16 2.5a9.5 9.5 0 0 1 9.5 9.5c0 6.5-9.5 17-9.5 17S6.5 18.5 6.5 12A9.5 9.5 0 0 1 16 2.5z', '#b65c38') + '<circle cx="16" cy="12" r="3.6" fill="' + HALO + '"/>'
   };
 
@@ -69,7 +70,7 @@
   const RULES = {
     iglesias: [[/puqueld[oó]n/i, k('parroquia', 2, 1, 'patrimonio')], [/./, k('capilla', 2, 1, 'patrimonio')]],
     ferry_muelles: [[/transbordador/i, k('transbordador', 3, 0, 'transporte')], [/rampa/i, k('transbordador', 3, 1, 'transporte')], [/#\d/, k('muelle', 2, 2, 'transporte')], [/./, k('muelle', 2, 1, 'transporte')]],
-    cultura: [[/cementerio/i, k('cementerio', 2, 2, 'patrimonio')], [/animita/i, k('animita', 2, 2, 'patrimonio')], [/eventos/i, k('fiesta', 3, 2, 'patrimonio')], [/./, k('telar', 3, 2, 'patrimonio')]],
+    cultura: [[/minga|tiradura/i, k('minga', 2, 1, 'patrimonio')], [/cementerio/i, k('cementerio', 2, 2, 'patrimonio')], [/animita/i, k('animita', 2, 2, 'patrimonio')], [/eventos/i, k('fiesta', 3, 2, 'patrimonio')], [/./, k('telar', 3, 2, 'patrimonio')]],
     parques_miradores: [[/^punta/i, k('punta', 2, 1, 'naturaleza')], [/playa/i, k('playa', 2, 1, 'naturaleza')], [/laguna/i, k('laguna', 2, 1, 'naturaleza')], [/plaza/i, k('plaza', 2, 1, 'naturaleza')], [/mirador|costanera/i, k('mirador', 2, 1, 'naturaleza')], [/./, k('bosque', 2, 1, 'naturaleza')]],
     restaurantes: [[/caf[eé]/i, k('cafe', 3, 2, 'gastronomia')], [/./, k('comida', 3, 2, 'gastronomia')]],
     cabanas: [[/./, k('cama', 3, 2, 'alojamiento')]], campings: [[/./, k('carpa', 3, 2, 'alojamiento')]],

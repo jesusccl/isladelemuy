@@ -30,7 +30,7 @@ LEMUY.searchIntents = /*JSON*/[
  { "id": "miradores", "label": "Playas y miradores", "cats": ["parques_miradores"],
    "terms": ["mirador", "vista", "playa", "punta", "cabo", "parque", "reserva", "laguna", "naturaleza", "sendero", "trekking", "paisaje", "costanera", "plaza", "atardecer", "bosque"] },
  { "id": "cultura", "label": "Mitología y cultura", "cats": ["cultura"],
-   "terms": ["cultura", "mitologia", "mito", "leyenda", "brujo", "brujos", "trauco", "caleuche", "artesania", "tradicion", "cementerio"] },
+   "terms": ["cultura", "mitologia", "mito", "leyenda", "brujo", "brujos", "trauco", "caleuche", "artesania", "tradicion", "minga", "tiradura", "tiradura de casa", "fiesta costumbrista", "cementerio"] },
  { "id": "bencina", "label": "Bencinera", "cats": ["bencineras"],
    "terms": ["bencina", "bencinera", "combustible", "gasolina", "diesel", "petroleo", "servicentro", "estacion de servicio", "cargar bencina"] },
  { "id": "almacen", "label": "Almacenes y supermercados", "cats": ["negocios"],

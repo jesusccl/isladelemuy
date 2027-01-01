@@ -303,6 +303,15 @@
       return g;
     },
     galpon: () => house('#a9472f', '#6b6860', g => g.face([[-7, 9, 0], [4, 9, 0], [4, 9, 10], [-7, 9, 10]], '#5a2f20').line([[-7, 9, 0], [4, 9, 10]], C.crema, .9, .8).line([[4, 9, 0], [-7, 9, 10]], C.crema, .9, .8)),
+    // Tiradura de casa: la casa completa sobre troncos, con la cuerda hacia adelante
+    minga: () => {
+      const g = pen().shadow(36, 14, 5, 3), z = 6;
+      for (const x of [-15, -5, 5, 15]) g.box(x - 2, -13, 0, x + 2, 15, 3.4, '#6d5138');
+      g.box(-19, 7, 3.4, 21, 10, z, '#7d5d3f').box(-15, -9, z, 15, 9, z + 15, C.ocre).boards(-15, -9, 15, 9, z, z + 15, 2.4, .24);
+      g.win(-11, -5, z + 5, z + 11, 9, '#f3e6c4').win(6, 12, z + 5, z + 11, 9, '#f3e6c4').face([[-2, 9, z], [3, 9, z], [3, 9, z + 10], [-2, 9, z + 10]], C.azul).winR(-4, 3, z + 5, z + 11, 15, '#d9c9a3');
+      g.gableX(-15, -9, 15, 9, z + 15, 10, '#54636c', C.ocre);
+      return g.line([[21, 8.5, 4.6], [30, 8.5, 2], [40, 8.5, 2.4]], '#5d432b', 1.6, 1);
+    },
     casona: () => {
       const g = pen().shadow(30, 12, 7, 1);
       g.box(-14, -10, 0, 14, 10, 19, C.azul).boards(-14, -10, 14, 10, 0, 19, 1.9, .26);
@@ -341,7 +350,7 @@
   const RULES = {
     iglesias: [[/./, 'capilla']],
     ferry_muelles: [[/rampa/i, 'rampa'], [/./, 'muelle']],
-    cultura: [[/brujos/i, 'brujos'], [/cementerio/i, 'cementerio'], [/animita/i, 'animita'], [/eventos|recinto/i, 'galpon'], [/./, 'casona']],
+    cultura: [[/minga|tiradura/i, 'minga'], [/brujos/i, 'brujos'], [/cementerio/i, 'cementerio'], [/animita/i, 'animita'], [/eventos|recinto/i, 'galpon'], [/./, 'casona']],
     parques_miradores: [[/^punta/i, 'punta'], [/playa/i, 'playa'], [/laguna/i, 'laguna'], [/plaza/i, 'plaza'], [/mirador|costanera/i, 'mirador'], [/./, 'bosque']],
     restaurantes: [[/truck/i, 'foodtruck'], [/flotante/i, 'flotante'], [/./, 'fogon']],
     municipalidad: [[/iglesia/i, 'casona'], [/./, 'municipal']],

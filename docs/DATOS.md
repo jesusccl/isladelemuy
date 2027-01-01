@@ -40,6 +40,7 @@ Campos opcionales (la ficha solo muestra lo que tiene datos):
 - **Identificación:** `type` (tipo visible, por ejemplo "Fogón"), `desc` (descripción propia, sin frases de relleno), `address`, `slug` (solo para fijar una URL distinta de la automática).
 - **Contacto:** `phone` (formato chileno, por ejemplo `+56 9 1234 5678` o `(65) 267 7200`), `whatsapp` (solo dígitos con 56), `web`, `social` (lista de URL), `gmap`.
 - **Visita:** `hours`, `prices`, `duration`, `difficulty`, `parking`, `accessibility`, `services` (lista) e `history`.
+- **Ubicación:** `approx: true` si el punto es referencial (no se publica como ubicación exacta del evento).
 - **Control:** `verifiedAt` (fecha `AAAA-MM-DD` o `AAAA-MM` de la última verificación) y `sensitive: true` para lugares que no deben exigirse ni promoverse, como cementerios o animitas.
 
 ### Agregar un lugar

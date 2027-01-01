@@ -11,7 +11,7 @@ import math
 e = html.escape
 ES, EN = "/eclipse-2027/", "/en/eclipse-2027/"
 ICS = {"es": ES + "eclipse-isla-lemuy-2027.ics", "en": EN + "eclipse-isla-lemuy-2027.ics"}
-SCRIPTS = ["/assets/data/eclipse.js?v=2", "/assets/data/eclipse-astro.js?v=2", "/assets/js/eclipse-core.js?v=2",
+SCRIPTS = ["/assets/data/eclipse.js?v=3", "/assets/data/eclipse-astro.js?v=3", "/assets/js/eclipse-core.js?v=2",
            "/assets/js/eclipse-art.js?v=1", "/assets/js/eclipse-sim.js?v=2", "/assets/js/eclipse-page.js?v=2"]
 CSS = ["/assets/eclipse.css?v=2", "/assets/eclipse-page.css?v=2"]
 
