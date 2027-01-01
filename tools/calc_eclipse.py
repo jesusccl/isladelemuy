@@ -148,8 +148,9 @@ def main():
            "ratio": round(ratio, 4),
            "coverage": round(ratio ** 2 * 100, 1), "path": path,
            "localities": [{"name": n, **row(circumstances(by_id[i]["lat"], by_id[i]["lon"]))} for n, i in cfg["localities"]],
+           "cities": [{"name": n, "ring": round(k["c3"] - k["c2"]) if k["c2"] else 0} for n, k in ((n, circumstances(la, lo)) for n, la, lo in cfg["cities"])],
            "spots": {s["id"]: row(circumstances(by_id[s["id"]]["lat"], by_id[s["id"]]["lon"])) for s in cfg["spots"]}}
-    body = json.dumps(out, ensure_ascii=False, separators=(", ", ": ")).replace('"localities"', '\n "localities"').replace('"path"', '\n "path"').replace('{"name"', '\n  {"name"').replace('"spots"', '\n "spots"')
+    body = json.dumps(out, ensure_ascii=False, separators=(", ", ": ")).replace('"localities"', '\n "localities"').replace('"path"', '\n "path"').replace('{"name"', '\n  {"name"').replace('"spots"', '\n "spots"').replace('"cities"', '\n "cities"')
     OUT.write_text("// GENERADO por tools/calc_eclipse.py. No editar a mano.\n"
                    "// Horas en UTC (Chile continental es UTC-3 en febrero). path: [minutos desde las 10:00 de Chile,\n"
                    "// Luna a la derecha y arriba del centro del Sol en radios solares, altura y acimut del Sol en grados].\n"

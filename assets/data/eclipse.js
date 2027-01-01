@@ -16,6 +16,7 @@
 //                «Así fue el eclipse de 2027». Cada una: {"img": "/assets/fotos/x.webp",
 //                "alt": "…", "credit": "Foto: …"}.
 //   localities   [nombre, id de places.js] para la tabla de diferencias dentro de la isla.
+//   cities       [nombre, latitud, longitud] del centro de otras ciudades de Chiloé, para comparar.
 //   spots        lugares SUGERIDOS. id de places.js; access: publico | confirmar | recinto.
 //                Solo hechos comprobables. Si no se sabe algo, se dice.
 //   official     puntos habilitados por la autoridad: {"id", "source"}. Vacío = ninguno anunciado.
@@ -34,6 +35,7 @@ LEMUY.eclipse = /*JSON*/{
  "welcome": { "enabled": true, "from": "2027-01-23", "to": "2027-02-06" },
  "after": { "title": "Así fue el eclipse de 2027", "gallery": [] },
  "localities": [["Chulchuy", "c_fer1"], ["Ichuac", "c_igl1"], ["Puqueldón", "c_plz1"], ["Lincay", "osm_n13526163660"], ["San Agustín", "osm_n5294752922"], ["Aldachildo", "c_igl2"], ["Puchilco", "c_fer3"], ["Liucura", "osm_n5294752921"], ["Detif", "c_igl3"]],
+ "cities": [["Quellón", -43.1167, -73.6167], ["Chonchi", -42.6228, -73.7747], ["Castro", -42.4801, -73.7624], ["Dalcahue", -42.3796, -73.6475], ["Quemchi", -42.1433, -73.4750], ["Ancud", -41.8697, -73.8203]],
  "spots": [
   { "id": "c_cos1", "access": "publico",
     "text": "Paseo junto a la bahía, en el pueblo con más servicios de la isla. El borde costero es abierto hacia el norte y el Sol estará alto, al noreste.",
@@ -74,5 +76,5 @@ LEMUY.eclipse = /*JSON*/{
   "chonchi": "https://municipalidadchonchi.cl/web/eclipse-anular-2027/",
   "safety": "https://science.nasa.gov/eclipses/safety/"
  },
- "verifiedAt": "2026-12-26"
+ "verifiedAt": "2026-12-31"
 }/*FIN*/;

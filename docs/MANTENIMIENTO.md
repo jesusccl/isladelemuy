@@ -14,9 +14,12 @@
    ```bash
    python3 tools/build_pages.py
    ```
-4. Revisa las páginas generadas:
+4. Revisa las páginas generadas (con `npm run build` haces el paso 3 completo):
    ```bash
    python3 tools/check_pages.py
+   ```
+   ```bash
+   npm run seo:audit
    ```
 5. Corre las pruebas:
    ```bash
@@ -110,7 +113,8 @@ Mide con Lighthouse (pestaña «Navegación», perfil móvil). Objetivos:
 - CLS < 0,1.
 
 Recomendaciones:
-- **Imágenes:** usa WebP y miniaturas de 960 px como máximo.
+- **Imágenes:** usa WebP y miniaturas de 960 px como máximo. Si junto a `assets/fotos/x.webp` existe `x-640.webp`, las tarjetas la usan en pantallas chicas.
+- **Animaciones:** el mar, las barcazas y la portada del eclipse parten cuando la página terminó de cargar; el simulador se arma al acercarse a la pantalla.
 - **Carga del mapa:** el relieve se carga como `assets/terrain-*.webp` con prioridad alta. No lo vuelvas a incrustar en el HTML.
 - **Saltos de diseño:** el contenido que se completa con JavaScript tiene altura reservada (`#sbQuick:empty`, `#sbRoutes:empty`). Si agregas bloques así, resérvales espacio.
 

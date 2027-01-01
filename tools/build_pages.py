@@ -29,7 +29,8 @@ import lemuy_data  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://isladelemuy.cl"
-TODAY = datetime.date.today().isoformat()
+# Fecha de Chile, no la del servidor
+TODAY = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
 D = lemuy_data.all_data()
 e = html.escape
 
@@ -55,6 +56,12 @@ SCHEMA_TYPE = {
     "talleres": "AutoRepair", "deporte": "SportsActivityLocation",
 }
 TOURISM_CATS = [c for c, v in CATS.items() if v.get("kind") == "turismo"]
+
+
+# Página de contenido de cada categoría
+CAT_PAGE = {"iglesias": "/iglesias-unesco/", "parques_miradores": "/miradores/", "cultura": "/que-hacer/", "restaurantes": "/restaurantes/",
+            "campings": "/camping/", "cabanas": "/alojamientos/", "ferry_muelles": "/barcazas/", "salud_emergencias": "/emergencias/",
+            **{c: "/servicios/" for c in ("municipalidad", "educacion", "bencineras", "bancos_atm", "negocios", "deporte")}}
 
 
 def slug_of(p):
@@ -118,7 +125,7 @@ STAYS_NO_MAP = [
     {"name": "Rincón Mari-AnTu", "type": "Cabañas y hospedaje", "sector": "Ichuac", "phone": "+56 9 9218 2357",
      "web": "https://turismo.munipuqueldon.cl/local-comercial/rincon-mari-antu/"},
 ]
-CSS_V = "9"
+CSS_V = "10"
 # Íconos del sitio: mismas direcciones en todas las páginas y sin ?v=, porque Google
 # pide que la URL del favicon no cambie. index.html y mobile.html llevan estas líneas
 # escritas a mano; tools/check_pages.py avisa si dejan de coincidir.
@@ -132,18 +139,22 @@ ICONS = """<meta name="theme-color" content="#fbf7ec">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">"""
-NAV = [("/como-llegar/", "Cómo llegar"), ("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
+NAV = [("/como-llegar/", "Cómo llegar"), ("/eclipse-2027/", "Eclipse 2027"), ("/que-hacer/", "Qué hacer"), ("/calendario-verano/", "Calendario"), ("/barcazas/", "Barcazas"), ("/alojamientos/", "Alojamiento"),
        ("/restaurantes/", "Dónde comer"), ("/rutas-turisticas/", "Rutas"), ("/emergencias/", "Emergencias")]
 
 
+# Imagen para compartir de las páginas que no tienen una propia
+OG_HOME = SITE + "/assets/og-isla-lemuy.jpg"
+OG_HOME_ALT = "Puqueldón y su bahía desde el aire, en Isla Lemuy, Chiloé"
+
 # Textos fijos de la plantilla. Las páginas en inglés enlazan a las secciones en español.
 UI = {
-    "es": {"lang": "es-CL", "og": "es_CL", "site": "Isla de Lemuy", "map": "Mapa", "skip": "Saltar al contenido", "nav": "Secciones", "crumbs": "Ruta de navegación", "cta": "Abrir el mapa", "links": NAV,
-           "foot": """<p><b>Isla de Lemuy</b> · Comuna de Puqueldón, Archipiélago de Chiloé, Región de Los Lagos.</p>
+    "es": {"lang": "es-CL", "og": "es_CL", "site": "Isla Lemuy", "map": "Mapa", "skip": "Saltar al contenido", "nav": "Secciones", "crumbs": "Ruta de navegación", "cta": "Abrir el mapa", "links": NAV,
+           "foot": """<p><b>Isla Lemuy</b> · Comuna de Puqueldón, Archipiélago de Chiloé, Región de Los Lagos.</p>
     <p>Datos de lugares: Registro de Turismo de la Municipalidad de Puqueldón, OpenStreetMap (© colaboradores de OSM, ODbL) y recopilación de isladelemuy.cl.</p>
-    <p><a href="/">Mapa interactivo</a> · <a href="/como-llegar/">Cómo llegar</a> · <a href="/horarios-barcaza-lemuy/">Horarios de la barcaza</a> · <a href="/servicios/">Servicios</a> · <a href="/sitemap.xml">Mapa del sitio</a></p>"""},
+    <p><a href="/">Mapa interactivo</a> · <a href="/como-llegar/">Cómo llegar</a> · <a href="/horarios-barcaza-lemuy/">Horarios de la barcaza</a> · <a href="/eclipse-2027/">Eclipse 2027</a> · <a href="/iglesias-unesco/">Iglesias UNESCO</a> · <a href="/miradores/">Miradores y playas</a> · <a href="/servicios/">Servicios</a> · <a href="/sitemap.xml">Mapa del sitio</a></p>"""},
     "en": {"lang": "en", "og": "en_US", "site": "Lemuy Island", "map": "Map", "skip": "Skip to content", "nav": "Sections", "crumbs": "Breadcrumb", "cta": "Open the map",
-           "links": [("/como-llegar/", "Getting there"), ("/barcazas/", "Ferries"), ("/alojamientos/", "Where to stay"), ("/restaurantes/", "Where to eat"), ("/que-hacer/", "Things to do"), ("/emergencias/", "Emergencies")],
+           "links": [("/en/eclipse-2027/", "Eclipse 2027"), ("/como-llegar/", "Getting there"), ("/barcazas/", "Ferries"), ("/alojamientos/", "Where to stay"), ("/restaurantes/", "Where to eat"), ("/que-hacer/", "Things to do"), ("/emergencias/", "Emergencies")],
            "foot": """<p><b>Lemuy Island</b> · Puqueldón, Chiloé Archipelago, Los Lagos Region, Chile.</p>
     <p>Place data: tourism register of the Municipality of Puqueldón, OpenStreetMap (© OSM contributors, ODbL) and isladelemuy.cl. The rest of the site is in Spanish.</p>
     <p><a href="/">Interactive map</a> · <a href="/como-llegar/">Getting there</a> · <a href="/horarios-barcaza-lemuy/">Ferry timetable</a> · <a href="/servicios/">Services</a></p>"""},
@@ -157,7 +168,7 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
     bc_ld = {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (u, n) in enumerate(crumbs)]}
     graph = [{"@type": "WebPage", "@id": url + "#pagina", "url": url, "name": title, "description": desc,
-              "inLanguage": ui["lang"], "isPartOf": {"@id": SITE + "/#website"}}, bc_ld] + (ld or [])
+              "primaryImageOfPage": {"@type": "ImageObject", "url": og_image or OG_HOME}, "inLanguage": ui["lang"], "isPartOf": {"@id": SITE + "/#website"}}, bc_ld] + (ld or [])
     ld_json = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
     crumbs_html = " <span aria-hidden=\"true\">›</span> ".join(
         f'<a href="{e(u)}">{e(n)}</a>' if i < len(crumbs) - 1 else f'<span aria-current="page">{e(n)}</span>'
@@ -168,11 +179,13 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
     if hero:  # portada a todo el ancho: fondo + título + contenido extra
         head = f'<div class="hx {hero.get("cls", "")}">{hero["bg"]}<div class="hx-t"><h1>{e(h1)}</h1><p class="lead">{lead}</p>{hero.get("extra", "")}</div></div>'
     js = "".join(f'<script src="{s}" defer></script>\n' for s in scripts)
-    img = og_image or SITE + "/assets/og-image.jpg"
+    img = og_image or OG_HOME
+    img_alt = img_alt or (OG_HOME_ALT if img == OG_HOME else h1)
     extra = "".join(f'<link rel="alternate" hreflang="{h}" href="{SITE}{u}">\n' for h, u in alternates)
     extra += "".join(f'<meta property="og:locale:alternate" content="{x["og"]}">\n' for k, x in UI.items() if alternates and k != lang)
-    if img_alt:
-        extra += f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{e(img_alt)}">\n'
+    if img.startswith(SITE + "/assets/og-"):  # las imágenes para compartir miden 1200 × 630
+        extra += '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+    extra += f'<meta property="og:image:alt" content="{e(img_alt)}">\n'
     styles = "".join(f'\n<link rel="stylesheet" href="{x}">' for x in css)
     # Cambio de idioma, a la vista junto a las migas
     swap = next((f'<a class="lang" href="{u}" hreflang="{h}" lang="{h}">{"English version" if h == "en" else "Versión en español"}</a>' for h, u in alternates if u != path and h != "x-default"), "")
@@ -193,8 +206,12 @@ def page(path, title, desc, h1, body, crumbs, ld=None, noindex=False, og_image=N
 <meta property="og:url" content="{e(url)}">
 <meta property="og:image" content="{e(img)}">
 {extra}<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{e(img)}">
 {ICONS}
 <link rel="preload" href="/assets/fonts/sanchez-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/pages.css?v={CSS_V}">{styles}
 <script type="application/ld+json">{ld_json}</script>
 </head>
@@ -238,11 +255,24 @@ def ph_neutral(p, cls="ph"):
             f'width="160" height="160" loading="lazy" decoding="async"></div>')
 
 
+def srcset(url, sizes="(max-width: 560px) 92vw, 340px"):
+    """Versión liviana para tarjetas: 640 px en las fotos propias y 500 px en las de Wikimedia."""
+    import re as _re
+    small = url[:-5] + "-640.webp"
+    if url.startswith("/assets/fotos/") and (ROOT / small.lstrip("/")).is_file():
+        opts = f"{small} 640w, {url} 960w"
+    elif _re.search(r"/thumb/.*/960px-", url):
+        opts = f"{url.replace('/960px-', '/500px-')} 500w, {url} 960w"
+    else:
+        return ""
+    return f' srcset="{e(opts)}" sizes="{sizes}"'
+
+
 def card(p, show_sector=True):
     meta = " · ".join(x for x in [p.get("type") or cat_name(p["cat"]), p.get("sector") if show_sector else ""] if x)
     d = p.get("desc") if has_desc(p) else ""
     ph = photo_of(p)
-    media = (f'<img src="{e(ph["url"])}" alt="{e(ph["cap"] or p["name"])}" loading="lazy" decoding="async" width="320" height="200" referrerpolicy="no-referrer">'
+    media = (f'<img src="{e(ph["url"])}"{srcset(ph["url"])} alt="{e(ph["cap"] or p["name"])}" loading="lazy" decoding="async" width="320" height="200" referrerpolicy="no-referrer">'
              if ph else ph_neutral(p))
     return (f'<li class="card"><a href="{place_url(p)}">{media}<span class="card-b"><b>{e(p["name"])}</b>'
             f'<small>{e(meta)}</small>{f"<span>{e(short(d, 140))}</span>" if d else ""}</span></a></li>')
@@ -390,6 +420,22 @@ def sectors_of(ps):
     return out
 
 
+def plan_links(*skip):
+    """«Planifica tu visita»: los mismos destinos desde las páginas de viaje, menos la propia."""
+    L = [("/eclipse-2027/", "Eclipse solar del 6 de febrero de 2027", "horarios, simulador y lugares para verlo"),
+         ("/horarios-barcaza-lemuy/", "Horario de la barcaza", "todas las salidas, por hora"),
+         ("/como-llegar/", "Cómo llegar a Isla Lemuy", "en auto o en bus desde Castro y Chonchi"),
+         ("/barcazas/", "Barcazas Huicha – Chulchuy", "el cruce, las naves y las rampas"),
+         ("/alojamientos/", "Dónde alojar en Isla Lemuy", "cabañas, hospedajes y campings con teléfono"),
+         ("/restaurantes/", "Dónde comer en Isla Lemuy", "fogones, cafés y restaurantes"),
+         ("/que-hacer/", "Qué hacer en Isla Lemuy", "atractivos y rutas recomendadas"),
+         ("/iglesias-unesco/", "Iglesias UNESCO de Lemuy", "Ichuac, Aldachildo y Detif"),
+         ("/calendario-verano/", f"Calendario de actividades, {EVENTS['season'].lower()}", "fiestas costumbristas, mingas y peñas"),
+         ("/", "Mapa de Isla Lemuy", "calcula la ruta por camino entre dos lugares")]
+    return ('<section><h2>Planifica tu visita</h2><ul class="links">'
+            + "".join(f'<li><a href="{u}">{e(t)}</a>: {e(d)}</li>' for u, t, d in L if u not in skip) + "</ul></section>")
+
+
 # ------------------------------------------------------------- generación
 OUT = []          # (ruta, html, indexable)
 
@@ -450,13 +496,7 @@ def theme_pages():
 <p>Cruzar a pie es gratis y con bicicleta cuesta {bici}. Puqueldón no está junto a la rampa de Chulchuy: si cruzas a pie, coordina antes un bus o taxi. La <a href="{MUNI_BUSES}" rel="noopener">página municipal</a> también informa sobre los recorridos dentro de la isla.</p></section>
 {ferry_notice()}
 <section><h2>Rampas de embarque</h2>{cards([x for x in [huicha, chul] if x])}</section>
-<section><h2>Ya en la isla</h2>
-<ul class="links">
-<li><a href="/">Mapa de Isla Lemuy</a>: calcula la ruta por camino entre dos lugares</li>
-<li><a href="/que-hacer/">Qué hacer en Isla Lemuy</a></li>
-<li><a href="/alojamientos/">Cabañas, hospedajes y camping</a></li>
-<li><a href="/restaurantes/">Dónde comer</a></li>
-</ul></section>""" + faq_html
+{plan_links("/como-llegar/")}""" + faq_html
     emit("/como-llegar/", page("/como-llegar/", "Cómo llegar a Isla Lemuy desde Castro y Chonchi: auto y bus",
          f"La barcaza a Isla Lemuy sale de Huicha, a 4 km de Chonchi, las 24 horas. Cruza en 10 minutos: gratis a pie y {auto} por auto. Ruta en auto y en bus.",
          "Cómo llegar a Isla Lemuy", body, [("/como-llegar/", "Cómo llegar")], ld=[faq_ld],
@@ -467,12 +507,13 @@ def theme_pages():
     naves = "".join(f'<li><b>{e(n["label"])}</b>: {e(n["hours"])}</li>' for n in FERRY["naves"])
     body = f"""
 {ferry_notice()}
-<section><h2>Cómo funciona el cruce</h2><p>{e(FERRY["crossingNote"])} {e(FERRY["service"])}</p>
+<section><h2>Recorrido marítimo por el Canal de Yal</h2><p>La barcaza une la rampa de Huicha, a 4 km de Chonchi en la Isla Grande de Chiloé, con la rampa de Chulchuy, la entrada a Isla Lemuy. {e(FERRY["crossingNote"])} {e(FERRY["service"])}</p>
 <p>Sentidos del servicio: <b>{e(FERRY["directions"]["lemuy"]["title"])}</b> ({e(FERRY["directions"]["lemuy"]["subtitle"].lower())}) y <b>{e(FERRY["directions"]["chiloe"]["title"])}</b> ({e(FERRY["directions"]["chiloe"]["subtitle"].lower())}).</p>
 <div class="actions">{map_btn("/horarios-barcaza-lemuy/", "Ver horario completo")}{map_btn(map_url(ver="barcazas"), "Próximas salidas en el mapa")}</div></section>
 <section><h2>Tarifas</h2>{tariff_table()}</section>
 <section><h2>Naves y turnos</h2><ul class="plain">{naves}</ul><ul class="plain">{boats}</ul></section>
-<section><h2>Rampas</h2>{cards([x for x in [huicha, chul] if x])}</section>"""
+<section><h2>Rampas</h2>{cards([x for x in [huicha, chul] if x])}</section>
+{plan_links("/barcazas/")}"""
     emit("/barcazas/", page("/barcazas/", "Barcazas a Isla Lemuy: tarifas, naves y rampas | isladelemuy.cl",
          "Barcazas del Canal de Yal entre Huicha (Chiloé) y Chulchuy (Isla Lemuy): tarifas referenciales, naves, turnos, rampas y contacto del operador.",
          "Barcazas Huicha – Chulchuy", body, [("/barcazas/", "Barcazas")],
@@ -486,19 +527,17 @@ def theme_pages():
     body = f"""
 {ferry_notice()}
 <div class="actions">{map_btn(map_url(ver="barcazas"), "Ver próximas salidas y cuenta regresiva")}</div>
+<h2>Salidas programadas, hora por hora</h2>
 <div class="tts">{timetable("lemuy")}{timetable("chiloe")}</div>
 <section><h2>Antes de viajar</h2><ul class="plain">
 <li>Hora de referencia: Chile continental ({e(FERRY["timezone"])}).</li>
 <li>{e(FERRY["crossingNote"])}</li>
 <li>El horario puede cambiar por clima, mantención o demanda. Confírmalo con el operador.</li>
 <li><a href="/barcazas/">Tarifas y naves</a> · <a href="/como-llegar/">Cómo llegar a Huicha</a></li></ul></section>"""
-    body += """
-<section><h2>Planifica tu visita</h2><ul class="links">
-<li><a href="/como-llegar/">Cómo llegar a Isla Lemuy desde Castro y Chonchi</a></li>
-<li><a href="/alojamientos/">Cabañas, hospedajes y camping en Isla Lemuy</a></li>
-<li><a href="/que-hacer/">Qué hacer en Isla Lemuy</a></li>
-<li><a href="/">Mapa de Isla Lemuy</a></li>
-</ul></section>"""
+    body += f"""
+<section><h2>Tarifas de la barcaza</h2>{tariff_table()}</section>
+<section><h2>¿Viajas al eclipse del 6 de febrero?</h2><p>El <a href="{ECL_PATH}">eclipse solar anular 2027</a> empieza a las {HORAS["c1"]} y el anillo se verá desde toda la isla de {HORAS["c2"]} a {HORAS["c3"]}. No hay un horario especial de barcazas anunciado para ese día: cruza temprano y confirma con el operador.</p></section>
+{plan_links("/horarios-barcaza-lemuy/")}"""
     n_lem, n_chi = len(all_departures("lemuy")), len(all_departures("chiloe"))
     st = "vigentes" if FERRY["tariffs"]["status"] == "vigente" else "referenciales"
     O = FERRY["operator"]
@@ -559,8 +598,8 @@ def theme_pages():
            f'y el <a href="{ECL_PATH}">eclipse anillo de fuego del 6 de febrero</a>.</p>'
            f'<div class="actions">{map_btn(CAL_PATH, "Ver el calendario")}</div></section>')
     body = intro + cal + body + faq_html
-    emit("/que-hacer/", page("/que-hacer/", "Qué hacer en Isla Lemuy: iglesias, miradores y rutas | isladelemuy.cl",
-         "Qué hacer en Isla Lemuy, Chiloé: iglesias Patrimonio de la Humanidad, miradores, playas, cultura y mitología, gastronomía y rutas recomendadas.",
+    emit("/que-hacer/", page("/que-hacer/", "Qué hacer en Isla Lemuy, Chiloé: iglesias, playas y rutas",
+         f"{len(tour_ps)} lugares para visitar en Isla Lemuy: tres iglesias Patrimonio de la Humanidad, miradores, playas, fogones y rutas de medio día a dos días, con mapa.",
          "Qué hacer en Isla Lemuy", body, [("/que-hacer/", "Qué hacer")], ld=[item_list_ld("Lugares turísticos de Isla Lemuy", sort_places(tour_ps)), faq_ld],
          lead=f"{len(tour_ps)} lugares turísticos en el mapa, ordenados por tipo."))
 
@@ -611,10 +650,12 @@ def theme_pages():
          '<p class="muted">Consulta servicios y temporada con cada camping antes de llegar.</p>',
          [("/alojamientos/", "Alojamiento"), ("/camping/", "Camping")], ld=[item_list_ld("Camping en Isla Lemuy", camp)]))
     rest = by_cats(["restaurantes"])
-    emit("/restaurantes/", page("/restaurantes/", "Dónde comer en Isla Lemuy: fogones, cafés y restaurantes | isladelemuy.cl",
+    con_tel = [p for p in rest if p.get("phone")]
+    rest_intro = (f'<p class="lead">{len(rest)} lugares para comer en {y_list([e(x) for x in sectors_of(rest)])}. {len(con_tel)} tienen teléfono en su ficha: llama antes de ir para confirmar que abren.</p>')
+    emit("/restaurantes/", page("/restaurantes/", "Dónde comer en Isla Lemuy: fogones, cafés y restaurantes",
          f"Dónde comer en Isla Lemuy, Chiloé: {len(rest)} restaurantes, fogones y cafés registrados, con sector, ubicación y teléfono.",
-         "Dónde comer en Isla Lemuy", cards(rest) + f'<div class="actions">{map_btn(map_url(ver="comer"), "Ver en el mapa")}</div>'
-         '<p class="muted">Horarios y precios: confírmalos directamente con cada local.</p>',
+         "Dónde comer en Isla Lemuy", rest_intro + cards(rest) + f'<div class="actions">{map_btn(map_url(ver="comer"), "Ver en el mapa")}{map_btn("/rutas/ruta-gastronomica/", "Ruta gastronómica")}</div>'
+         '<p class="muted">Horarios y precios: confírmalos directamente con cada local.</p>' + plan_links("/restaurantes/", "/barcazas/"),
          [("/restaurantes/", "Dónde comer")], ld=[item_list_ld("Restaurantes en Isla Lemuy", rest)]))
     mir = by_cats(["parques_miradores"])
     playas = [p for p in mir if "playa" in ((p.get("type") or "") + p["name"]).lower()]
@@ -629,11 +670,13 @@ def theme_pages():
     igl = by_cats(["iglesias"])
     unesco = [p for p in igl if "UNESCO" in p["name"]]
     otras = [p for p in igl if p not in unesco]
-    body = (f'<section><h2>Patrimonio de la Humanidad</h2><p>Isla Lemuy tiene tres de las iglesias de madera de Chiloé declaradas Patrimonio de la Humanidad por la UNESCO: Ichuac, Aldachildo y Detif.</p>{cards(unesco)}'
+    body = (f'<section><h2>Patrimonio de la Humanidad</h2><p>Isla Lemuy tiene tres de las iglesias de madera de Chiloé declaradas Patrimonio de la Humanidad por la UNESCO: Ichuac, Aldachildo y Detif. '
+            'Son parte de las dieciséis iglesias del archipiélago inscritas en la lista en el año 2000. La UNESCO destaca en ellas la unión de tradiciones europeas e indígenas y una carpintería en madera '
+            f'ligada a la construcción de embarcaciones (<a href="https://whc.unesco.org/en/list/971/" rel="noopener">ficha de la UNESCO</a>, en inglés).</p>{cards(unesco)}'
             f'<div class="actions">{map_btn(map_url(ruta="tres-iglesias"), "Ruta de las tres iglesias")}</div></section>'
             f'<section><h2>Otras iglesias y capillas</h2>{cards(otras)}</section>'
-            '<p class="muted">Las iglesias suelen abrir para fiestas patronales o visitas coordinadas: consulta en la Municipalidad.</p>')
-    emit("/iglesias-unesco/", page("/iglesias-unesco/", "Iglesias UNESCO de Isla Lemuy: Ichuac, Aldachildo y Detif | isladelemuy.cl",
+            '<p class="muted">Las iglesias suelen abrir para fiestas patronales o visitas coordinadas: consulta en la Municipalidad.</p>' + plan_links("/iglesias-unesco/", "/barcazas/"))
+    emit("/iglesias-unesco/", page("/iglesias-unesco/", "Iglesias UNESCO de Isla Lemuy: Ichuac, Aldachildo y Detif",
          "Las tres iglesias Patrimonio de la Humanidad de Isla Lemuy (Ichuac, Aldachildo y Detif) y las demás capillas de la isla, con ubicación y ruta.",
          "Iglesias Patrimonio UNESCO de Isla Lemuy", body, [("/que-hacer/", "Qué hacer"), ("/iglesias-unesco/", "Iglesias UNESCO")],
          ld=[item_list_ld("Iglesias de Isla Lemuy", igl)]))
@@ -653,7 +696,7 @@ def theme_pages():
                    ("deporte", "Deporte"), ("ferry_muelles", "Muelles y rampas")]
     body = "".join(f'<section><h2>{e(t)}</h2>{cards(by_cats([c]))}</section>' for c, t in serv_groups if by_cats([c]))
     sv = by_cats([c for c, _ in serv_groups])
-    emit("/servicios/", page("/servicios/", "Servicios en Isla Lemuy: salud, combustible, cajero y más | isladelemuy.cl",
+    emit("/servicios/", page("/servicios/", "Servicios en Isla Lemuy: salud, combustible, cajero y más",
          "Servicios en Isla Lemuy: Municipalidad de Puqueldón, postas y centros de salud, combustible, cajero automático, almacenes, barcazas y muelles.",
          "Servicios en Isla Lemuy", body, [("/servicios/", "Servicios")], ld=[item_list_ld("Servicios de Isla Lemuy", sv)]))
 
@@ -663,7 +706,7 @@ def theme_pages():
     body = ('<ul class="sos">' + "".join(f'<li><a href="tel:{n}"><b>{n}</b><span>{e(t)}</span></a></li>' for n, t in nums) + "</ul>"
             f'<section><h2>Salud en la isla</h2>{cards(salud)}</section>'
             f'<p class="muted">Ante una emergencia llama primero al número correspondiente. Municipalidad de Puqueldón: <a href="tel:+56652677200">(65) 267 7200</a>.</p>')
-    emit("/emergencias/", page("/emergencias/", "Emergencias en Isla Lemuy: teléfonos y centros de salud | isladelemuy.cl",
+    emit("/emergencias/", page("/emergencias/", "Emergencias en Isla Lemuy: teléfonos y centros de salud",
          "Teléfonos de emergencia (SAMU 131, Bomberos 132, Carabineros 133, Armada 137) y centros de salud de Isla Lemuy, con ubicación.",
          "Emergencias en Isla Lemuy", body, [("/emergencias/", "Emergencias")], ld=[item_list_ld("Salud en Isla Lemuy", salud)]))
 
@@ -713,7 +756,7 @@ def ev_media(x):
         author, lic, src = PHOTOS["credits"][x["photo"]]
         return (f'<img src="{e(commons_thumb(PHOTOS["pool"][x["photo"]], 500))}" alt="{e(x["caption"])}" loading="lazy" decoding="async" width="640" height="400" '
                 f'referrerpolicy="no-referrer" onerror="this.remove()"><a class="cr" href="{e(src)}" rel="noopener">{e(x["caption"])} · {e(author)} · {e(lic)}</a>')
-    return f'<img src="/assets/ilustraciones/lugares/{e(x["art"])}.svg" alt="" loading="lazy" decoding="async" width="640" height="400">'
+    return f'<img src="/assets/ilustraciones/actividades/{e(x["art"])}.svg" alt="" loading="lazy" decoding="async" width="640" height="400">'
 
 
 def ev_li(x):
@@ -733,7 +776,7 @@ def ev_li(x):
 def ev_ld(x):
     # La hora «desde las 12» del afiche es general, así que se publica solo la fecha.
     a, b = ev_dates(x)
-    loc = {"@type": "Place", "name": x.get("place") or "Isla Lemuy (lugar por confirmar)",
+    loc = {"@type": "Place", "name": x["place"],
            "address": {"@type": "PostalAddress", "addressLocality": "Puqueldón", "addressRegion": "Los Lagos", "addressCountry": "CL"}}
     if x.get("placeId"):
         p = BY_ID[x["placeId"]]
@@ -830,7 +873,7 @@ def event_pages():
          f"Calendario {EVENTS['season'].lower()} de Isla Lemuy, Chiloé: {len(items)} fiestas costumbristas, mingas, peñas, trillas y festivales, con fecha, lugar y organizador.",
          f"Calendario de actividades en Isla Lemuy, {EVENTS['season'].lower()}", body,
          [("/que-hacer/", "Qué hacer"), (CAL_PATH, f"Calendario {EVENTS['season'].lower()}")],
-         ld=[ev_ld(x) for x in items] + [faq_ld], og_image=SITE + "/assets/og-calendario.jpg",
+         ld=[ev_ld(x) for x in items if x.get("place")] + [faq_ld], og_image=SITE + "/assets/og-calendario.jpg",
          lead=f"{len(items)} fiestas costumbristas, mingas, peñas y festivales en la comuna de Puqueldón, del {span}.",
          hero=hero, scripts=["/assets/js/calendar.js?v=2"]))
 
@@ -850,7 +893,7 @@ def tour_media(t):
 def tour_card(t):
     n = len(t["stops"])
     url, credit, _, cap = tour_media(t)
-    return (f'<li class="card tour"><a href="/rutas/{e(t["slug"])}/"><img src="{e(url)}" alt="{e(cap)}" loading="lazy" decoding="async" width="480" height="270" referrerpolicy="no-referrer">'
+    return (f'<li class="card tour"><a href="/rutas/{e(t["slug"])}/"><img src="{e(url)}"{srcset(url)} alt="{e(cap)}" loading="lazy" decoding="async" width="480" height="270" referrerpolicy="no-referrer">'
             f'<span class="card-b"><b>{e(t["name"])}</b><small>{e(t.get("duration", ""))} · {n} paradas</small>'
             f'<span>{e(short(t.get("summary", ""), 140))}</span><small class="cr">{e(credit)}</small></span></a></li>')
 
@@ -891,12 +934,16 @@ def place_pages():
         near_html = "".join(f'<li><a href="{place_url(q)}">{e(q["name"])}</a> <small>{km(d)} en línea recta</small></li>' for d, q in near)
         desc_html = f"<p>{e(p['desc'])}</p>" if has_desc(p) else ""
         hist = f'<section><h2>Historia</h2><p>{e(p["history"])}</p></section>' if p.get("history") else ""
+        routes = [t for t in TOURS if p["id"] in t["stops"]]
+        routes_html = ('<section><h2>Rutas que pasan por aquí</h2><ul class="chips">' + "".join(f'<li><a href="/rutas/{e(t["slug"])}/">{e(t["name"])}</a></li>' for t in routes) + "</ul></section>") if routes else ""
+        cat_link = CAT_PAGE.get(p["cat"])
+        kick = f'<a href="{cat_link}">{e(cat.get("name", ""))}</a>' if cat_link else e(cat.get("name", ""))
         verified = f' Revisado: {fecha(p["verifiedAt"])}.' if p.get("verifiedAt") else ""
         body = f"""
 <div class="place">
   {media}
   <div>
-    <p class="kicker" style="--c:{e(cat.get("color", "#1f6f78"))}">{e(cat.get("name", ""))}</p>
+    <p class="kicker" style="--c:{e(cat.get("color", "#1f6f78"))}">{kick}</p>
     {desc_html}
     <dl class="facts">{dl}</dl>
     <div class="actions">{map_btn(map_url(lugar=p["id"]))}{map_btn(gm, "Cómo llegar (Google Maps)")}</div>
@@ -904,14 +951,16 @@ def place_pages():
   </div>
 </div>
 {hist}
-<section><h2>Cerca de aquí</h2><ul class="plain">{near_html}</ul></section>"""
+{routes_html}
+<section><h2>Cerca de aquí</h2><ul class="plain">{near_html}</ul>
+<p><a href="/">Ver todo en el mapa de Isla Lemuy</a> · <a href="/como-llegar/">Cómo llegar a la isla</a></p></section>"""
         sec_name = p.get("sector") or "Isla Lemuy"
         type_lbl = p.get("type") or cat.get("name", "")
         meta_desc = short(p["desc"], 155) if has_desc(p) else f"{p['name']}: {type_lbl.lower()} en {sec_name}, Isla Lemuy (Puqueldón, Chiloé). Ubicación en el mapa, cómo llegar y lugares cercanos."
         crumbs = [("/sectores/" + sector["slug"] + "/", sector["id"])] if sector else []
         thin = is_thin(p) or p.get("sensitive")
         title = next(t for t in [f"{p['name']} · {sec_name}, Isla Lemuy | isladelemuy.cl", f"{p['name']}, Isla Lemuy | isladelemuy.cl",
-                                  f"{p['name']} · Isla Lemuy", p["name"]] if len(t) <= 70 or t == p["name"])
+                                  f"{p['name']} · Isla Lemuy", p["name"]] if (t == p["name"] or t.count("Isla Lemuy") == 1) and len(t) <= 65 or t == p["name"])
         emit(path, page(path, title, meta_desc, p["name"], body,
                         crumbs + [(path, p["name"])], ld=[place_ld(p)], noindex=thin,
                         og_image=(ph["url"] if ph and not ph["entorno"] else None),
@@ -969,7 +1018,7 @@ def tour_pages():
                "itinerary": {"@type": "ItemList", "numberOfItems": len(stops), "itemListElement": [
                    {"@type": "ListItem", "position": k + 1, "item": {"@type": "Place", "name": p["name"], "url": SITE + place_url(p)}}
                    for k, p in enumerate(stops)]}}]
-        emit(path, page(path, f"{t['name']} · Ruta por Isla Lemuy | isladelemuy.cl", short(t.get("summary", ""), 158), t["name"], body,
+        emit(path, page(path, next(x for x in (f"{t['name']} · Ruta por Isla Lemuy | isladelemuy.cl", f"{t['name']} · Ruta por Isla Lemuy", f"{t['name']} · Isla Lemuy") if len(x) <= 62 or x.endswith("· Isla Lemuy")), short(t.get("summary", ""), 158), t["name"], body,
                         [("/rutas-turisticas/", "Rutas turísticas"), (path, t["name"])], ld=ld, lead=e(t.get("summary", ""))))
 
 
@@ -995,7 +1044,6 @@ def redirect_html(to):
     return f"""<!DOCTYPE html>
 <html lang="es-CL"><head><meta charset="utf-8"><title>Redirigiendo…</title>
 {ICONS}
-<meta name="robots" content="noindex, follow">
 <link rel="canonical" href="{SITE}{to.split('#')[0]}">
 <meta http-equiv="refresh" content="0; url={to}">
 <script>location.replace({json.dumps(to)} + location.search);</script>
@@ -1009,6 +1057,32 @@ def not_found():
     # Rutas absolutas para que funcione en cualquier profundidad.
     return page("/404.html", "Página no encontrada | isladelemuy.cl", "La página no existe. Vuelve al mapa de Isla Lemuy.",
                 "Página no encontrada", body, [("/404.html", "No encontrada")], noindex=True)
+
+
+LASTMOD = ROOT / "tools/src/lastmod.json"
+
+
+def content_hash(text):
+    """Huella de lo que lee una persona: título, descripción y contenido, sin menú, pie ni versiones de archivos."""
+    import hashlib
+    import re as _re
+    t = text
+    head = "".join(_re.findall(r"<title>.*?</title>|<meta name=\"description\"[^>]*>", t))
+    parts = _re.findall(r"<main.*?</main>", t, _re.S) or _re.findall(r"<!-- SEO-(?:ABOUT|BODY):START.*?END -->", t, _re.S)
+    main_ = _re.sub(r'\?v=\d+| (?:srcset|sizes|class|style)="[^"]*"', "", " ".join(parts))
+    return hashlib.sha256((head + _re.sub(r"\s+", " ", main_)).encode()).hexdigest()[:16]
+
+
+def lastmod(pages):
+    """Fecha real del último cambio de contenido de cada página. Solo avanza si la huella cambió:
+    regenerar el sitio sin cambios deja el sitemap igual."""
+    old = json.loads(LASTMOD.read_text(encoding="utf-8")) if LASTMOD.exists() else {}
+    new = {}
+    for path, text in pages:
+        h = content_hash(text)
+        new[path] = old[path] if old.get(path, {}).get("hash") == h else {"hash": h, "date": TODAY}
+    LASTMOD.write_text("{\n" + ",\n".join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in new.items()) + "\n}\n", encoding="utf-8")
+    return {k: v["date"] for k, v in new.items()}
 
 
 def main():
@@ -1038,14 +1112,15 @@ def main():
         (ROOT / dest.strip("/")).write_bytes(eclipse_pages.ics(sys.modules[__name__], lang).encode("utf-8"))
     (ROOT / "404.html").write_text(not_found(), encoding="utf-8")
 
-    urls = [("/", "1.0", "weekly")] + [(p, "0.8" if p.count("/") == 2 or p.startswith("/en/") else "0.6", "monthly") for p, _, ok in OUT if ok]
+    dates = lastmod([("/", (ROOT / "index.html").read_text(encoding="utf-8"))] + [(p, t) for p, t, ok in OUT if ok])
+    urls = list(dates.items())
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for u, pr, cf in urls:
-        sm.append(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority></url>")
+    for u, day in urls:
+        sm.append(f"  <url><loc>{SITE}{u}</loc><lastmod>{day}</lastmod></url>")
     sm.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
     (ROOT / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\nDisallow: /ais-worker/\nDisallow: /tools/\nDisallow: /tests/\n\n"
+        "User-agent: *\nAllow: /\nDisallow: /ais-worker/\nDisallow: /tools/\nDisallow: /tests/\nDisallow: /docs/\n\n"
         f"Sitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     idx = sum(1 for *_, ok in OUT if ok)
     print(f"Páginas: {len(OUT)} ({idx} indexables, {len(OUT) - idx} con noindex) · redirecciones: {len(REDIRECTS)} · sitemap: {len(urls)} URL")

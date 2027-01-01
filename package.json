@@ -1,0 +1,11 @@
+{
+  "name": "isladelemuy",
+  "private": true,
+  "description": "Sitio estático isladelemuy.cl: no necesita instalar nada para publicarse. Estos comandos regeneran y revisan las páginas.",
+  "scripts": {
+    "build": "node tools/export_illustrations.js && python3 tools/build_seo.py && python3 tools/build_pages.py",
+    "seo:audit": "python3 tools/seo_audit.py",
+    "check": "python3 tools/validate_data.py && python3 tools/check_pages.py && python3 tools/seo_audit.py",
+    "test": "node tests/search.test.js && node tests/e2e.test.js && node tests/eclipse.test.js"
+  }
+}

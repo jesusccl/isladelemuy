@@ -15,6 +15,8 @@ La duración de `despues` es `archiveDays`. Para retirar todo antes, `enabled: f
 
 La cuenta regresiva es una sola (`assets/js/eclipse-core.js`): apunta al máximo en la plaza de Puqueldón y siempre redondea hacia abajo. En las últimas 24 horas muestra segundos.
 
+Los avisos del día y de después van en `<template data-ecl-tpl="…">` y se insertan al llegar su etapa: así el buscador no lee «el eclipse ya pasó» antes de tiempo.
+
 ## Cambios habituales
 
 - **Punto oficial de observación:** agrega `{"id": "<id de places.js>", "source": "<enlace>"}` a `official`. El mapa y la página lo marcan como oficial. Solo con una fuente publicada por la autoridad.

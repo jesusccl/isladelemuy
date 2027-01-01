@@ -114,8 +114,12 @@
   const box = document.getElementById('eclSim');
   if (box) {
     const land = document.getElementById('simL');
-    L.eclSim.page = mount(box, { size: innerWidth < 700 ? [400, 300, 100] : [640, 400, 128], auto: true, onTime: q => {
+    let page = null;
+    const open = () => page || (page = mount(box, { size: innerWidth < 700 ? [400, 300, 100] : [640, 400, 128], auto: true, onTime: q => {
       if (land) land.style.filter = `brightness(${light(q.cov).toFixed(3)}) saturate(${(1 - .35 * q.cov).toFixed(3)}) contrast(${(1 + .1 * q.cov).toFixed(3)})`;
-    } });
+    } }));
+    // Se arma al acercarse a la pantalla (o si alguien lo pide): así no frena la carga de la portada
+    Object.defineProperty(L.eclSim, 'page', { get: open });
+    if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); open(); } }, { rootMargin: '500px' }); io.observe(box); } else open();
   }
 })();

@@ -4,7 +4,7 @@
    cobre #F58A22, marfil #FFF0CE y papel #FAF7EF.
    ============================================================================= */
 :root { --ec-night: #081523; --ec-sea: #102b40; --ec-black: #090b10; --ec-amber: #ffb347; --ec-copper: #f58a22; --ec-ivory: #fff0ce; --ec-paper: #faf7ef; --ec-mist: #c9d3da;
-  --ec-serif: 'Sanchez', Georgia, 'Times New Roman', serif; --ec-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  --ec-serif: 'Sanchez', 'Sanchez Reserva', Georgia, 'Times New Roman', serif; --ec-sans: 'Outfit', 'Outfit Reserva', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 
 /* --------------------------------------------------------- cuenta regresiva */
 .ec { display: flex; font-family: var(--ec-serif); color: var(--ec-ivory); }

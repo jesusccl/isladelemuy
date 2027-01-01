@@ -30,6 +30,10 @@ node tools/export_illustrations.js && python3 tools/build_seo.py && python3 tool
 ```
 
 ```bash
+npm run seo:audit
+```
+
+```bash
 node tests/search.test.js
 ```
 

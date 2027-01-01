@@ -6,7 +6,7 @@
 //   LEMUY.ecl.on(fn)       avisa cada minuto (cada segundo en las últimas 24 horas)
 // Los datos vienen de assets/data/eclipse.js (configuración) y eclipse-astro.js (cálculo).
 // En cualquier página: [data-ecl-cd] se llena con la cuenta y [data-ecl-when="antes dia"]
-// solo se muestra en esas etapas. ?fecha=2027-02-06T11:50 simula otro momento.
+// solo se muestra en esas etapas. <template data-ecl-tpl="dia"> se inserta al llegar la suya. ?fecha=2027-02-06T11:50 simula otro momento.
 // =============================================================================
 (function () {
   'use strict';
@@ -93,6 +93,11 @@
   }
   function applyStage(st) {
     document.documentElement.dataset.eclipse = st;
+    // Avisos de una sola etapa (<template data-ecl-tpl="dia">): entran a la página cuando les toca
+    document.querySelectorAll('template[data-ecl-tpl]').forEach(t => {
+      if (!t.dataset.eclTpl.split(' ').includes(st)) return;
+      const n = t.content.firstElementChild.cloneNode(true); n.dataset.eclWhen = t.dataset.eclTpl; t.replaceWith(n);
+    });
     document.querySelectorAll('[data-ecl-when]').forEach(el => { el.hidden = !el.dataset.eclWhen.split(' ').includes(st); });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
